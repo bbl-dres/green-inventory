@@ -87,8 +87,7 @@ centimetre.
 | Gartenanlage | the land cover's one kind for gardens, parks, lawns and shrubs around buildings |
 | Einzelobjekt | single object of the survey: wall, stairs, fountain, narrow path, underground building |
 | Lebensraumkarte | the Habitat Map of Switzerland; TypoCH is its classification; Gehölze, Einzelbaum, Gebüsch are woody plants, single tree, shrub |
-| Standort | a site of the inventory: the unit of a maintenance tender. It has no legal boundary and may span several parcels and parts of parcels |
-| Pflegeprofil, Kategorie | care profile and its category in the BBL *Standard Grünflächenunterhalt*: the target classes |
+| Standort, Pflegeprofil, Kategorie | terms of the inventory, not of the public data: defined in the [README](../../README.md#terms) |
 | Nutzungsfläche, Nutzungsplanung | an area a farm declares with its use; land-use planning, whose Grundnutzung is the zone of a parcel |
 | ÖREB-Kataster | cadastre of the public-law restrictions on landownership |
 | Gemeinde, Kanton, Bund | municipality, canton, Confederation |

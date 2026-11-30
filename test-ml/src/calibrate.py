@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from datetime import date
 
 import numpy as np
 from shapely.geometry import Point
@@ -109,7 +108,6 @@ def build_model(records: list[dict]) -> dict:
     surveyed = sum(r['surveyed_trees'] for r in records)
     public = sum(r['public_trees'] for r in records)
     return {
-        'created': date.today().isoformat(),
         'layers': {'ground': GROUND_LAYER, 'trees_and_shrubs': WOODY_LAYER},
         'cell_m': CELL, 'prior_m2': PRIOR_M2,
         'learned_on': {'parcels': len(records), 'standorte': len({s for r in records for s in r['sites']}),

@@ -11,7 +11,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 1.2355,
    "Beläge": 1.2234,
    "Rabatten": 1.2791,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.8424
+   "Spezielle Bepflanzungsformen": 1.8424
   },
   "habitat groups": {
    "classes_met": 13,
@@ -20,7 +20,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.9255,
    "Beläge": 1.007,
    "Rabatten": 0.8683,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.5813
+   "Spezielle Bepflanzungsformen": 1.5813
   },
   "habitat groups + trees and shrubs": {
    "classes_met": 36,
@@ -29,7 +29,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.8654,
    "Beläge": 1.0018,
    "Rabatten": 0.859,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.588
+   "Spezielle Bepflanzungsformen": 1.588
   },
   "habitat types": {
    "classes_met": 32,
@@ -38,7 +38,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.9839,
    "Beläge": 1.0495,
    "Rabatten": 0.8934,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.6025
+   "Spezielle Bepflanzungsformen": 1.6025
   },
   "habitat types + trees and shrubs": {
    "classes_met": 70,
@@ -47,7 +47,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.9057,
    "Beläge": 1.0546,
    "Rabatten": 0.8819,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.6139
+   "Spezielle Bepflanzungsformen": 1.6139
   },
   "land cover": {
    "classes_met": 16,
@@ -56,7 +56,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.985,
    "Beläge": 0.968,
    "Rabatten": 0.9431,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.5939
+   "Spezielle Bepflanzungsformen": 1.5939
   },
   "land cover + trees and shrubs": {
    "classes_met": 42,
@@ -65,7 +65,7 @@
    "Gehölz (Hecken + Gehölzflächen)": 0.8796,
    "Beläge": 0.9686,
    "Rabatten": 0.9213,
-   "Dächer (Spezielle Bepflanzungsformen)": 1.6023
+   "Spezielle Bepflanzungsformen": 1.6023
   }
  },
  "land_cover": {

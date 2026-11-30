@@ -93,9 +93,9 @@ def bootstrap_95(true: np.ndarray, est: np.ndarray, n: int = 2000, seed: int = 1
 
 def passes(scores: dict, naive: dict) -> bool:
     """The limits of docs/PLAN.md, for the scores of an estimate (as from `errors`):
-    better than naive, the sum within LIMIT_SUM, the typical error within LIMIT_TYPICAL."""
+    better than naive, the sum within LIMIT_SUM, the typical error below LIMIT_TYPICAL."""
     return (scores['typical_error'] is not None and scores['typical_error'] < naive['typical_error']
-            and abs(scores['sum_error']) <= LIMIT_SUM and scores['typical_error'] <= LIMIT_TYPICAL)
+            and abs(scores['sum_error']) <= LIMIT_SUM and scores['typical_error'] < LIMIT_TYPICAL)
 
 
 def evaluate(recs: list[dict], robustness: bool = True) -> dict:

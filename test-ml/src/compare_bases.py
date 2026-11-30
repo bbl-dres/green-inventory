@@ -20,6 +20,7 @@ from collections import defaultdict
 import numpy as np
 
 from config import CELL, MODEL, PRIOR_M2, utf8_output
+import evaluate
 from evaluate import LIMIT_TYPICAL, leave_out_units
 from geoadmin import parcel_by_egrid
 from landcover import land_cover_in_parcel
@@ -28,9 +29,9 @@ from survey import load_survey, surveyed_columns
 from table import CATEGORIES, COLUMNS, WOODY_STATES
 
 BASES = ['habitat groups', 'habitat types', 'land cover']
-TARGETS = {'Inventar gesamt': CATEGORIES, 'Gras (Rasen + Wiesen)': ['Rasen', 'Wiesen'],
-           'Gehölz (Hecken + Gehölzflächen)': ['Hecken', 'Gehölzflächen'], 'Beläge': ['Beläge'],
-           'Rabatten': ['Rabatten'], 'Dächer (Spezielle Bepflanzungsformen)': ['Spezielle Bepflanzungsformen']}
+# What is scored: six of the targets of evaluate.py, under the same names.
+TARGETS = {name: evaluate.TARGETS[name] for name in ('Inventar gesamt', 'Gras (Rasen + Wiesen)', 'Gehölz (Hecken + Gehölzflächen)',
+                                                    'Beläge', 'Rabatten', 'Spezielle Bepflanzungsformen')}
 GREEN = ['Rasen', 'Wiesen', 'Rabatten', 'Hecken', 'Gehölzflächen']
 LAST_COLUMN = len(COLUMNS) - 1        # highest column number on a grid of the survey
 
@@ -90,7 +91,7 @@ def score(tabs: list[np.ndarray], recs: list[dict]) -> dict:
     for name, cats in TARGETS.items():
         cols = [COLUMNS.index(c) for c in cats]
         t, e = true[:, cols].sum(axis=1), est[:, cols].sum(axis=1)
-        result[name] = round(float(np.abs(e - t).sum() / t.sum()), 4)
+        result[name] = round(float(np.abs(e - t).sum() / t.sum()), 4) if t.sum() > 0 else None
     return result
 
 

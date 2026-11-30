@@ -133,7 +133,7 @@ def _figure(value: float, scores: dict | None = None, digits: int = 1) -> dict:
     `passes`; without it the figure carries no error.  READING explains the keys."""
     scores = scores or {}
     rng, typical, total = scores.get('range'), scores.get('typical_error'), scores.get('sum_error')
-    within = typical is not None and typical <= LIMIT_TYPICAL and abs(total or 0) <= LIMIT_SUM
+    within = typical is not None and typical < LIMIT_TYPICAL and abs(total or 0) <= LIMIT_SUM
     return {'value': round(float(value), digits), 'typical_error': typical,
             # where the surveyed value lay around such an estimate: middle half, and four fifths
             'range': [round(float(value) * rng['p25'], digits), round(float(value) * rng['p75'], digits)] if rng else None,
@@ -159,7 +159,7 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
     model, tree_scores, measured, learned = load_model()
     answers, source = None, 'not stated'
     if egrid in learned:            # a surveyed parcel is estimated as if nobody had surveyed it
-        model = {**without_its_standort(egrid, learned), 'created': model['created']}
+        model = without_its_standort(egrid, learned)
         own = sum_tables([learned[egrid]])                          # what its own survey says, as a person would
         answers = answers_from(own - sum_tables([learned[egrid]], 'farmed') if LEAVE_OUT_DECLARED_FARM_LAND else own)
         source = f'read from the survey of this parcel (yes from {100 * ANSWER_THRESHOLD:.0f} % recorded)'
@@ -234,7 +234,7 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
             'if_maintained': if_maintained,
         },
         'reading': READING,
-        'model': {'created': model['created'], 'learned_on': model['learned_on']},
+        'model': {'learned_on': model['learned_on']},
         'sources': SOURCES,
     }
     if egrid in learned:                                        # the survey itself is the better answer
