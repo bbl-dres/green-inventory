@@ -1,11 +1,11 @@
 # Hypothesis and plan
 
-What the tool in this folder is meant to show and how it works. Two hypotheses, each
+What the tool in this folder is meant to show and how it works. Three hypotheses, each
 written on 30 November 2026 before it was tested and not changed since: the first before
 the first run, the second after stage 1 and its reviews. «How it works» describes the
 tool as it stands, after the test of the second. Terms: [README](../README.md#terms);
 background: [research/FINDINGS.md](research/FINDINGS.md); the target classes:
-[BBL-TARGET-TAXONOMY.md](BBL-TARGET-TAXONOMY.md); the outcomes: [RESULTS.md](RESULTS.md) and [RESULTS-2.md](RESULTS-2.md).
+[BBL-TARGET-TAXONOMY.md](BBL-TARGET-TAXONOMY.md); the outcomes: [RESULTS.md](RESULTS.md), [RESULTS-2.md](RESULTS-2.md) and [RESULTS-3.md](RESULTS-3.md).
 
 ## Hypothesis
 
@@ -182,6 +182,29 @@ so this is the question of hypothesis 2 left aside, not answered. Drawing outlin
 it is one model family with fixed settings on 40 ha: a failure is not proof that no
 model could do it.
 
+**Addendum, written before its run: a model that reads images.** Test A is repeated with
+a vision-language model in place of the forest: Jev of TypeSafe (`jev-latest`), which
+answers a question with one of a set of options. It is shown the aerial image of each
+surveyed area with the outline drawn in, told its size, mean width, height above ground
+and the public ground group, and asked for its care profile; every profile comes with
+the description of the standard. It learns nothing from the survey, so every area is a
+test. Same measure and limit: at least 60 % of the area in its right profile, and more
+than by the table.
+
+**Outcome** ([RESULTS-3.md](RESULTS-3.md)): neither limit is met. With the outline given 37 %
+of the area gets its right profile (table 32 %), without it 43 % per parcel (table 42 %).
+Forest, green roofs and natural stone are recognised; the lawns and meadows of the garden
+are not told apart. The model named above did not fit the data and was replaced by a
+random forest. The addendum is not met either: Jev alone gives 22 % of the area its right
+profile; its answers given to the forest as further inputs lift that from 37 to 42 %.
+
+**Added after the first run**, at the owner's suggestion and outside the committed
+hypothesis, with the same measure: the polygons of two public layers in place of the
+surveyed outline, each given one profile by the same forest. Habitat map 30 % (a classifier
+without error would reach 73 % with these polygons), official land cover 32 % (58 %; it is
+missing under a fifth of the surveyed ground). And a picture per parcel that sets the
+survey — the benchmark — beside every method.
+
 ## How it works
 
 Input: the EGRID of a parcel and, where someone knows, which kinds of ground are
@@ -321,6 +344,7 @@ what each file they write holds. No training hardware is needed for this stage.
 | 1 | Public layers and translation table, from an EGRID |
 | 1b | Which public base — habitat map or official land cover; a hold-out in another region |
 | 1d | Hypothesis 2: what the ground is and who is responsible for it — four answers, declared farm use, building rights; the tool and its errors per parcel |
+| 2a | Hypothesis 3: the care profile of recorded ground from the aerial image, the height above ground and the shape — with the outline given, and cell by cell |
 | 1c | How exact are the edges of the public base? On the surveyed Standorte, by the distance between public and surveyed edges; on unsurveyed parcels, by eye on the aerial image |
 | 2 | A model on the aerial images (SWISSIMAGE 10 cm, RGB) that works *inside* the frame of the public layers: it divides the green ground into the categories of the BBL standard and finds the garden paths. Learned on the surveyed polygons and, mapped to the same classes, on the registers of Zürich and Luzern; the public layers may serve as coarse labels to prepare it |
 | 3 | Draft polygons in the schema of the main app, by profile where a rule gives it (size, height), for a surveyor to correct |

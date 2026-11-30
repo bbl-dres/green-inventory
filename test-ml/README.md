@@ -126,6 +126,10 @@ python src/evaluate_responsibility.py   # the same, told what is maintained → 
 python src/compare_bases.py    # habitat map against land cover    → model/base_comparison.json
 python src/holdout.py          # Standorte never seen (Vaud)       → model/holdout.json
 python src/examples.py         # the example sites, by address     → out/
+python src/profile_features.py   # image, height, public layers and public polygons per cell of surveyed ground → cache/
+python src/evaluate_profiles.py  # hypothesis 3: the care profile from them → model/evaluation_profiles.json
+python src/evaluate_profiles_jev.py   # the same asked of a vision-language model → model/evaluation_profiles_jev.json
+python src/profile_figures.py   # benchmark and every method, one picture per parcel → docs/images/
 python -m pytest tests         # the tests: offline, about a second
 ```
 
@@ -136,6 +140,9 @@ python -m pytest tests         # the tests: offline, about a second
 | `model/evaluation.json` | the leave-out test of hypothesis 1: errors per category and for trees, the figures per unit, how firm the scores are. `estimate.py` takes the errors of the tree count from it |
 | `model/evaluation_responsibility.json` | the leave-out test of hypothesis 2: the errors with and without the answers, per kind of ground, by region and period, declared farm use, building rights. `estimate.py` copies its errors into every estimate |
 | `model/base_comparison.json`, `model/holdout.json` | the two side analyses |
+| `model/evaluation_profiles.json` | the test of hypothesis 3: the share of the area in its right care profile with the surveyed outline, with the polygons of the habitat map and of the land cover, and cell by cell; per profile, per source of information, per year of survey |
+| `model/evaluation_profiles_jev.json` | the same areas asked of Jev: its scores, per profile, the tokens and the cost |
+| `docs/images/profiles-<EGRID>.jpg` | nine surveyed parcels: aerial image, the survey as benchmark, and what each method makes of the ground |
 | `out/` | the examples; `examples.py` also writes `out/README.md` |
 
 Never edit a generated file: change the script and run it again.
@@ -145,7 +152,16 @@ The two evaluations and the tests need neither network nor survey. `calibrate.py
 public services. Their answers are kept in `cache/` and never expire: with a filled cache
 `calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
 folder to fetch everything again, for instance after a new version of the habitat map.
-The aerial images are not cached.
+The aerial image of a preview is not cached.
+
+The scripts of hypothesis 3 need the survey, the network on their first run and
+scikit-learn. `profile_features.py` fetches image and height for 282 tiles of 100 m and
+keeps them and what it derives in `cache/`; `evaluate_profiles.py` then runs offline in
+some minutes. `evaluate_profiles_jev.py` asks a paid service once per surveyed area and
+keeps every answer in `cache/jev`: it reads its key from the environment variable
+`TYPESAFE_API_KEY` and nowhere else, stops at a budget set in the script, and sends the
+image of the area, four figures and the list of profiles — no parcel, address or name.
+Once every answer is in the cache it runs without a key.
 
 ## Status
 
@@ -156,6 +172,7 @@ The aerial images are not cached.
 | Stage 1b: which public base | habitat map in groups (53 %) before official land cover (67 %); neither divides the garden ([results](docs/RESULTS.md#which-public-base)) |
 | Stage 1d: hypothesis 2 — what the ground is, and who is responsible for it | built and tested. Told whether paved areas, roofs, forest and farmland are maintained, the inventory area comes to 20 % and the vegetated ground to 30 %, both within the limits; paved ground and roofs miss theirs at 45 % (per parcel: 21 %, 28 %, 50 %). The green ground alone, without any answer: 14 %. Ground a farm declares or under a building right is almost never in the survey. On three Standorte never used the result did not hold: 55 %, from parcels with far more forest and farmland than any surveyed one; the tool flags such estimates ([results](docs/RESULTS-2.md)) |
 | Profile level: the 44 care profiles of the BBL standard | in the output, with the measured error. Per parcel it does not work: 35 of 39 profiles are worse than estimating nothing; only Wald is found. Summed over many parcels the large profiles are within − 20 to + 2 % ([results](docs/RESULTS-2.md#per-care-profile)) |
+| Stage 2a: hypothesis 3 — the care profile from the aerial image, the height and the shape | tested, not met. With the surveyed outline given, 37 % of the area gets its right profile (table 32 %, limit 60 %); cell by cell 43 % per parcel (table 42 %). With the polygons of the habitat map 30 %, of the official land cover 32 %. A vision-language model shown each area, untrained (Jev): 22 %; its answers given to the forest: 42 %. Forest, green roofs and natural stone are recognised; lawns and meadows are not told apart by any method. Simple models: a floor, not a ceiling ([results](docs/RESULTS-3.md), [pictures](docs/RESULTS-3.md#nine-parcels-as-pictures)) |
 | Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected; its main point — scope before stage 2 — taken up by hypothesis 2, other findings open ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
 | More labels: green-space registers of Zürich and Luzern | investigated, not used: 1 086 ha in care profiles of the same family, 97 % and 99.5 % of it within the BBL categories, outlines that fit the aerial image ([data sources](docs/research/DATA-SOURCES.md#city-registers-zürich-and-luzern)) |
 | Stage 1c: how exact the edges of the public base are | not started |
@@ -180,6 +197,11 @@ test-ml/
 │   ├── evaluate_responsibility.py   # 2. the same, told which kinds of ground are maintained (hypothesis 2)
 │   ├── estimate.py        # 3. the tool: EGRID → estimate, draft polygons, preview
 │   ├── examples.py        # the examples in out/: real BBL sites, located by address
+│   ├── imagery.py         # aerial image (10 cm) and height above ground (0.5 m) for a rectangle
+│   ├── profile_features.py   # hypothesis 3: what image, height and public layers say per cell of surveyed ground
+│   ├── evaluate_profiles.py  # hypothesis 3: the care profile from them — surveyed outline, public polygons, cell by cell
+│   ├── evaluate_profiles_jev.py   # hypothesis 3: the same areas asked of a vision-language model (needs a key)
+│   ├── profile_figures.py    # hypothesis 3: per parcel, the survey as benchmark beside every method
 │   ├── compare_bases.py   # side analysis: the same test with other public classes
 │   ├── landcover.py       # the official survey's land cover (WFS), for compare_bases.py
 │   └── holdout.py         # side analysis: the test on Standorte the table has never seen
@@ -216,7 +238,8 @@ In reading order:
    (flow chart), the stages.
 2. [docs/RESULTS.md](docs/RESULTS.md) — hypothesis 1: the tests against the survey, which
    public base, what follows. [docs/RESULTS-2.md](docs/RESULTS-2.md) — hypothesis 2: the
-   same test, told which kinds of ground are maintained.
+   same test, told which kinds of ground are maintained. [docs/RESULTS-3.md](docs/RESULTS-3.md)
+   — hypothesis 3: the care profile from the aerial image.
 3. [docs/reviews/](docs/reviews/) — the
    [code review](docs/reviews/2026-11-30-code-review.md): findings, fixed and open; the
    [method review](docs/reviews/2026-11-30-method-review.md): what the results allow to

@@ -166,7 +166,7 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 | Habitat Map v1.2, trees and shrubs | WSL / BAFU | tree crowns and shrubs outside forest, with height | polygons | download, API | **used**: trees, and what stands above the ground, in stage 1 |
 | [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | not used yet |
 | swissSURFACE3D | swisstopo | classified laser points | about 12 points per m² | download (STAC) | not used yet |
-| [Vegetation height model NFI](#vegetation-height-model-nfi) | WSL / BAFU | height of the vegetation | raster, 0.5 m and 1 m | download (STAC) | not used yet |
+| [Vegetation height model NFI](#vegetation-height-model-nfi), two series | WSL / BAFU | height of the vegetation: from laser scanning (0.5 m) and from stereo images (1 m) | raster | download (STAC), federal map | not used yet: the base for tree polygons and hedge heights |
 | [swissTLM3D](#swisstlm3d) | swisstopo | roads and paths with their surface, single trees, footprints, areas of use | 3D vectors | download (whole country); roads by API | not used yet |
 | [swissBUILDINGS3D 3.0 Beta](#swissbuildings3d) | swisstopo | buildings with roof shapes | 3D surfaces | download (STAC) | not used yet |
 | [Solar-roof data](#solar-roof-data-sonnendachch) | BFE | roof surfaces with slope and orientation | polygons | API, download | not used yet |
@@ -399,7 +399,23 @@ with the survey.
 - **Access:** STAC collections `ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar` (nine files, 2017 to 2025) and `ch.bafu.landesforstinventar-vegetationshoehenmodell` (19 files, 2007 to 2025). A window by range requests: `https://data.geo.admin.ch/ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar/landesforstinventar-vegetationshoehenmodell_lidar_2023/landesforstinventar-vegetationshoehenmodell_lidar_2023_2056.tif` with `window()` of recipe 4. Also on EnviDat.
 - **Licence:** federal catalogue: opendata.swiss `terms_by`; the EnviDat entry of the stereo series says ODbL.
 - **Pitfalls:** the wrong year reads as no-data; leaf-off flights; the files are compressed with LERC and ZSTD (rasterio 1.5 read them).
-- **Role here:** **not used yet**. The direct source for the 1.5 m line of Formhecken and for woody ground inside the garden. Test box, laser file of 2023: 93 % of the cells below 0.5 m, 3 % between 0.5 and 3 m, 4 % above, highest 29.8 m.
+- **Role here:** **not used yet** as such. Hypothesis 3 took the height above ground from swissSURFACE3D Raster minus swissALTI3D — the same laser flights, but with buildings, walls and cars in it ([RESULTS-3.md](../RESULTS-3.md)). Where only vegetation counts the laser series is the better base:
+  - **tree polygons.** A crown is a hump in this raster. The habitat map's tree layer is cut from the same laser data and delivered ready-made; cutting the crowns anew from the height model is the way to test the tree count, which stage 1 left weak — 45 % of the habitat map's crowns hold no surveyed tree ([method review, finding 2](../reviews/2026-11-30-method-review.md#2-trees));
+  - **hedges:** the 1.5 m line of Formhecken, and woody ground inside the garden.
+  Test box, laser file of 2023: 93 % of the cells below 0.5 m, 3 % between 0.5 and 3 m, 4 % above, highest 29.8 m.
+
+The two series are two layers on the federal map, easily taken for one:
+
+| | From laser scanning | From stereo aerial images |
+|---|---|---|
+| Layer and STAC collection | `ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar` | `ch.bafu.landesforstinventar-vegetationshoehenmodell` |
+| On the map | [open](https://map.geo.admin.ch/#/map?lang=de&topic=ech&layers=ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar@year=current&bgLayer=void) | [open](https://map.geo.admin.ch/#/map?lang=de&topic=ech&layers=ch.bafu.landesforstinventar-vegetationshoehenmodell@year=current&bgLayer=void) |
+| Made from | the laser points of swissSURFACE3D classified as vegetation | matching of swisstopo's stereo aerial images |
+| Cell | 0.5 m | 1 m |
+| Season | flown without leaves | in leaf |
+| What is not vegetation | 0: only vegetation points are kept | buildings masked |
+| Files | one a year, 2017 to 2025; a sixth of the country renewed each year | one a year, 2007 to 2025 |
+| Good for | outlines and heights of single trees, hedges and shrubs, also in towns | crowns of deciduous trees in leaf; coarser |
 
 ### swissTLM3D
 

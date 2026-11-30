@@ -4,6 +4,8 @@ shapely>=2.0
 pyproj>=3.4
 rasterio>=1.3
 Pillow
+scipy            # hypothesis 3: features per cell
+scikit-learn     # hypothesis 3: the classifier
 
 # for the tests (python -m pytest tests)
 pytest

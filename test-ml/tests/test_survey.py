@@ -63,13 +63,13 @@ def test_the_survey_is_read_in_lv95_with_its_categories_and_trees(tmp_path, monk
     # a tree by its profile (standing for three), a pile of branches, a tree by its species
     assert [(p['tree'], p['count']) for p in s['points']] == [(True, 3), (False, 1), (True, 1)]
     assert s['parcels'] == [{'fid': 9, 'egrid': 'CH000000000009'}]
+    # every surveyed area keeps its care profile; one without a profile falls to the catch-all
+    assert s['profiles'] == [('Blumenrasen', 'Rasen'), ('Anderes', 'Anderes')]
+    assert [q['profile'] for q in s['polys']] == [0, 1]
 
 
 def _survey(polys):
     return {'polys': polys, 'poly_index': STRtree([q['geom'] for q in polys])}
-    # every surveyed area keeps its care profile; one without a profile falls to the catch-all
-    assert s['profiles'] == [('Blumenrasen', 'Rasen'), ('Anderes', 'Anderes')]
-    assert [q['profile'] for q in s['polys']] == [0, 1]
 
 
 def test_where_surveyed_polygons_overlap_the_smaller_one_lies_on_top():

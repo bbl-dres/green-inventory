@@ -1,0 +1,273 @@
+{
+ "hypothesis": 3,
+ "test": "A, outline given",
+ "model": "jev-1.14.0",
+ "limit": 0.6,
+ "areas_asked": 3281,
+ "areas_answered": 3281,
+ "surveyed_m2": 404930,
+ "input_tokens": 10374312,
+ "tokens_per_area": 3162,
+ "cost_usd": 0.4357,
+ "jev": {
+  "profile": 0.2161,
+  "without_variants": 0.2633,
+  "category": 0.3858,
+  "profile_by_number_of_areas": 0.0802
+ },
+ "forest_on_the_same_areas": {
+  "profile": 0.3662,
+  "without_variants": 0.5139,
+  "category": 0.6381,
+  "profile_by_number_of_areas": 0.3337
+ },
+ "table_on_the_same_areas": {
+  "profile": 0.3204,
+  "without_variants": 0.4585,
+  "category": 0.5751,
+  "profile_by_number_of_areas": 0.103
+ },
+ "where_jev_is_sure": {
+  "confidence_from": 0.5,
+  "areas": 1247,
+  "share_of_the_area": 0.528,
+  "right": 0.3317
+ },
+ "profiles": {
+  "Gebrauchsrasen kleinflächig": {
+   "category": "Rasen",
+   "surveyed_m2": 31569,
+   "found": 0.242,
+   "pure": 0.147
+  },
+  "Gebrauchsrasen grossflächig": {
+   "category": "Rasen",
+   "surveyed_m2": 5891,
+   "found": 0.626,
+   "pure": 0.041
+  },
+  "Blumenrasen": {
+   "category": "Rasen",
+   "surveyed_m2": 22734,
+   "found": 0.0,
+   "pure": null
+  },
+  "Blumenwiese kleinflächig": {
+   "category": "Wiesen",
+   "surveyed_m2": 67767,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Blumenwiese grossflächig": {
+   "category": "Wiesen",
+   "surveyed_m2": 58055,
+   "found": 0.023,
+   "pure": 0.114
+  },
+  "Feuchtwiese": {
+   "category": "Wiesen",
+   "surveyed_m2": 42,
+   "found": 0.0,
+   "pure": null
+  },
+  "Saumvegetation / Säume von Hecken": {
+   "category": "Wiesen",
+   "surveyed_m2": 722,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Magerrasen": {
+   "category": "Wiesen",
+   "surveyed_m2": 1125,
+   "found": 0.0,
+   "pure": null
+  },
+  "Wechselflor": {
+   "category": "Rabatten",
+   "surveyed_m2": 294,
+   "found": 0.0,
+   "pure": null
+  },
+  "Beetrosen": {
+   "category": "Rabatten",
+   "surveyed_m2": 258,
+   "found": 0.0,
+   "pure": null
+  },
+  "Moorbeet": {
+   "category": "Rabatten",
+   "surveyed_m2": 472,
+   "found": 0.0,
+   "pure": null
+  },
+  "Staudenmischpflanzung, extensiv": {
+   "category": "Rabatten",
+   "surveyed_m2": 7935,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Staudenmischpflanzung, intensiv": {
+   "category": "Rabatten",
+   "surveyed_m2": 10125,
+   "found": 0.0,
+   "pure": null
+  },
+  "Ruderalfläche": {
+   "category": "Rabatten",
+   "surveyed_m2": 690,
+   "found": 0.0,
+   "pure": null
+  },
+  "Formhecke, Höhe unter 1.5 m": {
+   "category": "Hecken",
+   "surveyed_m2": 3193,
+   "found": 0.008,
+   "pure": 0.014
+  },
+  "Formhecke, Höhe über 1.5 m": {
+   "category": "Hecken",
+   "surveyed_m2": 2364,
+   "found": 0.438,
+   "pure": 0.027
+  },
+  "Wildhecke": {
+   "category": "Hecken",
+   "surveyed_m2": 9488,
+   "found": 0.368,
+   "pure": 0.09
+  },
+  "Gehölzrabatte": {
+   "category": "Gehölzflächen",
+   "surveyed_m2": 6255,
+   "found": 0.013,
+   "pure": 0.078
+  },
+  "Bodendecker": {
+   "category": "Gehölzflächen",
+   "surveyed_m2": 3446,
+   "found": 0.003,
+   "pure": 0.045
+  },
+  "Gehölzrabatte mit Bodendecker": {
+   "category": "Gehölzflächen",
+   "surveyed_m2": 15215,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Parkwald": {
+   "category": "Gehölzflächen",
+   "surveyed_m2": 3315,
+   "found": 0.597,
+   "pure": 0.094
+  },
+  "Wald": {
+   "category": "Gehölzflächen",
+   "surveyed_m2": 33603,
+   "found": 0.826,
+   "pure": 0.941
+  },
+  "Asphaltbelag": {
+   "category": "Beläge",
+   "surveyed_m2": 22666,
+   "found": 0.561,
+   "pure": 0.395
+  },
+  "Betonplatten, Verbund-, Natursteine": {
+   "category": "Beläge",
+   "surveyed_m2": 22789,
+   "found": 0.023,
+   "pure": 0.101
+  },
+  "Chaussierung": {
+   "category": "Beläge",
+   "surveyed_m2": 19097,
+   "found": 0.016,
+   "pure": 0.426
+  },
+  "Sand": {
+   "category": "Beläge",
+   "surveyed_m2": 32,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Rasengittersteine": {
+   "category": "Beläge",
+   "surveyed_m2": 6930,
+   "found": 0.281,
+   "pure": 0.562
+  },
+  "Holzhäckselbelag": {
+   "category": "Beläge",
+   "surveyed_m2": 126,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Fallschutzplatten / -beläge": {
+   "category": "Beläge",
+   "surveyed_m2": 196,
+   "found": 1.0,
+   "pure": 0.972
+  },
+  "Geröllstreifen und Bollensteine": {
+   "category": "Beläge",
+   "surveyed_m2": 5908,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Naturstein-Pflästerung": {
+   "category": "Beläge",
+   "surveyed_m2": 2239,
+   "found": 0.0,
+   "pure": 0.0
+  },
+  "Dachbegrünung, extensive Staudenmischsaat": {
+   "category": "Spezielle Bepflanzungsformen",
+   "surveyed_m2": 20591,
+   "found": 0.728,
+   "pure": 0.72
+  },
+  "Dach, intensiv begrünt": {
+   "category": "Spezielle Bepflanzungsformen",
+   "surveyed_m2": 354,
+   "found": 0.754,
+   "pure": 0.028
+  },
+  "Flachdach ohne Bewuchs": {
+   "category": "Spezielle Bepflanzungsformen",
+   "surveyed_m2": 2663,
+   "found": 0.755,
+   "pure": 0.113
+  },
+  "Steildach": {
+   "category": "Spezielle Bepflanzungsformen",
+   "surveyed_m2": 6973,
+   "found": 0.942,
+   "pure": 0.625
+  },
+  "Dachterrasse": {
+   "category": "Spezielle Bepflanzungsformen",
+   "surveyed_m2": 650,
+   "found": 0.135,
+   "pure": 0.02
+  },
+  "Gewässer, ruhend, naturnah": {
+   "category": "Wasserflächen",
+   "surveyed_m2": 971,
+   "found": 0.747,
+   "pure": 0.376
+  },
+  "Brunnen": {
+   "category": "Wasserflächen",
+   "surveyed_m2": 195,
+   "found": 0.323,
+   "pure": 0.173
+  },
+  "Anderes": {
+   "category": "Anderes",
+   "surveyed_m2": 7990,
+   "found": 0.01,
+   "pure": 0.047
+  }
+ },
+ "holds": false
+}

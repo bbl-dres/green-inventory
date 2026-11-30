@@ -26,6 +26,7 @@ LAND_COVER_WFS = 'https://geodienste.ch/db/av_0/deu'  # official survey, the can
 LAND_COVER_TYPE = 'ms:LCSF'  # its land-cover surfaces
 IMAGE_WMS = 'https://wms.geo.admin.ch/'  # swisstopo's WMS
 IMAGE_LAYER = 'ch.swisstopo.swissimage'  # current SWISSIMAGE mosaic
+STAC = 'https://data.geo.admin.ch/api/stac/v1/collections'  # swisstopo's download catalogue
 
 # ── The method ──────────────────────────────────────────────────────────────
 CELL = 0.25  # m, edge of a grid cell
