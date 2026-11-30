@@ -1,0 +1,6 @@
+numpy
+requests
+shapely>=2.0
+pyproj>=3.4
+rasterio>=1.3
+Pillow
