@@ -1,0 +1,189 @@
+{
+ "egrid": "CH956420780849",
+ "parcel": {
+  "number": "ST8332",
+  "municipality": "Winterthur",
+  "canton": "Zürich",
+  "area_m2": 22176.6
+ },
+ "public_layers": {
+  "ground_m2": {
+   "Gebäude": 1361.2,
+   "Versiegelt / Verkehr": 2289.9,
+   "Garten": 2302.8,
+   "Rasen": 7989.5,
+   "Grünland": 547.2,
+   "Wald": 7567.2,
+   "Stehendes Gewässer": 117.4,
+   "Übriges": 1.3
+  },
+  "under_shrubs_m2": 157.0,
+  "under_tree_crowns_m2": 4247.8,
+  "trees": 52,
+  "ground_layer_coverage": 0.9999,
+  "without_outline_m2": 369.2
+ },
+ "estimate": {
+  "inventory_total_m2": {
+   "value": 13295.0,
+   "typical_error": 0.5234,
+   "range": [
+    7485.1,
+    18613.0
+   ],
+   "range_80": [
+    3948.6,
+    30884.4
+   ],
+   "reliable": false
+  },
+  "not_recorded_m2": 8881.3,
+  "categories_m2": {
+   "Rasen": {
+    "value": 644.6,
+    "typical_error": 0.9028,
+    "range": [
+     0.0,
+     614.3
+    ],
+    "range_80": [
+     0.0,
+     2098.8
+    ],
+    "reliable": false
+   },
+   "Wiesen": {
+    "value": 5356.6,
+    "typical_error": 0.7385,
+    "range": [
+     0.0,
+     5753.0
+    ],
+    "range_80": [
+     0.0,
+     9015.2
+    ],
+    "reliable": false
+   },
+   "Rabatten": {
+    "value": 420.1,
+    "typical_error": 0.8587,
+    "range": [
+     18.5,
+     883.5
+    ],
+    "range_80": [
+     0.0,
+     2425.4
+    ],
+    "reliable": false
+   },
+   "Hecken": {
+    "value": 620.1,
+    "typical_error": 0.8024,
+    "range": [
+     0.0,
+     653.6
+    ],
+    "range_80": [
+     0.0,
+     1924.1
+    ],
+    "reliable": false
+   },
+   "Gehölzflächen": {
+    "value": 4023.4,
+    "typical_error": 1.0402,
+    "range": [
+     426.5,
+     9740.6
+    ],
+    "range_80": [
+     0.0,
+     15140.0
+    ],
+    "reliable": false
+   },
+   "Beläge": {
+    "value": 848.8,
+    "typical_error": 0.9974,
+    "range": [
+     206.2,
+     1848.6
+    ],
+    "range_80": [
+     11.9,
+     2233.9
+    ],
+    "reliable": false
+   },
+   "Spezielle Bepflanzungsformen": {
+    "value": 174.8,
+    "typical_error": 1.5786,
+    "range": [
+     0.0,
+     56.3
+    ],
+    "range_80": [
+     0.0,
+     645.0
+    ],
+    "reliable": false
+   },
+   "Wasserflächen": {
+    "value": 51.6,
+    "typical_error": 0.9674,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     65.7
+    ],
+    "reliable": false
+   },
+   "Anderes": {
+    "value": 1155.1,
+    "typical_error": 2.2122,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     56.6
+    ],
+    "reliable": false
+   }
+  },
+  "trees": {
+   "value": 73.1,
+   "typical_error": 0.5402,
+   "range": [
+    51.9,
+    122.6
+   ],
+   "range_80": [
+    24.3,
+    167.1
+   ],
+   "reliable": false
+  }
+ },
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when each Standort is left out in turn — an area-weighted mean, not a bound. range: in half of the left-out Standorte the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md.",
+ "model": {
+  "created": "2026-11-30",
+  "learned_on": {
+   "parcels": 79,
+   "standorte": 60,
+   "parcel_area_m2": 1019173,
+   "recorded_m2": 306093
+  }
+ },
+ "sources": [
+  "Parcel: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)",
+  "Habitats, trees and shrubs: Habitat Map of Switzerland v1.2, WSL / BAFU",
+  "Aerial image: © swisstopo"
+ ]
+}

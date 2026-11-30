@@ -1,0 +1,185 @@
+{
+ "egrid": "CH557102990796",
+ "parcel": {
+  "number": "965",
+  "municipality": "Tenero-Contra",
+  "canton": "Ticino",
+  "area_m2": 53353.8
+ },
+ "public_layers": {
+  "ground_m2": {
+   "Gebäude": 5444.5,
+   "Versiegelt / Verkehr": 15774.4,
+   "Garten": 32039.1,
+   "Rasen": 95.7
+  },
+  "under_shrubs_m2": 354.1,
+  "under_tree_crowns_m2": 6130.7,
+  "trees": 96,
+  "ground_layer_coverage": 1.0,
+  "without_outline_m2": 0
+ },
+ "estimate": {
+  "inventory_total_m2": {
+   "value": 31752.2,
+   "typical_error": 0.5234,
+   "range": [
+    17876.5,
+    44453.1
+   ],
+   "range_80": [
+    9430.4,
+    73760.4
+   ],
+   "reliable": false
+  },
+  "not_recorded_m2": 21601.2,
+  "categories_m2": {
+   "Rasen": {
+    "value": 5445.2,
+    "typical_error": 0.9028,
+    "range": [
+     0.0,
+     5189.3
+    ],
+    "range_80": [
+     0.0,
+     17729.7
+    ],
+    "reliable": false
+   },
+   "Wiesen": {
+    "value": 12620.5,
+    "typical_error": 0.7385,
+    "range": [
+     0.0,
+     13554.4
+    ],
+    "range_80": [
+     0.0,
+     21240.3
+    ],
+    "reliable": false
+   },
+   "Rabatten": {
+    "value": 2179.7,
+    "typical_error": 0.8587,
+    "range": [
+     95.9,
+     4583.9
+    ],
+    "range_80": [
+     0.0,
+     12583.5
+    ],
+    "reliable": false
+   },
+   "Hecken": {
+    "value": 1365.1,
+    "typical_error": 0.8024,
+    "range": [
+     0.0,
+     1438.8
+    ],
+    "range_80": [
+     0.0,
+     4235.9
+    ],
+    "reliable": false
+   },
+   "Gehölzflächen": {
+    "value": 2456.6,
+    "typical_error": 1.0402,
+    "range": [
+     260.4,
+     5947.4
+    ],
+    "range_80": [
+     0.0,
+     9244.1
+    ],
+    "reliable": false
+   },
+   "Beläge": {
+    "value": 6802.0,
+    "typical_error": 0.9974,
+    "range": [
+     1652.9,
+     14814.7
+    ],
+    "range_80": [
+     95.2,
+     17902.8
+    ],
+    "reliable": false
+   },
+   "Spezielle Bepflanzungsformen": {
+    "value": 755.0,
+    "typical_error": 1.5786,
+    "range": [
+     0.0,
+     243.1
+    ],
+    "range_80": [
+     0.0,
+     2785.9
+    ],
+    "reliable": false
+   },
+   "Wasserflächen": {
+    "value": 24.1,
+    "typical_error": 0.9674,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     30.7
+    ],
+    "reliable": false
+   },
+   "Anderes": {
+    "value": 104.0,
+    "typical_error": 2.2122,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     5.1
+    ],
+    "reliable": false
+   }
+  },
+  "trees": {
+   "value": 135.0,
+   "typical_error": 0.5402,
+   "range": [
+    95.8,
+    226.3
+   ],
+   "range_80": [
+    44.8,
+    308.5
+   ],
+   "reliable": false
+  }
+ },
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when each Standort is left out in turn — an area-weighted mean, not a bound. range: in half of the left-out Standorte the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md.",
+ "model": {
+  "created": "2026-11-30",
+  "learned_on": {
+   "parcels": 79,
+   "standorte": 60,
+   "parcel_area_m2": 1019173,
+   "recorded_m2": 306093
+  }
+ },
+ "sources": [
+  "Parcel: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)",
+  "Habitats, trees and shrubs: Habitat Map of Switzerland v1.2, WSL / BAFU",
+  "Aerial image: © swisstopo"
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "standorte": 3,
+  "inventory_total": {
+   "typical_error": 0.3811,
+   "sum_error": 0.2919
+  },
+  "grass": {
+   "typical_error": 0.4525
+  },
+  "trees": {
+   "typical_error": 0.28
+  }
+ },
+ "standorte": [
+  {
+   "standort": 98,
+   "name": "Agroscope, Route de Duillier 50, Nyon",
+   "locality": "Nyon",
+   "parcels": [
+    "CH268183457288",
+    "CH308145728314",
+    "CH374581728395"
+   ],
+   "parcel_area_m2": 512385,
+   "inventory_surveyed_m2": 46680,
+   "inventory_estimated_m2": 65231,
+   "categories_surveyed_m2": {
+    "Rasen": 12648,
+    "Wiesen": 10815,
+    "Rabatten": 334,
+    "Hecken": 1046,
+    "Gehölzflächen": 18104,
+    "Beläge": 3669,
+    "Spezielle Bepflanzungsformen": 0,
+    "Wasserflächen": 18,
+    "Anderes": 46
+   },
+   "categories_estimated_m2": {
+    "Rasen": 2092,
+    "Wiesen": 11342,
+    "Rabatten": 684,
+    "Hecken": 2892,
+    "Gehölzflächen": 37273,
+    "Beläge": 6884,
+    "Spezielle Bepflanzungsformen": 2858,
+    "Wasserflächen": 11,
+    "Anderes": 1195
+   },
+   "trees_surveyed": 188,
+   "trees_estimated": 215.1,
+   "public_crowns": 153
+  },
+  {
+   "standort": 107,
+   "name": "Centre d'archive de la cinémathèque suisse à Penthaz",
+   "locality": "Penthaz",
+   "parcels": [
+    "CH356083714569",
+    "CH598390854518"
+   ],
+   "parcel_area_m2": 11076,
+   "inventory_surveyed_m2": 9019,
+   "inventory_estimated_m2": 5575,
+   "categories_surveyed_m2": {
+    "Rasen": 475,
+    "Wiesen": 5527,
+    "Rabatten": 0,
+    "Hecken": 0,
+    "Gehölzflächen": 227,
+    "Beläge": 752,
+    "Spezielle Bepflanzungsformen": 2038,
+    "Wasserflächen": 0,
+    "Anderes": 0
+   },
+   "categories_estimated_m2": {
+    "Rasen": 300,
+    "Wiesen": 2933,
+    "Rabatten": 150,
+    "Hecken": 176,
+    "Gehölzflächen": 473,
+    "Beläge": 547,
+    "Spezielle Bepflanzungsformen": 376,
+    "Wasserflächen": 1,
+    "Anderes": 621
+   },
+   "trees_surveyed": 14,
+   "trees_estimated": 2.8,
+   "public_crowns": 2
+  },
+  {
+   "standort": 252,
+   "name": "Météo Suisse",
+   "locality": "Payerne",
+   "parcels": [
+    "CH614515839855"
+   ],
+   "parcel_area_m2": 132203,
+   "inventory_surveyed_m2": 21484,
+   "inventory_estimated_m2": 28905,
+   "categories_surveyed_m2": {
+    "Rasen": 10697,
+    "Wiesen": 2480,
+    "Rabatten": 89,
+    "Hecken": 410,
+    "Gehölzflächen": 132,
+    "Beläge": 6754,
+    "Spezielle Bepflanzungsformen": 923,
+    "Wasserflächen": 0,
+    "Anderes": 0
+   },
+   "categories_estimated_m2": {
+    "Rasen": 3010,
+    "Wiesen": 16665,
+    "Rabatten": 1138,
+    "Hecken": 971,
+    "Gehölzflächen": 1531,
+    "Beläge": 2304,
+    "Spezielle Bepflanzungsformen": 346,
+    "Wasserflächen": 121,
+    "Anderes": 2819
+   },
+   "trees_surveyed": 33,
+   "trees_estimated": 60.5,
+   "public_crowns": 43
+  }
+ ]
+}

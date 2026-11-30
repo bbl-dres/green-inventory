@@ -1,0 +1,203 @@
+{
+ "egrid": "CH534698358190",
+ "parcel": {
+  "number": "7290",
+  "municipality": "Ittigen",
+  "canton": "Bern",
+  "area_m2": 23608.4
+ },
+ "public_layers": {
+  "ground_m2": {
+   "Gebäude": 8814.7,
+   "Versiegelt / Verkehr": 4360.6,
+   "Garten": 6554.6,
+   "Rasen": 260.8,
+   "Wald": 3615.2,
+   "Übriges": 2.7
+  },
+  "under_shrubs_m2": 151.1,
+  "under_tree_crowns_m2": 1085.1,
+  "trees": 24,
+  "ground_layer_coverage": 0.9999,
+  "without_outline_m2": 3664.1
+ },
+ "estimate": {
+  "inventory_total_m2": {
+   "value": 9900.6,
+   "typical_error": 0.5234,
+   "range": [
+    5574.0,
+    13860.8
+   ],
+   "range_80": [
+    2940.5,
+    22999.0
+   ],
+   "reliable": false
+  },
+  "not_recorded_m2": 13707.9,
+  "categories_m2": {
+   "Rasen": {
+    "value": 1172.1,
+    "typical_error": 0.9028,
+    "range": [
+     0.0,
+     1117.0
+    ],
+    "range_80": [
+     0.0,
+     3816.3
+    ],
+    "reliable": false
+   },
+   "Wiesen": {
+    "value": 2850.3,
+    "typical_error": 0.7385,
+    "range": [
+     0.0,
+     3061.2
+    ],
+    "range_80": [
+     0.0,
+     4797.0
+    ],
+    "reliable": false
+   },
+   "Rabatten": {
+    "value": 544.0,
+    "typical_error": 0.8587,
+    "range": [
+     23.9,
+     1144.0
+    ],
+    "range_80": [
+     0.0,
+     3140.4
+    ],
+    "reliable": false
+   },
+   "Hecken": {
+    "value": 381.6,
+    "typical_error": 0.8024,
+    "range": [
+     0.0,
+     402.2
+    ],
+    "range_80": [
+     0.0,
+     1184.2
+    ],
+    "reliable": false
+   },
+   "Gehölzflächen": {
+    "value": 2093.6,
+    "typical_error": 1.0402,
+    "range": [
+     221.9,
+     5068.6
+    ],
+    "range_80": [
+     0.0,
+     7878.2
+    ],
+    "reliable": false
+   },
+   "Beläge": {
+    "value": 1671.1,
+    "typical_error": 0.9974,
+    "range": [
+     406.1,
+     3639.6
+    ],
+    "range_80": [
+     23.4,
+     4398.3
+    ],
+    "reliable": false
+   },
+   "Spezielle Bepflanzungsformen": {
+    "value": 1122.6,
+    "typical_error": 1.5786,
+    "range": [
+     0.0,
+     361.5
+    ],
+    "range_80": [
+     0.0,
+     4142.4
+    ],
+    "reliable": false
+   },
+   "Wasserflächen": {
+    "value": 5.0,
+    "typical_error": 0.9674,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     6.4
+    ],
+    "reliable": false
+   },
+   "Anderes": {
+    "value": 60.3,
+    "typical_error": 2.2122,
+    "range": [
+     0.0,
+     0.0
+    ],
+    "range_80": [
+     0.0,
+     3.0
+    ],
+    "reliable": false
+   }
+  },
+  "trees": {
+   "value": 33.0,
+   "typical_error": 0.5402,
+   "range": [
+    23.4,
+    55.3
+   ],
+   "range_80": [
+    10.9,
+    75.4
+   ],
+   "reliable": false
+  }
+ },
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when each Standort is left out in turn — an area-weighted mean, not a bound. range: in half of the left-out Standorte the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md.",
+ "model": {
+  "created": "2026-11-30",
+  "learned_on": {
+   "parcels": 78,
+   "standorte": 59,
+   "parcel_area_m2": 995564,
+   "recorded_m2": 295435
+  }
+ },
+ "sources": [
+  "Parcel: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)",
+  "Habitats, trees and shrubs: Habitat Map of Switzerland v1.2, WSL / BAFU",
+  "Aerial image: © swisstopo"
+ ],
+ "surveyed": {
+  "note": "This parcel is surveyed. The estimate was made with a table learned without its Standort, so the two can be compared.",
+  "inventory_total_m2": 10657.2,
+  "categories_m2": {
+   "Rasen": 109.1,
+   "Wiesen": 3127.3,
+   "Rabatten": 570.9,
+   "Hecken": 591.1,
+   "Gehölzflächen": 2505.5,
+   "Beläge": 3658.6,
+   "Spezielle Bepflanzungsformen": 94.7,
+   "Wasserflächen": 0.0,
+   "Anderes": 0.0
+  },
+  "trees": 69
+ }
+}

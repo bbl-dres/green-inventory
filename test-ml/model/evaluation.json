@@ -1,0 +1,998 @@
+{
+ "limits": {
+  "sum_error": 0.2,
+  "typical_error": 0.4
+ },
+ "left_out_units": 54,
+ "standorte": 60,
+ "parcels": 79,
+ "targets": {
+  "Inventar gesamt": {
+   "surveyed_m2": 306093,
+   "naive": {
+    "typical_error": 0.9345,
+    "sum_error": 0.1104
+   },
+   "ground": {
+    "typical_error": 0.538,
+    "sum_error": 0.0384
+   },
+   "public": {
+    "typical_error": 0.5234,
+    "sum_error": 0.0284,
+    "typical_error_95": [
+     0.336,
+     0.784
+    ]
+   },
+   "range": {
+    "p10": 0.297,
+    "p25": 0.563,
+    "p50": 1.005,
+    "p75": 1.4,
+    "p90": 2.323
+   },
+   "mix_only": null,
+   "passes": false
+  },
+  "Gras (Rasen + Wiesen)": {
+   "surveyed_m2": 134653,
+   "naive": {
+    "typical_error": 0.9075,
+    "sum_error": 0.0901
+   },
+   "ground": {
+    "typical_error": 0.5187,
+    "sum_error": 0.0304
+   },
+   "public": {
+    "typical_error": 0.5025,
+    "sum_error": 0.0171,
+    "typical_error_95": [
+     0.345,
+     0.71
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.508,
+    "p75": 1.196,
+    "p90": 1.461
+   },
+   "mix_only": 0.4826,
+   "passes": false
+  },
+  "Gehölz (Hecken + Gehölzflächen)": {
+   "surveyed_m2": 53887,
+   "naive": {
+    "typical_error": 1.2355,
+    "sum_error": 0.1265
+   },
+   "ground": {
+    "typical_error": 0.9255,
+    "sum_error": 0.0518
+   },
+   "public": {
+    "typical_error": 0.8722,
+    "sum_error": 0.0343,
+    "typical_error_95": [
+     0.603,
+     1.312
+    ]
+   },
+   "range": {
+    "p10": 0.02,
+    "p25": 0.408,
+    "p50": 1.095,
+    "p75": 2.474,
+    "p90": 3.116
+   },
+   "mix_only": 0.6685,
+   "passes": false
+  },
+  "Rasen": {
+   "surveyed_m2": 34051,
+   "naive": {
+    "typical_error": 1.255,
+    "sum_error": 0.0957
+   },
+   "ground": {
+    "typical_error": 0.9313,
+    "sum_error": 0.0312
+   },
+   "public": {
+    "typical_error": 0.9028,
+    "sum_error": 0.0102,
+    "typical_error_95": [
+     0.618,
+     1.405
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.14,
+    "p75": 0.953,
+    "p90": 3.256
+   },
+   "mix_only": 0.9309,
+   "passes": false
+  },
+  "Wiesen": {
+   "surveyed_m2": 100602,
+   "naive": {
+    "typical_error": 1.0065,
+    "sum_error": 0.0882
+   },
+   "ground": {
+    "typical_error": 0.7581,
+    "sum_error": 0.0302
+   },
+   "public": {
+    "typical_error": 0.7385,
+    "sum_error": 0.0195,
+    "typical_error_95": [
+     0.534,
+     1.101
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.148,
+    "p75": 1.074,
+    "p90": 1.683
+   },
+   "mix_only": 0.6884,
+   "passes": false
+  },
+  "Rabatten": {
+   "surveyed_m2": 16667,
+   "naive": {
+    "typical_error": 1.2791,
+    "sum_error": 0.135
+   },
+   "ground": {
+    "typical_error": 0.8682,
+    "sum_error": 0.0193
+   },
+   "public": {
+    "typical_error": 0.8587,
+    "sum_error": 0.0055,
+    "typical_error_95": [
+     0.578,
+     1.356
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.044,
+    "p50": 0.954,
+    "p75": 2.103,
+    "p90": 5.773
+   },
+   "mix_only": 0.8672,
+   "passes": false
+  },
+  "Hecken": {
+   "surveyed_m2": 13125,
+   "naive": {
+    "typical_error": 1.1177,
+    "sum_error": 0.1228
+   },
+   "ground": {
+    "typical_error": 0.8154,
+    "sum_error": 0.0367
+   },
+   "public": {
+    "typical_error": 0.8024,
+    "sum_error": 0.016,
+    "typical_error_95": [
+     0.613,
+     1.113
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.521,
+    "p75": 1.054,
+    "p90": 3.103
+   },
+   "mix_only": 0.7905,
+   "passes": false
+  },
+  "Gehölzflächen": {
+   "surveyed_m2": 40762,
+   "naive": {
+    "typical_error": 1.433,
+    "sum_error": 0.1276
+   },
+   "ground": {
+    "typical_error": 1.088,
+    "sum_error": 0.0567
+   },
+   "public": {
+    "typical_error": 1.0402,
+    "sum_error": 0.0402,
+    "typical_error_95": [
+     0.71,
+     1.689
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.106,
+    "p50": 0.823,
+    "p75": 2.421,
+    "p90": 3.763
+   },
+   "mix_only": 0.8354,
+   "passes": false
+  },
+  "Beläge": {
+   "surveyed_m2": 66210,
+   "naive": {
+    "typical_error": 1.2234,
+    "sum_error": 0.1161
+   },
+   "ground": {
+    "typical_error": 1.0069,
+    "sum_error": 0.0429
+   },
+   "public": {
+    "typical_error": 0.9974,
+    "sum_error": 0.0369,
+    "typical_error_95": [
+     0.786,
+     1.344
+    ]
+   },
+   "range": {
+    "p10": 0.014,
+    "p25": 0.243,
+    "p50": 0.589,
+    "p75": 2.178,
+    "p90": 2.632
+   },
+   "mix_only": 0.5366,
+   "passes": false
+  },
+  "Spezielle Bepflanzungsformen": {
+   "surveyed_m2": 25753,
+   "naive": {
+    "typical_error": 1.8424,
+    "sum_error": 0.1416
+   },
+   "ground": {
+    "typical_error": 1.5812,
+    "sum_error": 0.0162
+   },
+   "public": {
+    "typical_error": 1.5786,
+    "sum_error": 0.0134,
+    "typical_error_95": [
+     1.152,
+     3.583
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.322,
+    "p90": 3.69
+   },
+   "mix_only": 1.2322,
+   "passes": false
+  },
+  "Wasserflächen": {
+   "surveyed_m2": 1145,
+   "naive": {
+    "typical_error": 1.7625,
+    "sum_error": 0.1387
+   },
+   "ground": {
+    "typical_error": 1.1131,
+    "sum_error": -0.3167
+   },
+   "public": {
+    "typical_error": 0.9674,
+    "sum_error": -0.1519,
+    "typical_error_95": [
+     0.6,
+     4.353
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 1.274
+   },
+   "mix_only": 0.9207,
+   "passes": false
+  },
+  "Anderes": {
+   "surveyed_m2": 7777,
+   "naive": {
+    "typical_error": 2.0675,
+    "sum_error": 0.1429
+   },
+   "ground": {
+    "typical_error": 2.1898,
+    "sum_error": 0.2135
+   },
+   "public": {
+    "typical_error": 2.2122,
+    "sum_error": 0.2349,
+    "typical_error_95": [
+     1.161,
+     83.791
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 0.049
+   },
+   "mix_only": 1.9841,
+   "passes": false
+  }
+ },
+ "trees": {
+  "surveyed": 1582,
+  "naive": {
+   "typical_error": 0.9224,
+   "sum_error": 0.1211
+  },
+  "public": {
+   "typical_error": 0.5402,
+   "sum_error": 0.0141,
+   "typical_error_95": [
+    0.364,
+    0.775
+   ]
+  },
+  "range": {
+   "p10": 0.332,
+   "p25": 0.71,
+   "p50": 0.96,
+   "p75": 1.676,
+   "p90": 2.285
+  },
+  "passes": false
+ },
+ "per_unit_total": {
+  "median_abs_error": 0.4411,
+  "within_25_pct": 14,
+  "within_50_pct": 29,
+  "over_by_more_than_100_pct": 12,
+  "share_of_parcel_in_inventory": {
+   "p10": 0.0775,
+   "p50": 0.3299,
+   "p90": 0.7879
+  }
+ },
+ "per_unit": [
+  {
+   "standorte": [
+    32
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1223,
+   "inventory_surveyed_m2": 7,
+   "inventory_estimated_m2": 223,
+   "trees_surveyed": 1,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    48,
+    49,
+    50,
+    51,
+    53,
+    88
+   ],
+   "parcels": 5,
+   "parcel_area_m2": 34000,
+   "inventory_surveyed_m2": 30270,
+   "inventory_estimated_m2": 9476,
+   "trees_surveyed": 81,
+   "trees_estimated": 35.5
+  },
+  {
+   "standorte": [
+    263
+   ],
+   "parcels": 3,
+   "parcel_area_m2": 62274,
+   "inventory_surveyed_m2": 33400,
+   "inventory_estimated_m2": 30908,
+   "trees_surveyed": 161,
+   "trees_estimated": 117.6
+  },
+  {
+   "standorte": [
+    63
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 4251,
+   "inventory_surveyed_m2": 1022,
+   "inventory_estimated_m2": 987,
+   "trees_surveyed": 4,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    42,
+    67
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 16805,
+   "inventory_surveyed_m2": 1423,
+   "inventory_estimated_m2": 4050,
+   "trees_surveyed": 9,
+   "trees_estimated": 12.7
+  },
+  {
+   "standorte": [
+    161
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 9673,
+   "inventory_surveyed_m2": 1239,
+   "inventory_estimated_m2": 4236,
+   "trees_surveyed": 10,
+   "trees_estimated": 15.5
+  },
+  {
+   "standorte": [
+    112
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 41424,
+   "inventory_surveyed_m2": 2468,
+   "inventory_estimated_m2": 10587,
+   "trees_surveyed": 72,
+   "trees_estimated": 16.3
+  },
+  {
+   "standorte": [
+    75
+   ],
+   "parcels": 5,
+   "parcel_area_m2": 4091,
+   "inventory_surveyed_m2": 2412,
+   "inventory_estimated_m2": 856,
+   "trees_surveyed": 15,
+   "trees_estimated": 9.8
+  },
+  {
+   "standorte": [
+    45
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 3995,
+   "inventory_surveyed_m2": 1304,
+   "inventory_estimated_m2": 834,
+   "trees_surveyed": 4,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    4
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2593,
+   "inventory_surveyed_m2": 1410,
+   "inventory_estimated_m2": 1004,
+   "trees_surveyed": 12,
+   "trees_estimated": 7.0
+  },
+  {
+   "standorte": [
+    54
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1037,
+   "inventory_surveyed_m2": 34,
+   "inventory_estimated_m2": 174,
+   "trees_surveyed": 0,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    39
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2189,
+   "inventory_surveyed_m2": 46,
+   "inventory_estimated_m2": 426,
+   "trees_surveyed": 1,
+   "trees_estimated": 1.4
+  },
+  {
+   "standorte": [
+    85
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2498,
+   "inventory_surveyed_m2": 540,
+   "inventory_estimated_m2": 541,
+   "trees_surveyed": 0,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    46
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2026,
+   "inventory_surveyed_m2": 350,
+   "inventory_estimated_m2": 630,
+   "trees_surveyed": 2,
+   "trees_estimated": 7.1
+  },
+  {
+   "standorte": [
+    18
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 3802,
+   "inventory_surveyed_m2": 1870,
+   "inventory_estimated_m2": 802,
+   "trees_surveyed": 2,
+   "trees_estimated": 2.8
+  },
+  {
+   "standorte": [
+    142
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 13722,
+   "inventory_surveyed_m2": 7008,
+   "inventory_estimated_m2": 6163,
+   "trees_surveyed": 37,
+   "trees_estimated": 5.5
+  },
+  {
+   "standorte": [
+    86
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 16112,
+   "inventory_surveyed_m2": 14918,
+   "inventory_estimated_m2": 2723,
+   "trees_surveyed": 33,
+   "trees_estimated": 45.4
+  },
+  {
+   "standorte": [
+    110
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 18938,
+   "inventory_surveyed_m2": 3449,
+   "inventory_estimated_m2": 5843,
+   "trees_surveyed": 26,
+   "trees_estimated": 26.7
+  },
+  {
+   "standorte": [
+    5
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 8332,
+   "inventory_surveyed_m2": 2635,
+   "inventory_estimated_m2": 3206,
+   "trees_surveyed": 47,
+   "trees_estimated": 26.4
+  },
+  {
+   "standorte": [
+    44
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 9627,
+   "inventory_surveyed_m2": 1440,
+   "inventory_estimated_m2": 6068,
+   "trees_surveyed": 11,
+   "trees_estimated": 47.5
+  },
+  {
+   "standorte": [
+    118
+   ],
+   "parcels": 5,
+   "parcel_area_m2": 3926,
+   "inventory_surveyed_m2": 1890,
+   "inventory_estimated_m2": 1676,
+   "trees_surveyed": 23,
+   "trees_estimated": 12.6
+  },
+  {
+   "standorte": [
+    11
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2353,
+   "inventory_surveyed_m2": 661,
+   "inventory_estimated_m2": 1317,
+   "trees_surveyed": 8,
+   "trees_estimated": 7.0
+  },
+  {
+   "standorte": [
+    138
+   ],
+   "parcels": 4,
+   "parcel_area_m2": 313330,
+   "inventory_surveyed_m2": 16273,
+   "inventory_estimated_m2": 52641,
+   "trees_surveyed": 55,
+   "trees_estimated": 177.2
+  },
+  {
+   "standorte": [
+    111
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 114752,
+   "inventory_surveyed_m2": 21063,
+   "inventory_estimated_m2": 28314,
+   "trees_surveyed": 61,
+   "trees_estimated": 159.9
+  },
+  {
+   "standorte": [
+    26
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 6905,
+   "inventory_surveyed_m2": 1758,
+   "inventory_estimated_m2": 2612,
+   "trees_surveyed": 8,
+   "trees_estimated": 8.4
+  },
+  {
+   "standorte": [
+    74
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2508,
+   "inventory_surveyed_m2": 1170,
+   "inventory_estimated_m2": 1637,
+   "trees_surveyed": 3,
+   "trees_estimated": 2.8
+  },
+  {
+   "standorte": [
+    35
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 57543,
+   "inventory_surveyed_m2": 16196,
+   "inventory_estimated_m2": 20457,
+   "trees_surveyed": 112,
+   "trees_estimated": 123.2
+  },
+  {
+   "standorte": [
+    14
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 23608,
+   "inventory_surveyed_m2": 10657,
+   "inventory_estimated_m2": 9901,
+   "trees_surveyed": 69,
+   "trees_estimated": 33.0
+  },
+  {
+   "standorte": [
+    38
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2548,
+   "inventory_surveyed_m2": 1581,
+   "inventory_estimated_m2": 567,
+   "trees_surveyed": 1,
+   "trees_estimated": 9.9
+  },
+  {
+   "standorte": [
+    68
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 5157,
+   "inventory_surveyed_m2": 4071,
+   "inventory_estimated_m2": 3463,
+   "trees_surveyed": 4,
+   "trees_estimated": 8.5
+  },
+  {
+   "standorte": [
+    73
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 6965,
+   "inventory_surveyed_m2": 3138,
+   "inventory_estimated_m2": 3103,
+   "trees_surveyed": 7,
+   "trees_estimated": 30.0
+  },
+  {
+   "standorte": [
+    97
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 6491,
+   "inventory_surveyed_m2": 5898,
+   "inventory_estimated_m2": 3591,
+   "trees_surveyed": 11,
+   "trees_estimated": 7.0
+  },
+  {
+   "standorte": [
+    22
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 6052,
+   "inventory_surveyed_m2": 1927,
+   "inventory_estimated_m2": 1362,
+   "trees_surveyed": 3,
+   "trees_estimated": 8.5
+  },
+  {
+   "standorte": [
+    47
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 11976,
+   "inventory_surveyed_m2": 5131,
+   "inventory_estimated_m2": 4527,
+   "trees_surveyed": 33,
+   "trees_estimated": 39.5
+  },
+  {
+   "standorte": [
+    3
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 4669,
+   "inventory_surveyed_m2": 1089,
+   "inventory_estimated_m2": 1773,
+   "trees_surveyed": 8,
+   "trees_estimated": 11.3
+  },
+  {
+   "standorte": [
+    20
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1243,
+   "inventory_surveyed_m2": 631,
+   "inventory_estimated_m2": 228,
+   "trees_surveyed": 3,
+   "trees_estimated": 1.4
+  },
+  {
+   "standorte": [
+    261
+   ],
+   "parcels": 3,
+   "parcel_area_m2": 47373,
+   "inventory_surveyed_m2": 6687,
+   "inventory_estimated_m2": 15292,
+   "trees_surveyed": 105,
+   "trees_estimated": 34.9
+  },
+  {
+   "standorte": [
+    2
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 8603,
+   "inventory_surveyed_m2": 5600,
+   "inventory_estimated_m2": 4038,
+   "trees_surveyed": 34,
+   "trees_estimated": 42.4
+  },
+  {
+   "standorte": [
+    37
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 5673,
+   "inventory_surveyed_m2": 3681,
+   "inventory_estimated_m2": 3091,
+   "trees_surveyed": 29,
+   "trees_estimated": 26.7
+  },
+  {
+   "standorte": [
+    10
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1773,
+   "inventory_surveyed_m2": 1390,
+   "inventory_estimated_m2": 603,
+   "trees_surveyed": 4,
+   "trees_estimated": 2.8
+  },
+  {
+   "standorte": [
+    30
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1551,
+   "inventory_surveyed_m2": 583,
+   "inventory_estimated_m2": 996,
+   "trees_surveyed": 13,
+   "trees_estimated": 12.7
+  },
+  {
+   "standorte": [
+    34
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 374,
+   "inventory_surveyed_m2": 93,
+   "inventory_estimated_m2": 72,
+   "trees_surveyed": 0,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    29
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 322,
+   "inventory_surveyed_m2": 107,
+   "inventory_estimated_m2": 129,
+   "trees_surveyed": 1,
+   "trees_estimated": 1.4
+  },
+  {
+   "standorte": [
+    27
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1221,
+   "inventory_surveyed_m2": 309,
+   "inventory_estimated_m2": 393,
+   "trees_surveyed": 5,
+   "trees_estimated": 2.8
+  },
+  {
+   "standorte": [
+    24
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 3614,
+   "inventory_surveyed_m2": 541,
+   "inventory_estimated_m2": 802,
+   "trees_surveyed": 5,
+   "trees_estimated": 4.2
+  },
+  {
+   "standorte": [
+    36
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 25663,
+   "inventory_surveyed_m2": 23728,
+   "inventory_estimated_m2": 16747,
+   "trees_surveyed": 136,
+   "trees_estimated": 139.5
+  },
+  {
+   "standorte": [
+    255
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 17469,
+   "inventory_surveyed_m2": 12871,
+   "inventory_estimated_m2": 9533,
+   "trees_surveyed": 62,
+   "trees_estimated": 79.6
+  },
+  {
+   "standorte": [
+    25
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 827,
+   "inventory_surveyed_m2": 62,
+   "inventory_estimated_m2": 165,
+   "trees_surveyed": 5,
+   "trees_estimated": 0.0
+  },
+  {
+   "standorte": [
+    56
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 2171,
+   "inventory_surveyed_m2": 792,
+   "inventory_estimated_m2": 1227,
+   "trees_surveyed": 51,
+   "trees_estimated": 6.8
+  },
+  {
+   "standorte": [
+    19
+   ],
+   "parcels": 2,
+   "parcel_area_m2": 4599,
+   "inventory_surveyed_m2": 2587,
+   "inventory_estimated_m2": 2397,
+   "trees_surveyed": 19,
+   "trees_estimated": 25.4
+  },
+  {
+   "standorte": [
+    262
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 32741,
+   "inventory_surveyed_m2": 26271,
+   "inventory_estimated_m2": 16669,
+   "trees_surveyed": 79,
+   "trees_estimated": 122.8
+  },
+  {
+   "standorte": [
+    16
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 30671,
+   "inventory_surveyed_m2": 19037,
+   "inventory_estimated_m2": 12710,
+   "trees_surveyed": 69,
+   "trees_estimated": 77.8
+  },
+  {
+   "standorte": [
+    70
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 4720,
+   "inventory_surveyed_m2": 1241,
+   "inventory_estimated_m2": 2632,
+   "trees_surveyed": 16,
+   "trees_estimated": 7.0
+  },
+  {
+   "standorte": [
+    52
+   ],
+   "parcels": 1,
+   "parcel_area_m2": 1172,
+   "inventory_surveyed_m2": 132,
+   "inventory_estimated_m2": 378,
+   "trees_surveyed": 12,
+   "trees_estimated": 0.0
+  }
+ ],
+ "without_largest_unit": {
+  "standorte": [
+   138
+  ],
+  "share_of_parcel_area": 0.3074,
+  "inventory_total": {
+   "naive": 0.6319,
+   "ground": 0.536,
+   "public": 0.5215
+  },
+  "trees": {
+   "naive": 0.5063,
+   "public": 0.5179
+  }
+ }
+}
