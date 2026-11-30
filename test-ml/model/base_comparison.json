@@ -1,0 +1,605 @@
+{
+ "parcels": 79,
+ "parcel_area_m2": 1019173,
+ "land_cover_coverage": 1.0,
+ "limit_typical_error": 0.4,
+ "typical_error": {
+  "naive": {
+   "classes_met": 1,
+   "Inventar gesamt": 0.9345,
+   "Gras (Rasen + Wiesen)": 0.9075,
+   "Gehölz (Hecken + Gehölzflächen)": 1.2355,
+   "Beläge": 1.2234,
+   "Rabatten": 1.2791,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.8424
+  },
+  "habitat groups": {
+   "classes_met": 13,
+   "Inventar gesamt": 0.538,
+   "Gras (Rasen + Wiesen)": 0.5187,
+   "Gehölz (Hecken + Gehölzflächen)": 0.9255,
+   "Beläge": 1.007,
+   "Rabatten": 0.8683,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.5813
+  },
+  "habitat groups + trees and shrubs": {
+   "classes_met": 36,
+   "Inventar gesamt": 0.5283,
+   "Gras (Rasen + Wiesen)": 0.5036,
+   "Gehölz (Hecken + Gehölzflächen)": 0.8654,
+   "Beläge": 1.0018,
+   "Rabatten": 0.859,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.588
+  },
+  "habitat types": {
+   "classes_met": 32,
+   "Inventar gesamt": 0.6177,
+   "Gras (Rasen + Wiesen)": 0.6224,
+   "Gehölz (Hecken + Gehölzflächen)": 0.9839,
+   "Beläge": 1.0495,
+   "Rabatten": 0.8934,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.6025
+  },
+  "habitat types + trees and shrubs": {
+   "classes_met": 70,
+   "Inventar gesamt": 0.6106,
+   "Gras (Rasen + Wiesen)": 0.6167,
+   "Gehölz (Hecken + Gehölzflächen)": 0.9057,
+   "Beläge": 1.0546,
+   "Rabatten": 0.8819,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.6139
+  },
+  "land cover": {
+   "classes_met": 16,
+   "Inventar gesamt": 0.6982,
+   "Gras (Rasen + Wiesen)": 0.6357,
+   "Gehölz (Hecken + Gehölzflächen)": 0.985,
+   "Beläge": 0.968,
+   "Rabatten": 0.9431,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.5939
+  },
+  "land cover + trees and shrubs": {
+   "classes_met": 42,
+   "Inventar gesamt": 0.6675,
+   "Gras (Rasen + Wiesen)": 0.6189,
+   "Gehölz (Hecken + Gehölzflächen)": 0.8796,
+   "Beläge": 0.9686,
+   "Rabatten": 0.9213,
+   "Dächer (Spezielle Bepflanzungsformen)": 1.6023
+  }
+ },
+ "land_cover": {
+  "uebrige_befestigte": {
+   "m2": 186682,
+   "in_inventory": 0.2555,
+   "recorded_as": {
+    "Beläge": 0.21
+   },
+   "counterpart": {
+    "9.0.2 Versiegelte vegetationslose Fläche ohne erkennbare Nutzung": 0.98
+   }
+  },
+  "Gebaeude": {
+   "m2": 212761,
+   "in_inventory": 0.1634,
+   "recorded_as": {
+    "Spezielle Bepflanzungsformen": 0.1155
+   },
+   "counterpart": {
+    "9.2 Bauten": 0.9719
+   }
+  },
+  "Trottoir": {
+   "m2": 2901,
+   "in_inventory": 0.3842,
+   "recorded_as": {
+    "Beläge": 0.3457
+   },
+   "counterpart": {
+    "9.3.2 Asphalt- und Betonstrasse": 0.9687
+   }
+  },
+  "Strasse_Weg": {
+   "m2": 18289,
+   "in_inventory": 0.1905,
+   "recorded_as": {
+    "Beläge": 0.166
+   },
+   "counterpart": {
+    "9.3.2 Asphalt- und Betonstrasse": 0.8414,
+    "9.3.3 Naturstrasse, Weg": 0.153
+   }
+  },
+  "Gartenanlage": {
+   "m2": 188264,
+   "in_inventory": 0.8619,
+   "recorded_as": {
+    "Rasen": 0.1681,
+    "Wiesen": 0.3872,
+    "Rabatten": 0.0592,
+    "Hecken": 0.0502,
+    "Gehölzflächen": 0.0994,
+    "Beläge": 0.0939
+   },
+   "counterpart": {
+    "8.2.3 Hackfruchtacker (Sommerkultur), Garten": 0.9312
+   }
+  },
+  "uebrige_humusierte": {
+   "m2": 4538,
+   "in_inventory": 0.7195,
+   "recorded_as": {
+    "Rasen": 0.0856,
+    "Wiesen": 0.387,
+    "Rabatten": 0.0967,
+    "Hecken": 0.0606,
+    "Gehölzflächen": 0.0627
+   },
+   "counterpart": {
+    "4.0.0.0.2 Rasen, mittel dynamisch": 0.4345,
+    "4.0.0.0.3 Rasen, nicht dynamisch": 0.2185,
+    "4.5.1 Talfettwiesen (Fromentalwiese)": 0.2494,
+    "4.0.0.0.1 Rasen, dynamisch": 0.0747
+   }
+  },
+  "Bahn": {
+   "m2": 496,
+   "in_inventory": 0.9038,
+   "recorded_as": {
+    "Rabatten": 0.9023
+   },
+   "counterpart": {
+    "9.3.4 Bahngleis": 0.9477
+   }
+  },
+  "Acker_Wiese_Weide": {
+   "m2": 360127,
+   "in_inventory": 0.0883,
+   "recorded_as": {
+    "Wiesen": 0.0582
+   },
+   "counterpart": {
+    "4.0.0.0.3 Rasen, nicht dynamisch": 0.0551,
+    "4.5.3 Talfettweide (Kammgrasweide)": 0.0831,
+    "4.5.1 Talfettwiesen (Fromentalwiese)": 0.1826,
+    "8.2 Feldkulturen (Äcker)": 0.4998,
+    "4.0.1 Kunstwiese auf Fruchtfolgefläche": 0.1183
+   }
+  },
+  "geschlossener_Wald": {
+   "m2": 36017,
+   "in_inventory": 0.4481,
+   "recorded_as": {
+    "Gehölzflächen": 0.398
+   },
+   "counterpart": {
+    "6 Wälder": 0.3347,
+    "4.5.1 Talfettwiesen (Fromentalwiese)": 0.0526,
+    "6.2.3 Waldmeister-Buchenwald": 0.1405,
+    "6.2.4 Zahnwurz-Buchenwald": 0.1982,
+    "6.2 Buchenwälder": 0.2038
+   }
+  },
+  "Gewaesser_fliessendes": {
+   "m2": 3842,
+   "in_inventory": 0.0005,
+   "recorded_as": {},
+   "counterpart": {
+    "6 Wälder": 0.3128,
+    "6.2.4 Zahnwurz-Buchenwald": 0.0935,
+    "1.2 Fliessgewässer": 0.5601
+   }
+  },
+  "uebrige_bestockte": {
+   "m2": 3373,
+   "in_inventory": 0.9998,
+   "recorded_as": {
+    "Wiesen": 0.1273,
+    "Gehölzflächen": 0.8468
+   },
+   "counterpart": {
+    "6 Wälder": 0.8336,
+    "4.5.3 Talfettweide (Kammgrasweide)": 0.1069,
+    "4.5.1 Talfettwiesen (Fromentalwiese)": 0.0594
+   }
+  },
+  "Gewaesser_stehendes": {
+   "m2": 1560,
+   "in_inventory": 0.9968,
+   "recorded_as": {
+    "Wiesen": 0.3325,
+    "Rabatten": 0.1226,
+    "Hecken": 0.0774,
+    "Wasserflächen": 0.4643
+   },
+   "counterpart": {
+    "1.1 Stehende Gewässer": 0.9908
+   }
+  },
+  "Wasserbecken": {
+   "m2": 310,
+   "in_inventory": 0.6909,
+   "recorded_as": {
+    "Rabatten": 0.1337,
+    "Beläge": 0.0936,
+    "Wasserflächen": 0.4636
+   },
+   "counterpart": {
+    "8.2.3 Hackfruchtacker (Sommerkultur), Garten": 0.0754,
+    "1.1.1.2 Brunnen": 0.9197
+   }
+  },
+  "Schilfguertel": {
+   "m2": 3,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "4.5.1 Talfettwiesen (Fromentalwiese)": 0.881,
+    "1.2 Fliessgewässer": 0.0714
+   }
+  },
+  "Verkehrsinsel": {
+   "m2": 10,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "9.3.2 Asphalt- und Betonstrasse": 1.0
+   }
+  }
+ },
+ "habitat_types": {
+  "9.2 Bauten": {
+   "m2": 207065,
+   "in_inventory": 0.1674,
+   "recorded_as": {
+    "Spezielle Bepflanzungsformen": 0.1186
+   },
+   "counterpart": {
+    "Gebaeude": 0.9987
+   }
+  },
+  "9.0.2 Versiegelte vegetationslose Fläche ohne erkennbare Nutzung": {
+   "m2": 187954,
+   "in_inventory": 0.248,
+   "recorded_as": {
+    "Beläge": 0.205
+   },
+   "counterpart": {
+    "uebrige_befestigte": 0.9734
+   }
+  },
+  "9.3.2 Asphalt- und Betonstrasse": {
+   "m2": 18693,
+   "in_inventory": 0.2508,
+   "recorded_as": {
+    "Beläge": 0.2205
+   },
+   "counterpart": {
+    "Trottoir": 0.1503,
+    "Strasse_Weg": 0.8232
+   }
+  },
+  "8.2.3 Hackfruchtacker (Sommerkultur), Garten": {
+   "m2": 179837,
+   "in_inventory": 0.8431,
+   "recorded_as": {
+    "Rasen": 0.1694,
+    "Wiesen": 0.3638,
+    "Rabatten": 0.0624,
+    "Hecken": 0.0505,
+    "Gehölzflächen": 0.0986,
+    "Beläge": 0.0941
+   },
+   "counterpart": {
+    "Gartenanlage": 0.9749
+   }
+  },
+  "1.1.1.2 Brunnen": {
+   "m2": 452,
+   "in_inventory": 0.7888,
+   "recorded_as": {
+    "Rabatten": 0.0905,
+    "Beläge": 0.1822,
+    "Wasserflächen": 0.5162
+   },
+   "counterpart": {
+    "uebrige_befestigte": 0.3,
+    "Gartenanlage": 0.0692,
+    "Wasserbecken": 0.6308
+   }
+  },
+  "4.0.0.0.2 Rasen, mittel dynamisch": {
+   "m2": 13035,
+   "in_inventory": 0.845,
+   "recorded_as": {
+    "Wiesen": 0.7438,
+    "Hecken": 0.0455
+   },
+   "counterpart": {
+    "uebrige_humusierte": 0.1513,
+    "Acker_Wiese_Weide": 0.84
+   }
+  },
+  "9.3.4 Bahngleis": {
+   "m2": 473,
+   "in_inventory": 0.8999,
+   "recorded_as": {
+    "Rabatten": 0.8997
+   },
+   "counterpart": {
+    "Bahn": 0.9931
+   }
+  },
+  "4.0.0.0.3 Rasen, nicht dynamisch": {
+   "m2": 20933,
+   "in_inventory": 0.8074,
+   "recorded_as": {
+    "Wiesen": 0.4146,
+    "Gehölzflächen": 0.0689,
+    "Anderes": 0.2782
+   },
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9482
+   }
+  },
+  "6 Wälder": {
+   "m2": 17543,
+   "in_inventory": 0.5686,
+   "recorded_as": {
+    "Wiesen": 0.0815,
+    "Hecken": 0.0569,
+    "Gehölzflächen": 0.4097
+   },
+   "counterpart": {
+    "Gartenanlage": 0.072,
+    "geschlossener_Wald": 0.6872,
+    "Gewaesser_fliessendes": 0.0685,
+    "uebrige_bestockte": 0.1603
+   }
+  },
+  "4.5.3 Talfettweide (Kammgrasweide)": {
+   "m2": 37674,
+   "in_inventory": 0.2056,
+   "recorded_as": {
+    "Wiesen": 0.1458
+   },
+   "counterpart": {
+    "Gartenanlage": 0.1852,
+    "Acker_Wiese_Weide": 0.794
+   }
+  },
+  "4.5.1 Talfettwiesen (Fromentalwiese)": {
+   "m2": 70876,
+   "in_inventory": 0.0601,
+   "recorded_as": {},
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9281
+   }
+  },
+  "4 Grünland (Naturrasen, Wiesen und Weiden)": {
+   "m2": 1377,
+   "in_inventory": 0.5127,
+   "recorded_as": {
+    "Rasen": 0.1919,
+    "Wiesen": 0.1542,
+    "Beläge": 0.1174
+   },
+   "counterpart": {
+    "Gartenanlage": 0.3796,
+    "Acker_Wiese_Weide": 0.3448,
+    "geschlossener_Wald": 0.2461
+   }
+  },
+  "9221 Gründach": {
+   "m2": 63,
+   "in_inventory": 0.666,
+   "recorded_as": {
+    "Gehölzflächen": 0.4773,
+    "Beläge": 0.1887
+   },
+   "counterpart": {
+    "Gebaeude": 1.0
+   }
+  },
+  "9.3.3 Naturstrasse, Weg": {
+   "m2": 3449,
+   "in_inventory": 0.0872,
+   "recorded_as": {
+    "Beläge": 0.0721
+   },
+   "counterpart": {
+    "Strasse_Weg": 0.8112,
+    "Acker_Wiese_Weide": 0.0776,
+    "geschlossener_Wald": 0.0718
+   }
+  },
+  "8.2 Feldkulturen (Äcker)": {
+   "m2": 180012,
+   "in_inventory": 0.0001,
+   "recorded_as": {},
+   "counterpart": {
+    "Acker_Wiese_Weide": 1.0
+   }
+  },
+  "4.0.1 Kunstwiese auf Fruchtfolgefläche": {
+   "m2": 42614,
+   "in_inventory": 0.0002,
+   "recorded_as": {},
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9998
+   }
+  },
+  "4.0.0.0.1 Rasen, dynamisch": {
+   "m2": 6833,
+   "in_inventory": 0.5998,
+   "recorded_as": {
+    "Rasen": 0.0363,
+    "Wiesen": 0.4836,
+    "Hecken": 0.04
+   },
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9495
+   }
+  },
+  "6.2.3 Waldmeister-Buchenwald": {
+   "m2": 8127,
+   "in_inventory": 0.3062,
+   "recorded_as": {
+    "Gehölzflächen": 0.2673
+   },
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.3417,
+    "geschlossener_Wald": 0.6228
+   }
+  },
+  "6.2.4 Zahnwurz-Buchenwald": {
+   "m2": 7647,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "geschlossener_Wald": 0.9333
+   }
+  },
+  "1.1 Stehende Gewässer": {
+   "m2": 1576,
+   "in_inventory": 0.9837,
+   "recorded_as": {
+    "Wiesen": 0.3307,
+    "Rabatten": 0.1161,
+    "Hecken": 0.0775,
+    "Wasserflächen": 0.4594
+   },
+   "counterpart": {
+    "Gewaesser_stehendes": 0.9804
+   }
+  },
+  "1.2 Fliessgewässer": {
+   "m2": 2554,
+   "in_inventory": 0.0001,
+   "recorded_as": {},
+   "counterpart": {
+    "geschlossener_Wald": 0.1366,
+    "Gewaesser_fliessendes": 0.8423
+   }
+  },
+  "4.0 Kunstrasen": {
+   "m2": 2,
+   "in_inventory": 1.0,
+   "recorded_as": {
+    "Wiesen": 1.0
+   },
+   "counterpart": {
+    "Gartenanlage": 0.8462,
+    "Acker_Wiese_Weide": 0.1538
+   }
+  },
+  "9.4 Versiegeleter Sportplatz, Parkplatz etc.": {
+   "m2": 22,
+   "in_inventory": 0.9397,
+   "recorded_as": {
+    "Gehölzflächen": 0.9397
+   },
+   "counterpart": {
+    "uebrige_befestigte": 0.8966,
+    "Gartenanlage": 0.1034
+   }
+  },
+  "5.3 Gebüsche": {
+   "m2": 281,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "geschlossener_Wald": 0.7629,
+    "Gewaesser_fliessendes": 0.201
+   }
+  },
+  "2.3.2 Nährstoffreiche Feuchtwiesen (Sumpfdotterblumenwiese)/Feuchte Hochstaudenflur (Spierstaudenflur)": {
+   "m2": 422,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9447,
+    "geschlossener_Wald": 0.0553
+   }
+  },
+  "7.1 Trittrasen und Ruderalfluren": {
+   "m2": 24,
+   "in_inventory": 0.9178,
+   "recorded_as": {
+    "Rabatten": 0.9178
+   },
+   "counterpart": {
+    "Bahn": 0.9655
+   }
+  },
+  "2.1.2.2 Flussufer- und Landröhricht": {
+   "m2": 49,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.9075,
+    "geschlossener_Wald": 0.09
+   }
+  },
+  "2.1 Ufer mit Vegetation": {
+   "m2": 14,
+   "in_inventory": 0.859,
+   "recorded_as": {
+    "Rabatten": 0.859
+   },
+   "counterpart": {
+    "Acker_Wiese_Weide": 0.0793,
+    "Gewaesser_stehendes": 0.859
+   }
+  },
+  "2.2.1 Grossseggenried": {
+   "m2": 815,
+   "in_inventory": 0.0,
+   "recorded_as": {},
+   "counterpart": {
+    "geschlossener_Wald": 0.9961
+   }
+  },
+  "6.2 Buchenwälder": {
+   "m2": 8177,
+   "in_inventory": 0.9799,
+   "recorded_as": {
+    "Gehölzflächen": 0.9265
+   },
+   "counterpart": {
+    "Gartenanlage": 0.1024,
+    "geschlossener_Wald": 0.8975
+   }
+  },
+  "6.4 Wärmeliebende Föhrenwälder": {
+   "m2": 528,
+   "in_inventory": 1.0,
+   "recorded_as": {
+    "Hecken": 0.0795,
+    "Gehölzflächen": 0.9205
+   },
+   "counterpart": {
+    "geschlossener_Wald": 0.9996
+   }
+  }
+ },
+ "where_the_survey_lies": {
+  "green (Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen)": {
+   "uebrige_befestigte": 0.0354,
+   "Gebaeude": 0.0269,
+   "Gartenanlage": 0.7011,
+   "Acker_Wiese_Weide": 0.1192,
+   "geschlossener_Wald": 0.0766
+  },
+  "Beläge": {
+   "uebrige_befestigte": 0.5921,
+   "Gebaeude": 0.0705,
+   "Strasse_Weg": 0.0459,
+   "Gartenanlage": 0.2669
+  },
+  "roofs": {
+   "uebrige_befestigte": 0.0394,
+   "Gebaeude": 0.9541
+  }
+ }
+}

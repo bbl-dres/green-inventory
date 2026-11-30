@@ -1,5 +1,9 @@
 # First findings — 30 November 2026
 
+> Written before any code existed, and left as it was. What was built since:
+> [PLAN.md](../PLAN.md). What it showed, including where this document expected too much:
+> [RESULTS.md](../RESULTS.md).
+
 A first investigation for the test described in the [README](../../README.md): can the
 maintenance polygons of the unsurveyed parcels be estimated from public data? It looked at
 the surveyed polygons as training data, at the public data that could stand in for a
@@ -116,8 +120,14 @@ Image © swisstopo.*
 *Surveyed in 2013, a terraced garden in the old town of Bern. The layout fits to about a
 metre; what grows in the beds can no longer be matched. Image © swisstopo.*
 
-**Trees.** 2 736 points, 1 620 of them with a species. No crown size is recorded, so the
-survey cannot say which ground a crown hides in the image.
+**Points.** 2 736 point elements; 1 917 are trees by their profile, 1 620 of them with a
+species. No crown size is recorded, so the survey cannot say which ground a crown hides in
+the image.
+
+**A later check on position.** The survey's stored coordinates and its geometry lie 0.5 to
+1.0 m apart at seven Standorte outside the Bern area
+([review, finding 17](../reviews/2026-11-30-code-review.md)). Both crops above are in the
+Bern area, where the two agree.
 
 ## What each route can deliver
 
@@ -135,7 +145,14 @@ A judgement that the first step of the test is meant to replace with measurement
 | Green roofs | not found in the sample | visible; needs care with displaced roofs |
 | Whether the Bundesgärtnerei maintains it, Pflegeklasse, profile by management | no | no |
 
+Stage 1 has since measured the left column. The classes hold; the quantities do not,
+because no layer says which ground is in the inventory: «area yes» for paved ground and
+«yes» for the green ground in total were too hopeful ([RESULTS.md](../RESULTS.md)).
+
 ## Proposed steps
+
+Steps 1, 2 and 4 were carried out the same day, on the habitat map instead of the land
+cover; the land cover was compared afterwards.
 
 1. **Public-layer estimate for the surveyed Standorte.** Per parcel: buildings, paved,
    green, woodland and water from the land cover; trees and shrubs from the habitat map's
@@ -179,6 +196,9 @@ A judgement that the first step of the test is meant to replace with measurement
 - The comparison with the habitat map is a sample (331 polygons of at least 25 m², 120
   trees), by a point inside each polygon, not by area.
 - The land-cover service was tested for Bern only. Cantons differ in what they publish.
-- Availability and licence of pretrained weights were not checked.
-- Figures from other projects were partly read through automatic summaries of long pages;
-  see the note in [RELATED-PROJECTS.md](RELATED-PROJECTS.md).
+- Availability and licence of pretrained weights were not checked. (Checked since: the
+  closest Swiss project publishes its weights, without stating a licence for them —
+  [RELATED-PROJECTS.md](RELATED-PROJECTS.md#swiss-territorial-data-lab).)
+- Figures from other projects were partly read through automatic summaries of long pages.
+  (The pages were read in full since; [RELATED-PROJECTS.md](RELATED-PROJECTS.md) holds the
+  checked figures.)

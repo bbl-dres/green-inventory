@@ -3,9 +3,10 @@ public class the survey records as each category.  See docs/PLAN.md.
 
     python src/calibrate.py
 
-Reads the surveyed inventory (prototype-main/data) and the public layers (federal
-API, cached in cache/).  Writes model/crosstabs.json (one table per parcel, the
-input of evaluate.py) and model/translation.json (the table estimate.py uses).
+Reads the surveyed inventory (prototype-main/data) and the public layers (federal API;
+answers are cached in cache/, a first run takes a few minutes).  Writes
+    model/crosstabs.json     one table per parcel — the input of evaluate.py
+    model/translation.json   the table estimate.py uses
 """
 from __future__ import annotations
 
@@ -16,78 +17,114 @@ from datetime import date
 import numpy as np
 from shapely.geometry import Point
 
-from common import (CATEGORIES, CELL, COLUMNS, MODEL, PUBLIC_CLASSES, burn, crosstab, load_survey,
-                    parcel_by_egrid, public_class_grid, public_layers, public_trees, shares_from)
+from config import CELL, GROUND_LAYER, MODEL, PRIOR_M2, WOODY_LAYER, utf8_output
+from geoadmin import ParcelError, parcel_by_egrid
+from layers import public_class_grid, public_layers, public_trees
+from survey import load_survey, surveyed_columns
+from table import COLUMNS, PUBLIC_CLASSES, crosstab, shares_from
+
+
+def learning_parcels(survey: dict) -> tuple[list[dict], dict]:
+    """The parcels the table is learned on, and for each (by its fid) the Standorte
+    with elements on it, as a Counter Standort → number of elements.
+
+    Parcels in federal ownership (ERP ownership type 1) that carry at least one
+    surveyed element, area or point.  A parcel without any element counts as not
+    surveyed, not as empty.
+    """
+    sites: dict[int, Counter] = {}
+    for e in survey['polys'] + survey['points']:
+        if e['parcel'] is not None and e['site'] is not None:
+            sites.setdefault(e['parcel'], Counter())[e['site']] += 1
+    chosen = sorted((p for p in survey['parcels']
+                     if str(p.get('erp_ownership_type')) == '1' and p['fid'] in sites), key=lambda p: p['egrid'])
+    return chosen, sites
+
+
+def count_parcel(egrid: str, sites: Counter, survey: dict, trees: tuple) -> dict:
+    """One surveyed parcel: public classes against surveyed categories, counted cell
+    by cell.  The record returned is what model/crosstabs.json keeps per parcel."""
+    parcel = parcel_by_egrid(egrid)
+    geom = parcel['geometry']
+    ground, woody = public_layers(geom)
+    grid = public_class_grid(geom, ground, woody)
+    surveyed = surveyed_columns(survey, geom, grid.transform, grid.shape)
+
+    tx, ty, tn = trees        # easting, northing and number of trees of every surveyed tree point
+    minx, miny, maxx, maxy = geom.bounds
+    in_bounds = np.flatnonzero((tx >= minx) & (tx <= maxx) & (ty >= miny) & (ty <= maxy))
+    return {
+        'egrid': egrid,
+        'site': sites.most_common(1)[0][0],            # the Standort with most elements here
+        'sites': sorted(sites),                        # every Standort with elements here
+        'municipality': parcel['municipality'],
+        'area_m2': round(float(grid.mask.sum()) * CELL * CELL, 1),
+        'ground_coverage': round(grid.covered, 4),     # share of the parcel the ground layer covers
+        # ground the service delivers without geometry, recovered as the uncovered rest
+        'without_outline_m2': round(sum(f['inside'].area for f in ground if not f['outline']), 1),
+        'surveyed_trees': int(sum(tn[i] for i in in_bounds if geom.contains(Point(tx[i], ty[i])))),
+        'public_trees': len(public_trees(woody, geom)),
+        # m² of every public class (36 rows) recorded as every column of COLUMNS (10)
+        'crosstab': np.round(crosstab(grid.cls, surveyed, grid.mask), 2).tolist(),
+    }
+
+
+def build_model(records: list[dict]) -> dict:
+    """The translation table learned on the given parcels (records of count_parcel) —
+    what model/translation.json holds.  `area_m2` is the sum of their crosstabs,
+    `shares` the same as shares per public class (what estimate.py multiplies by),
+    `trees.ratio` the surveyed trees per tree crown of the public layer."""
+    total = np.sum([r['crosstab'] for r in records], axis=0)
+    surveyed = sum(r['surveyed_trees'] for r in records)
+    public = sum(r['public_trees'] for r in records)
+    return {
+        'created': date.today().isoformat(),
+        'layers': {'ground': GROUND_LAYER, 'trees_and_shrubs': WOODY_LAYER},
+        'cell_m': CELL, 'prior_m2': PRIOR_M2,
+        'learned_on': {'parcels': len(records), 'standorte': len({s for r in records for s in r['sites']}),
+                       'parcel_area_m2': round(float(total.sum())), 'recorded_m2': round(float(total[:, 1:].sum()))},
+        'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS,
+        'area_m2': np.round(total, 1).tolist(),
+        'shares': np.round(shares_from(total, PRIOR_M2), 5).tolist(),
+        'trees': {'surveyed': surveyed, 'public': public, 'ratio': round(surveyed / public, 4) if public else None},
+    }
 
 
 def main() -> None:
+    utf8_output()
     survey = load_survey()
-    polys, trees, index = survey['polys'], survey['trees'], survey['poly_index']
-    tx = np.array([t['x'] for t in trees])
-    ty = np.array([t['y'] for t in trees])
-
-    # The Standort a parcel mostly serves, from the elements located on it.
-    sites: dict[int, Counter] = {}
-    for e in polys + trees:
-        if e['parcel'] is not None and e['site'] is not None:
-            sites.setdefault(e['parcel'], Counter())[e['site']] += 1
-
-    # Parcels the federal government owns (ERP ownership type 1) with at least
-    # one element.  A parcel without elements counts as not surveyed.
-    chosen = sorted((p for p in survey['parcels']
-                     if str(p.get('erp_ownership_type')) == '1' and p['fid'] in sites), key=lambda p: p['egrid'])
+    tree_points = [p for p in survey['points'] if p['tree']]
+    trees = tuple(np.array([t[k] for t in tree_points]) for k in ('x', 'y', 'count'))
+    chosen, sites = learning_parcels(survey)
     print(f'{len(chosen)} surveyed parcels in federal ownership')
 
     records = []
     for n, p in enumerate(chosen, 1):
         try:
-            parcel = parcel_by_egrid(p['egrid'])
-        except LookupError as e:
+            r = count_parcel(p['egrid'], sites[p['fid']], survey, trees)
+        except ParcelError as e:
             print(f'  skipped: {e}')
             continue
-        geom = parcel['geometry']
-        ground, woody = public_layers(geom)
-        cls, mask, tr, hw = public_class_grid(geom, ground, woody)
-        near = [polys[i] for i in index.query(geom)]
-        sur = burn([(q['geom'], 1 + CATEGORIES.index(q['cat'])) for q in near], tr, hw)
-        tab = crosstab(cls, sur, mask)
-
-        minx, miny, maxx, maxy = geom.bounds
-        cand = np.flatnonzero((tx >= minx) & (tx <= maxx) & (ty >= miny) & (ty <= maxy))
-        surveyed_trees = sum(1 for i in cand if geom.contains(Point(tx[i], ty[i])))
-
-        records.append({
-            'egrid': p['egrid'], 'site': sites[p['fid']].most_common(1)[0][0],
-            'municipality': parcel['municipality'], 'area_m2': round(float(mask.sum()) * CELL * CELL, 1),
-            'surveyed_trees': surveyed_trees, 'public_trees': len(public_trees(woody, geom)),
-            'crosstab': np.round(tab, 2).tolist(),
-        })
-        print(f'  {n:3d}/{len(chosen)} {p["egrid"]} {str(parcel["municipality"])[:18]:18s} '
-              f'{records[-1]["area_m2"]:9.0f} m²  recorded {tab[:, 1:].sum():8.0f} m²  '
-              f'{len(ground):4d} ground / {len(woody):4d} woody features  '
-              f'trees {surveyed_trees}/{records[-1]["public_trees"]}', flush=True)
+        records.append(r)
+        recorded = float(np.sum(r['crosstab'])) - float(np.sum(r['crosstab'], axis=0)[0])
+        print(f'  {n:3d}/{len(chosen)} {r["egrid"]} {str(r["municipality"])[:18]:18s} {r["area_m2"]:9.0f} m²  '
+              f'recorded {recorded:8.0f} m²  covered {100 * r["ground_coverage"]:5.1f} %  '
+              f'without outline {r["without_outline_m2"]:7.0f} m²  trees {r["surveyed_trees"]}/{r["public_trees"]}', flush=True)
 
     MODEL.mkdir(parents=True, exist_ok=True)
     (MODEL / 'crosstabs.json').write_text(json.dumps({
         'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS, 'cell_m': CELL, 'parcels': records}), encoding='utf-8')
-
-    total = np.sum([r['crosstab'] for r in records], axis=0)
-    surveyed = sum(r['surveyed_trees'] for r in records)
-    public = sum(r['public_trees'] for r in records)
-    model = {
-        'created': date.today().isoformat(),
-        'learned_on': {'parcels': len(records), 'standorte': len({r['site'] for r in records}),
-                       'parcel_area_m2': round(float(total.sum()), 0), 'recorded_m2': round(float(total[:, 1:].sum()), 0)},
-        'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS,
-        'area_m2': np.round(total, 1).tolist(),
-        'shares': np.round(shares_from(total), 5).tolist(),
-        'trees': {'surveyed': surveyed, 'public': public, 'ratio': round(surveyed / public, 4) if public else None},
-    }
+    model = build_model(records)
     (MODEL / 'translation.json').write_text(json.dumps(model, ensure_ascii=False, indent=1), encoding='utf-8')
 
-    print(f'\nlearned on {len(records)} parcels of {model["learned_on"]["standorte"]} Standorte: '
-          f'{total.sum() / 1e4:.1f} ha, of which {total[:, 1:].sum() / 1e4:.1f} ha in the inventory')
-    print(f'trees: {surveyed} surveyed, {public} in the public layer (ratio {model["trees"]["ratio"]})')
+    total = np.array(model['area_m2'])
+    lo = model['learned_on']
+    print(f'\nlearned on {lo["parcels"]} parcels of {lo["standorte"]} Standorte: '
+          f'{lo["parcel_area_m2"] / 1e4:.1f} ha, of which {lo["recorded_m2"] / 1e4:.1f} ha in the inventory')
+    print(f'trees: {model["trees"]["surveyed"]} surveyed, {model["trees"]["public"]} in the public layer '
+          f'(ratio {model["trees"]["ratio"]})')
+    print(f'ground without an outline in the service, recovered as the uncovered rest: '
+          f'{sum(r["without_outline_m2"] for r in records) / 1e4:.2f} ha')
     print('\npublic class                 ha   ' + '  '.join(f'{c[:9]:>9s}' for c in COLUMNS))
     for name, row in sorted(zip(PUBLIC_CLASSES, total), key=lambda x: -x[1].sum()):
         if row.sum() >= 500:

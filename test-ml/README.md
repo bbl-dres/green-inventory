@@ -1,32 +1,59 @@
 # Green Inventory — test: filling the unsurveyed parcels from public data
 
 > [!CAUTION]
-> **Experiment.** A first tool exists and has been tested against the survey: for a single
-> parcel its estimates are typically off by half, and it says so
-> ([results](docs/RESULTS.md)). Not for tendering or budgeting.
-> Part of the [`green-inventory`](../README.md) repo.
+> **Experiment.** A first tool exists and has been tested against the survey. For a single
+> parcel its estimate of the inventory area has a typical error of about half, and about
+> half of the surveyed Standorte were further off than that ([results](docs/RESULTS.md)).
+> Not for tendering or budgeting. Part of the [`green-inventory`](../README.md) repo.
 
 ## Goal
 
-The green-space inventory of the main app covers **73 Standorte on 153 parcels**, surveyed
-in the field. The federal real-estate portfolio holds about **1 500 parcels**. This test
-asks how much of the missing inventory can be **estimated from public data alone**, without
-a field survey, along two routes:
+The green-space inventory of the main app covers **73 Standorte**, surveyed in the field;
+136 parcels carry their elements. The federal real-estate portfolio holds about **1 500
+parcels**. This test asks how much of the missing inventory can be **estimated from public
+data alone**, without a field survey, along two routes:
 
-1. **Existing public layers** — official survey land cover, the Habitat Map of Switzerland
-   and its tree and shrub layer — translated into the inventory's categories.
+1. **Existing public layers**, translated into the inventory's categories: the Habitat Map
+   of Switzerland with its tree and shrub layer — which in settlements carries the
+   official survey's land cover. Built and tested: stage 1.
 2. **A model on public aerial images** (SWISSIMAGE 10 cm) that learns the inventory's
-   categories from the surveyed polygons and draws them for other parcels.
+   categories from the surveyed polygons and draws them inside the frame the public layers
+   give. Not started: stage 2.
 
 The surveyed Standorte serve twice: as training data and as the yardstick. Every estimate
 is made for them first and compared with the survey, so each route comes with a measured
 error before it is applied to a parcel nobody has surveyed.
 
 The expected result is an estimate of quantities and draft polygons per parcel for a
-surveyor to check — not a finished inventory. Why: [first findings](docs/research/FINDINGS.md).
+surveyor to check — not a finished inventory.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| BBL, Bundesgärtnerei | The Federal Office for Buildings and Logistics manages the federal real estate; its nursery service, the Bundesgärtnerei, looks after the green spaces. The inventory records what it maintains. |
+| Standort | A site: the unit of a maintenance tender, defined by the Bundesgärtnerei. It can span several parcels or parts of them. In the data and the code: `site`. |
+| Parcel, EGRID | A parcel (Grundstück) of the official survey (Amtliche Vermessung) and its nationwide identifier, `CH` and twelve digits. The tool's input. |
+| Inventory, survey, element | The inventory holds what was surveyed in the field: areas (polygons) and points (trees, planters …). Each is an element; it belongs to a Standort and lies on a parcel. |
+| Care profile (Pflegeprofil), category | Every surveyed area carries one of 44 care profiles; the BBL standard says how each is maintained. They fall in nine categories: Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen, Beläge, Spezielle Bepflanzungsformen (roofs), Wasserflächen, Anderes. Stage 1 estimates categories ([taxonomy](docs/BBL-TARGET-TAXONOMY.md)). |
+| Habitat map | The Habitat Map of Switzerland (Lebensraumkarte, WSL / BAFU), the public base. Two layers: the ground layer, one habitat type per polygon, and trees and shrubs (`woody` in the code). |
+| Public class | What the two layers say about a spot: one of twelve ground groups (building, sealed, garden …) under open sky, a shrub or a tree crown. 36 classes. |
+| Translation table | For every public class, the share of its ground the survey records as each category, or not at all. Learned on the surveyed parcels. |
+| Leave-out test, unit | Each Standort is left out in turn, the table learned on the others, and the left-out one estimated and compared with its survey. Standorte that share a parcel are left out together, as one unit. |
+| Naive estimate | What an estimate has to beat: no public layer, every parcel gets the same m² per category per m² of parcel. |
+| Typical error | The sum of the absolute errors per unit over the surveyed sum: an area-weighted mean, not a bound. |
+| LV95 | The Swiss coordinate system (EPSG:2056), in metres. All geometry in the code; the survey files and `draft.geojson` are WGS 84. |
+| ERP | The federal real-estate system. Its export lists the parcels of the portfolio; ownership type 1 is federal ownership. |
+
+The entities in full: the main app's [data model](../prototype-main/docs/DATAMODEL.md).
+The terms of Swiss geodata, its coordinate systems, identifiers and services: the primer
+in [DATA-SOURCES.md](docs/research/DATA-SOURCES.md).
 
 ## Ground rules
 
+- **The target is the BBL standard.** Its categories and care profiles
+  ([BBL-TARGET-TAXONOMY.md](docs/BBL-TARGET-TAXONOMY.md)) are what the test has to produce; a public class is
+  worth what it maps to there.
 - **Public data only.** Everything the test uses can be downloaded or queried by anyone.
 - **Plain orthophotos, three colour bands.** SWISSIMAGE RS, the product with a
   near-infrared band, is not used: it is no public download, has to be ordered from
@@ -40,78 +67,148 @@ surveyor to check — not a finished inventory. Why: [first findings](docs/resea
 
 ## Inputs
 
-| Input | Source | Access |
-|---|---|---|
-| Surveyed polygons (training and yardstick) | [`maintenance_polygons.geojson`](../prototype-main/data/maintenance_polygons.geojson): 3 282 polygons, 40.5 ha | this repository |
-| Aerial images | SWISSIMAGE 10 cm, RGB, 0.1 m | free download (STAC), WMS / WMTS |
-| Parcels | Amtliche Vermessung | free API |
-| Land cover | Amtliche Vermessung, Bodenbedeckung | free WFS (tested for Bern) |
-| Habitats, trees and shrubs | Habitat Map of Switzerland v1.2 (WSL / BAFU) | free download, API |
-| Heights | swissSURFACE3D Raster, swissALTI3D, 0.5 m | free download (STAC) |
+| Input | Source | Access | In stage 1 |
+|---|---|---|---|
+| Surveyed polygons and trees (training and yardstick) | [`prototype-main/data`](../prototype-main/data): 3 282 polygons, 40.5 ha; points; parcels; care profiles | this repository | used |
+| Parcels | Amtliche Vermessung | free API | used |
+| Habitats, trees and shrubs | Habitat Map of Switzerland v1.2 (WSL / BAFU) | free API, download | used: the base |
+| Land cover | Amtliche Vermessung, Bodenbedeckung | free WFS, not for every canton | compared as a base |
+| Aerial images | SWISSIMAGE 10 cm, RGB, 0.1 m | free download (STAC), WMS / WMTS | backdrop of the preview only |
+| Heights | swissSURFACE3D Raster, swissALTI3D, 0.5 m | free download (STAC) | not used yet |
 
-Details, access paths and what was measured against the survey: [data sources](docs/research/DATA-SOURCES.md).
+Details, access paths, class lists and how each class maps to the BBL standard:
+[data sources](docs/research/DATA-SOURCES.md).
 
 ## Use
 
+Run everything from this folder, with Python 3 (developed with 3.14):
+
 ```bash
 pip install -r requirements.txt
-python src/estimate.py CH509835704608     # any EGRID
+python src/estimate.py CH838380456807                 # any EGRID; this one: Château de Prangins
+python src/estimate.py CH838380456807 --no-preview    # without the aerial image
 ```
 
 The tool looks the parcel up in the official survey, reads the habitat map's two layers
-inside it, and translates them into the inventory's categories. It prints the estimate and
-writes three files to `out/<EGRID>/`:
+on it, and translates them into the inventory's categories. It needs the network for a
+parcel it has not seen and for the aerial image. It prints the estimate and writes three
+files to `out/<EGRID>/`:
 
 | File | Content |
 |---|---|
-| `estimate.json` | m² per category and number of trees, each with the typical error measured on the surveyed Standorte and a flag whether it passed the limits |
-| `draft.geojson` | the parcel, its public polygons with the category the survey most often records on such ground, shrubs, trees (WGS 84) |
-| `preview.png` | the same over the aerial image |
+| `estimate.json` | m² per category and number of trees; with each the typical error measured on the surveyed Standorte, the range the surveyed value lay in, and whether it passed the limits. For a surveyed parcel also what the survey recorded; its estimate is then made with a table learned without its Standort |
+| `draft.geojson` | the parcel, its public polygons with the shares the survey records on such ground (one category is named only from a share of one half), shrubs, trees — WGS 84 |
+| `preview.jpg` | the same, filled, over the aerial image, with a legend |
 
-To learn the table again and repeat the test (the first needs the network; answers of the
-public services are cached in `cache/`):
+**Examples.** [`out/`](out/README.md) holds the results for eleven real sites of the BBL —
+parliament building, historic gardens, office campuses, a research farm, sports grounds;
+Bern, Zürich, the Jura, Vaud, Ticino — six of them surveyed, so that estimate and survey
+stand side by side.
+
+The other scripts repeat the learning and the tests, in this order:
 
 ```bash
-python src/calibrate.py     # surveyed parcels × public layers → model/translation.json
-python src/evaluate.py      # each Standort left out in turn  → model/evaluation.json
+python src/calibrate.py        # surveyed parcels × public layers  → model/crosstabs.json, translation.json
+python src/evaluate.py         # each Standort left out in turn    → model/evaluation.json
+python src/compare_bases.py    # habitat map against land cover    → model/base_comparison.json
+python src/holdout.py          # Standorte never seen (Vaud)       → model/holdout.json
+python src/examples.py         # the example sites, by address     → out/
+python -m pytest tests         # the tests: offline, about a second
 ```
+
+| Generated file | Content |
+|---|---|
+| `model/crosstabs.json` | for each learning parcel — a surveyed federal parcel the table is learned on — the m² of every public class recorded as every category, its Standorte, its trees. The input of `evaluate.py` |
+| `model/translation.json` | the translation table: those counts summed, as m² and as shares, and the surveyed trees per public tree crown. What `estimate.py` multiplies by |
+| `model/evaluation.json` | the leave-out test: errors per category and for trees, the figures per unit, how firm the scores are. `estimate.py` copies the errors into every estimate |
+| `model/base_comparison.json`, `model/holdout.json` | the two side analyses |
+| `out/` | the examples; `examples.py` also writes `out/README.md` |
+
+Never edit a generated file: change the script and run it again.
+
+`evaluate.py` and the tests need neither network nor survey. `calibrate.py`,
+`compare_bases.py` and `holdout.py` read the survey from `../prototype-main/data` and the
+public services. Their answers are kept in `cache/` and never expire: with a filled cache
+`calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
+folder to fetch everything again, for instance after a new version of the habitat map.
+The aerial images are not cached.
 
 ## Status
 
 | Step | State |
 |---|---|
 | Investigation: labels, public data, earlier projects | done, 30 November 2026 |
-| Stage 1: estimate from public layers, from an EGRID | built and tested; the hypothesis does not hold for a single Standort ([results](docs/RESULTS.md)) |
-| Stage 2: model on the aerial images for the mix inside the public «garden» | not started |
-| Decisions: scope per parcel, classes, estimate or polygons | open, see [results](docs/RESULTS.md#what-follows) and [findings](docs/research/FINDINGS.md#open-decisions) |
+| Stage 1: estimate from public layers, from an EGRID | built, tested, reviewed. The hypothesis does not hold for a single Standort: typical error 52 % for the inventory area, 54 % for trees ([results](docs/RESULTS.md)) |
+| Stage 1b: which public base | habitat map in groups (53 %) before official land cover (67 %); neither divides the garden ([results](docs/RESULTS.md#which-public-base)) |
+| Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected, the other findings open — above all that scope has to be settled before stage 2 ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
+| More labels: green-space registers of Zürich and Luzern | investigated, not used: 1 086 ha in care profiles of the same family, 97 % and 99.5 % of it within the BBL categories, outlines that fit the aerial image ([data sources](docs/research/DATA-SOURCES.md#city-registers-zürich-and-luzern)) |
+| Stage 1c: how exact the edges of the public base are | not started |
+| Stage 2: model on the aerial images, inside the frame of the public layers | not started |
+| Stage 3: draft polygons in the schema of the main app | not started |
+| Decisions: scope per parcel, classes, estimate or polygons | open, see [results](docs/RESULTS.md#what-follows) |
+
+What each stage is: [plan](docs/PLAN.md#stages).
 
 ## Layout
 
 ```
 test-ml/
 ├── src/
-│   ├── common.py        # paths, categories, API client with cache, public layers, grid
-│   ├── calibrate.py     # learns the translation table on the surveyed parcels
-│   ├── evaluate.py      # tests it: each Standort left out in turn
-│   └── estimate.py      # the tool: EGRID → estimate, draft polygons, preview
-├── model/               # translation table, per-parcel counts, evaluation
-├── docs/
-│   ├── PLAN.md          # hypothesis, flow chart, implementation
-│   ├── RESULTS.md       # what the first run showed
-│   └── research/        # findings, data sources, related projects
-├── cache/               # answers of the public services (not in git)
-└── out/                 # results per EGRID
+│   ├── config.py          # folders, addresses of the public services, sizes of the method
+│   ├── table.py           # the vocabulary: categories, public classes; the arithmetic of the table (numpy only)
+│   ├── geoadmin.py        # federal API: parcel by EGRID or at an address, features of a layer on a parcel; the cache
+│   ├── layers.py          # the two habitat layers of a parcel, on the grid
+│   ├── survey.py          # the surveyed inventory, in Swiss coordinates and on the grid
+│   ├── calibrate.py       # 1. learns the translation table on the surveyed parcels
+│   ├── evaluate.py        # 2. tests it: each Standort left out in turn
+│   ├── estimate.py        # 3. the tool: EGRID → estimate, draft polygons, preview
+│   ├── examples.py        # the examples in out/: real BBL sites, located by address
+│   ├── compare_bases.py   # side analysis: the same test with other public classes
+│   ├── landcover.py       # the official survey's land cover (WFS), for compare_bases.py
+│   └── holdout.py         # side analysis: the test on Standorte the table has never seen
+├── tests/                 # offline: by module (the side analyses share a file), and the links of the documents
+├── model/                 # generated: translation table, counts per parcel, evaluations
+├── out/                   # generated: the examples, one folder per EGRID
+├── docs/                  # see Documentation
+└── cache/                 # answers of the public services (not in git)
 ```
+
+To read the code, start with the docstring of `table.py`, then follow the three numbered
+scripts. Where to change what:
+
+| To change | Edit |
+|---|---|
+| a size of the method (grid cell, weight of the average), a limit of the requests, a service or layer | `src/config.py` |
+| how the habitat types are grouped | `ground_group` in `src/table.py`, and the list of labels in `tests/test_table.py`; then run `calibrate.py` and `evaluate.py` again. A stored table whose classes differ from the code is refused |
+| the limits of the hypothesis | `LIMIT_SUM`, `LIMIT_TYPICAL` in `src/evaluate.py`; they are set in [PLAN.md](docs/PLAN.md#hypothesis) |
+| what `estimate.json`, `draft.geojson` or the preview hold | `src/estimate.py`; then `examples.py` |
+| the example sites, the text of `out/README.md` | `SITES`, `INTRO` in `src/examples.py` |
+
+After a change that is not meant to alter the method, `python -m pytest tests` must pass
+— it also checks every link between the documents — and `python src/evaluate.py` must
+write the same `model/evaluation.json` as before (`git diff model`).
 
 ## Documentation
 
-- [docs/PLAN.md](docs/PLAN.md) — the hypothesis, how the tool works (flow chart), how it is built.
-- [docs/RESULTS.md](docs/RESULTS.md) — the first run against the survey, and what follows from it.
-- [docs/research/FINDINGS.md](docs/research/FINDINGS.md) — what the investigation found and what it proposes.
-- [docs/research/DATA-SOURCES.md](docs/research/DATA-SOURCES.md) — the public data, how to get it, how it
-  compares with the survey.
-- [docs/research/RELATED-PROJECTS.md](docs/research/RELATED-PROJECTS.md) — earlier work at the Swiss
-  Territorial Data Lab, at WSL and elsewhere.
+In reading order:
+
+1. [docs/PLAN.md](docs/PLAN.md) — the hypothesis and its limits, how the tool works (flow
+   chart), the stages.
+2. [docs/RESULTS.md](docs/RESULTS.md) — the tests against the survey, which public base,
+   what follows.
+3. [docs/reviews/](docs/reviews/) — the
+   [code review](docs/reviews/2026-11-30-code-review.md): findings, fixed and open; the
+   [method review](docs/reviews/2026-11-30-method-review.md): what the results allow to
+   conclude.
+4. [docs/BBL-TARGET-TAXONOMY.md](docs/BBL-TARGET-TAXONOMY.md) — the target taxonomy: nine
+   categories, 44 care profiles, what tells them apart.
+5. [docs/research/](docs/research/) — [FINDINGS.md](docs/research/FINDINGS.md), the first
+   investigation, before any code; [DATA-SOURCES.md](docs/research/DATA-SOURCES.md), the
+   public data, how to get it, its classes and their mapping to the BBL standard;
+   [RELATED-PROJECTS.md](docs/research/RELATED-PROJECTS.md), earlier work at the Swiss
+   Territorial Data Lab, at WSL and elsewhere.
+6. [docs/reference/](docs/reference/) — BBL, *Standard Grünflächenunterhalt*, 10 February
+   2025: the PDF with its pictures and a Markdown version of the text.
 
 Aerial images © swisstopo. Parcels and land cover: Amtliche Vermessung. Habitat map: WSL / BAFU.
 
