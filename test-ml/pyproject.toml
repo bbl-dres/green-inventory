@@ -1,0 +1,6 @@
+# Formatting only: `python -m ruff format src tests` before a commit.
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "single"

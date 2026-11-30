@@ -3,6 +3,7 @@
 The files are WGS 84; the public layers come in LV95, so the survey is transformed
 once here.  Used by calibrate.py, compare_bases.py and holdout.py.
 """
+
 from __future__ import annotations
 
 import json
@@ -44,22 +45,43 @@ def load_survey() -> dict:
         if g.is_empty:
             continue
         cat = (profiles.get(p.get('care_profile_fid')) or {}).get('category')
-        polys.append({'geom': shp_transform(_to_lv95, g), 'cat': cat if cat in CATEGORIES else 'Anderes',
-                      'site': p.get('site_fid'), 'parcel': p.get('parcel_fid')})
+        polys.append(
+            {
+                'geom': shp_transform(_to_lv95, g),
+                'cat': cat if cat in CATEGORIES else 'Anderes',
+                'site': p.get('site_fid'),
+                'parcel': p.get('parcel_fid'),
+            }
+        )
     points = []
     for f in _read('maintenance_points.geojson')['features']:
         p = f['properties']
         prof = profiles.get(p.get('care_profile_fid'))
         # A tree by its profile; where the survey left the profile open, by its species.
-        tree = (prof.get('category') == 'Bäume') if prof else bool(p.get('species_text') or p.get('species_code') is not None)
+        tree = (
+            (prof.get('category') == 'Bäume')
+            if prof
+            else bool(p.get('species_text') or p.get('species_code') is not None)
+        )
         x, y = _to_lv95(*f['geometry']['coordinates'][:2])
         n = p.get('count')
-        points.append({'x': x, 'y': y, 'tree': tree, 'count': int(n) if isinstance(n, (int, float)) and n >= 1 else 1,
-                       'site': p.get('site_fid'), 'parcel': p.get('parcel_fid')})
-    return {'polys': polys, 'points': points,
-            'parcels': [f['properties'] for f in _read('land_parcels.geojson')['features']],
-            'sites': {f['properties']['fid']: f['properties'] for f in _read('sites.geojson')['features']},
-            'poly_index': STRtree([q['geom'] for q in polys])}
+        points.append(
+            {
+                'x': x,
+                'y': y,
+                'tree': tree,
+                'count': int(n) if isinstance(n, (int, float)) and n >= 1 else 1,
+                'site': p.get('site_fid'),
+                'parcel': p.get('parcel_fid'),
+            }
+        )
+    return {
+        'polys': polys,
+        'points': points,
+        'parcels': [f['properties'] for f in _read('land_parcels.geojson')['features']],
+        'sites': {f['properties']['fid']: f['properties'] for f in _read('sites.geojson')['features']},
+        'poly_index': STRtree([q['geom'] for q in polys]),
+    }
 
 
 def surveyed_columns(survey: dict, parcel_geom, transform, grid_shape) -> np.ndarray:

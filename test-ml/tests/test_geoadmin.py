@@ -1,5 +1,6 @@
 """The API client (src/geoadmin.py), without the network: the service is replaced by
 functions that answer from a dict."""
+
 import gzip
 import json
 
@@ -22,6 +23,7 @@ class Answer:
 
 class Session:
     """Answers every GET with the next item of a list (the last one repeats)."""
+
     def __init__(self, answers):
         self.answers, self.calls = list(answers), 0
 
@@ -39,6 +41,7 @@ def offline(tmp_path, monkeypatch):
         session = Session(answers)
         monkeypatch.setattr(geoadmin, '_session', session)
         return session
+
     return use
 
 
@@ -49,17 +52,17 @@ def test_an_answer_is_fetched_once_and_then_read_from_the_cache(offline, tmp_pat
     assert geoadmin.get_json('http://x/a') == {'results': [1, 2]}
     assert session.calls == 1
     files = list((tmp_path / 'api').iterdir())
-    assert len(files) == 1 and files[0].suffix == '.gz'            # and no temporary file left behind
+    assert len(files) == 1 and files[0].suffix == '.gz'  # and no temporary file left behind
 
 
 def test_a_damaged_cache_file_is_fetched_again(offline):
     session = offline(Answer({'results': ['fresh']}))
     f = geoadmin._cache_file('http://x/b')
     f.parent.mkdir(parents=True)
-    f.write_bytes(gzip.compress(json.dumps({'results': ['old']}).encode())[:10])      # cut off mid-write
+    f.write_bytes(gzip.compress(json.dumps({'results': ['old']}).encode())[:10])  # cut off mid-write
     assert geoadmin.get_json('http://x/b') == {'results': ['fresh']}
     assert session.calls == 1
-    assert geoadmin.get_json('http://x/b') == {'results': ['fresh']}                      # now from the repaired cache
+    assert geoadmin.get_json('http://x/b') == {'results': ['fresh']}  # now from the repaired cache
     assert session.calls == 1
 
 
@@ -139,7 +142,11 @@ def test_a_parcel_larger_than_the_limit_is_refused(offline):
 
 # ── features of a layer ─────────────────────────────────────────────────────
 def _feature(fid, geom, label):
-    return {'featureId': fid, 'geometry': mapping(geom) if geom is not None else None, 'properties': {'typoch_de': label}}
+    return {
+        'featureId': fid,
+        'geometry': mapping(geom) if geom is not None else None,
+        'properties': {'typoch_de': label},
+    }
 
 
 def test_at_a_point_the_ground_is_preferred_to_a_right_registered_on_it(monkeypatch):
@@ -147,7 +154,7 @@ def test_at_a_point_the_ground_is_preferred_to_a_right_registered_on_it(monkeypa
     ground = {'attributes': {'egris_egrid': 'CH000000000001', 'realestate_type': 'Liegenschaft'}}
     monkeypatch.setattr(geoadmin, '_identify_point', lambda layer, x, y: [baurecht, ground])
     assert geoadmin.egrid_at(0, 0) == 'CH000000000001'
-    monkeypatch.setattr(geoadmin, '_identify_point', lambda layer, x, y: [baurecht])       # a right alone is still an answer
+    monkeypatch.setattr(geoadmin, '_identify_point', lambda layer, x, y: [baurecht])  # a right alone is still an answer
     assert geoadmin.egrid_at(0, 0) == 'CH000000000002'
     monkeypatch.setattr(geoadmin, '_identify_point', lambda layer, x, y: [])
     assert geoadmin.egrid_at(0, 0) is None
@@ -155,7 +162,9 @@ def test_at_a_point_the_ground_is_preferred_to_a_right_registered_on_it(monkeypa
 
 def test_an_address_gives_easting_before_northing_and_the_official_spelling(offline):
     # The search service calls the easting «y» and the northing «x».
-    offline(Answer({'results': [{'attrs': {'x': 1199500.0, 'y': 2600300.0, 'label': 'Bundesplatz 3 <b>3011 Bern</b>'}}]}))
+    offline(
+        Answer({'results': [{'attrs': {'x': 1199500.0, 'y': 2600300.0, 'label': 'Bundesplatz 3 <b>3011 Bern</b>'}}]})
+    )
     assert geoadmin.address_point('Bundesplatz 3, Bern') == (2600300.0, 1199500.0, 'Bundesplatz 3 3011 Bern')
 
 
@@ -169,12 +178,14 @@ def test_paging_stops_when_the_service_keeps_sending_the_same_page(monkeypatch):
     calls = []
     monkeypatch.setattr(geoadmin, 'get_json', lambda url: calls.append(url) or {'results': page})
     got = geoadmin._identify_tile('layer', (0, 0, 10, 10))
-    assert len(got) == PAGE and len(calls) == 2            # the second page added nothing new
+    assert len(got) == PAGE and len(calls) == 2  # the second page added nothing new
 
 
 def test_paging_collects_every_page(monkeypatch):
-    pages = {0: [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)],
-             PAGE: [_feature(PAGE + i, box(0, 0, 1, 1), 'x') for i in range(7)]}
+    pages = {
+        0: [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)],
+        PAGE: [_feature(PAGE + i, box(0, 0, 1, 1), 'x') for i in range(7)],
+    }
     monkeypatch.setattr(geoadmin, 'get_json', lambda url: {'results': pages[int(url.rsplit('offset=', 1)[1])]})
     assert len(geoadmin._identify_tile('layer', (0, 0, 10, 10))) == PAGE + 7
 
@@ -200,7 +211,7 @@ def test_features_are_clipped_to_the_parcel_and_listed_once(monkeypatch):
 def test_ground_delivered_without_geometry_is_recovered_as_the_rest_of_the_parcel(monkeypatch):
     parcel = box(0, 0, 100, 100)
     garden = _feature(1, box(0, 0, 70, 100), '8.2.3 Garten')
-    road = _feature(9, None, '9.3.2 Asphalt- und Betonstrasse')         # a town-wide polygon: no geometry
+    road = _feature(9, None, '9.3.2 Asphalt- und Betonstrasse')  # a town-wide polygon: no geometry
     _service(monkeypatch, [garden, road], point_results=[road])
     feats = geoadmin.features_in_parcel('layer', parcel, fill_gaps=True)
     rest = [f for f in feats if not f['outline']]
@@ -212,7 +223,11 @@ def test_ground_delivered_without_geometry_is_recovered_as_the_rest_of_the_parce
 
 def test_without_fill_gaps_such_ground_stays_uncovered(monkeypatch):
     parcel = box(0, 0, 100, 100)
-    _service(monkeypatch, [_feature(1, box(0, 0, 70, 100), 'x'), _feature(9, None, 'road')], point_results=[_feature(9, None, 'road')])
+    _service(
+        monkeypatch,
+        [_feature(1, box(0, 0, 70, 100), 'x'), _feature(9, None, 'road')],
+        point_results=[_feature(9, None, 'road')],
+    )
     feats = geoadmin.features_in_parcel('layer', parcel)
     assert sum(f['inside'].area for f in feats) == pytest.approx(7000)
 
@@ -220,7 +235,7 @@ def test_without_fill_gaps_such_ground_stays_uncovered(monkeypatch):
 def test_a_sliver_between_two_outlined_polygons_is_not_taken_for_missing_ground(monkeypatch):
     parcel = box(0, 0, 100, 100)
     left, right = _feature(1, box(0, 0, 49, 100), 'a'), _feature(2, box(51, 0, 100, 100), 'b')
-    _service(monkeypatch, [left, right], point_results=[left])          # the point query hits a neighbour
+    _service(monkeypatch, [left, right], point_results=[left])  # the point query hits a neighbour
     feats = geoadmin.features_in_parcel('layer', parcel, fill_gaps=True)
     assert all(f['outline'] for f in feats) and len(feats) == 2
 

@@ -5,6 +5,7 @@ compare_bases.py only: the tool itself works on the habitat map.
 Not every canton publishes it there: a parcel in such a canton gets no features.  The
 service gives its features no ids, so duplicates are recognised by their geometry.
 """
+
 from __future__ import annotations
 
 from urllib.parse import urlencode
@@ -17,20 +18,28 @@ from geoadmin import get_json, part_inside, repaired
 
 def _page(bounds, start: int) -> list[dict]:
     """One page of the surfaces that touch a rectangle (minx, miny, maxx, maxy)."""
-    query = urlencode({
-        'SERVICE': 'WFS', 'VERSION': '2.0.0', 'REQUEST': 'GetFeature', 'TYPENAMES': LAND_COVER_TYPE,
-        'BBOX': ','.join(f'{v:.2f}' for v in bounds) + ',urn:ogc:def:crs:EPSG::2056',
-        'SRSNAME': 'urn:ogc:def:crs:EPSG::2056', 'OUTPUTFORMAT': 'application/json; subtype=geojson',
-        'COUNT': LAND_COVER_PAGE, 'STARTINDEX': start})
+    query = urlencode(
+        {
+            'SERVICE': 'WFS',
+            'VERSION': '2.0.0',
+            'REQUEST': 'GetFeature',
+            'TYPENAMES': LAND_COVER_TYPE,
+            'BBOX': ','.join(f'{v:.2f}' for v in bounds) + ',urn:ogc:def:crs:EPSG::2056',
+            'SRSNAME': 'urn:ogc:def:crs:EPSG::2056',
+            'OUTPUTFORMAT': 'application/json; subtype=geojson',
+            'COUNT': LAND_COVER_PAGE,
+            'STARTINDEX': start,
+        }
+    )
     return get_json(f'{LAND_COVER_WFS}?{query}', key='features')['features']
 
 
 def land_cover_in_parcel(parcel_geom) -> list[dict]:
     """Every land-cover surface on the parcel, as dicts with
-        art      the value of `Art` ('Gebaeude', 'Gartenanlage', 'uebrige_befestigte' …)
-        props    the attributes as delivered
-        full     its whole geometry
-        inside   the part inside the parcel
+    art      the value of `Art` ('Gebaeude', 'Gartenanlage', 'uebrige_befestigte' …)
+    props    the attributes as delivered
+    full     its whole geometry
+    inside   the part inside the parcel
     """
     feats, start = [], 0
     while True:

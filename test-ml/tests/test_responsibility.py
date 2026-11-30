@@ -1,11 +1,25 @@
 """Hypothesis 2: kinds of ground, the answers on who maintains them, and the table and the
 test built on them (src/table.py, src/evaluate_responsibility.py).  No network."""
+
 import numpy as np
 import pytest
 
 import evaluate_responsibility as er
-from table import (ASKED, COLUMNS, GROUND_GROUPS, KIND_OF_GROUP, KINDS, PUBLIC_CLASSES, answers_from, kind_rows, maintained,
-                   public_class, shares_where_maintained, sum_tables, table_where_maintained)
+from table import (
+    ASKED,
+    COLUMNS,
+    GROUND_GROUPS,
+    KIND_OF_GROUP,
+    KINDS,
+    PUBLIC_CLASSES,
+    answers_from,
+    kind_rows,
+    maintained,
+    public_class,
+    shares_where_maintained,
+    sum_tables,
+    table_where_maintained,
+)
 
 BELAEGE, WIESEN = COLUMNS.index('Beläge'), COLUMNS.index('Wiesen')
 
@@ -30,7 +44,7 @@ def test_every_ground_group_has_a_kind_and_the_kinds_cover_all_classes():
 def test_a_kind_counts_as_maintained_from_a_quarter_recorded():
     assert answers_from(table(sealed=100, sealed_recorded=0.25))['paved'] is True
     assert answers_from(table(sealed=100, sealed_recorded=0.24))['paved'] is False
-    assert answers_from(table(garden_wiesen=100)) == {k: False for k in ASKED}       # a kind that is not there: no
+    assert answers_from(table(garden_wiesen=100)) == {k: False for k in ASKED}  # a kind that is not there: no
 
 
 def test_green_ground_is_always_maintained_and_a_river_never():
@@ -44,35 +58,50 @@ def test_the_table_counts_an_asked_kind_only_where_it_is_maintained():
     yes, no = table(garden_wiesen=100, sealed=100, sealed_recorded=0.8), table(garden_wiesen=100, sealed=100)
     total = table_where_maintained([yes, no], [answers_from(yes), answers_from(no)])
     sealed = total[public_class('sealed') - 1]
-    assert sealed.sum() == pytest.approx(100) and sealed[BELAEGE] == pytest.approx(80)     # the second Standort's yard is left out
-    assert total[public_class('garden') - 1, WIESEN] == pytest.approx(200)                 # green ground from both
+    assert sealed.sum() == pytest.approx(100) and sealed[BELAEGE] == pytest.approx(
+        80
+    )  # the second Standort's yard is left out
+    assert total[public_class('garden') - 1, WIESEN] == pytest.approx(200)  # green ground from both
     shares = shares_where_maintained([yes, no], prior_m2=1e-6)
-    assert shares[public_class('sealed') - 1, BELAEGE] == pytest.approx(0.8)               # not the average 0.4
+    assert shares[public_class('sealed') - 1, BELAEGE] == pytest.approx(0.8)  # not the average 0.4
 
 
 def test_without_the_ground_a_farm_declares_the_rest_of_the_farmland_is_judged_on_its_own():
     tab = table(garden_wiesen=100, cropland=1000)
-    tab[public_class('cropland') - 1, WIESEN] = 50           # a strip beside the field that is in the survey
-    farmed = table(cropland=1000)                            # the field itself is declared by a farm
-    rest = tab - farmed                                      # what no farm declares
-    assert answers_from(tab)['farmland'] is False            # 5 % of all the farmland is recorded …
-    assert answers_from(rest)['farmland'] is True            # … but all of what no farm declares
+    tab[public_class('cropland') - 1, WIESEN] = 50  # a strip beside the field that is in the survey
+    farmed = table(cropland=1000)  # the field itself is declared by a farm
+    rest = tab - farmed  # what no farm declares
+    assert answers_from(tab)['farmland'] is False  # 5 % of all the farmland is recorded …
+    assert answers_from(rest)['farmland'] is True  # … but all of what no farm declares
     shares = shares_where_maintained([rest], prior_m2=1e-6)
     assert shares[public_class('cropland') - 1, WIESEN] == pytest.approx(1.0)
     # A kind named in `always` counts as maintained whatever the table says.
     untended = table(garden_wiesen=100, sealed=100)
-    assert shares_where_maintained([untended], always=('paved',), prior_m2=1e-6)[public_class('sealed') - 1, 0] == pytest.approx(1.0)
+    assert shares_where_maintained([untended], always=('paved',), prior_m2=1e-6)[
+        public_class('sealed') - 1, 0
+    ] == pytest.approx(1.0)
 
 
 def test_tables_of_parcels_add_up_and_a_missing_part_is_empty():
-    recs = [{'crosstab': table(garden_wiesen=10).tolist(), 'farmed': None}, {'crosstab': table(garden_wiesen=5).tolist(), 'farmed': table(cropland=7).tolist()}]
+    recs = [
+        {'crosstab': table(garden_wiesen=10).tolist(), 'farmed': None},
+        {'crosstab': table(garden_wiesen=5).tolist(), 'farmed': table(cropland=7).tolist()},
+    ]
     assert sum_tables(recs)[public_class('garden') - 1, WIESEN] == 15
     assert sum_tables(recs, 'farmed').sum() == 7
 
 
 def record(site, tab, municipality='Bern', year=2024):
-    return {'site': site, 'sites': [site], 'municipality': municipality, 'year': year, 'area_m2': float(tab.sum()),
-            'crosstab': tab.tolist(), 'farmed': None, 'building_right': None}
+    return {
+        'site': site,
+        'sites': [site],
+        'municipality': municipality,
+        'year': year,
+        'area_m2': float(tab.sum()),
+        'crosstab': tab.tolist(),
+        'farmed': None,
+        'building_right': None,
+    }
 
 
 def test_where_the_yard_is_maintained_at_some_standorte_only_the_answers_repair_the_estimate():

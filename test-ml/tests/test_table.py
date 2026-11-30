@@ -1,10 +1,24 @@
 """The vocabulary and the arithmetic of the translation table (src/table.py)."""
+
 import numpy as np
 import pytest
 
 from config import CELL
-from table import (COLUMNS, GROUND_GROUPS, PUBLIC_CLASSES, WOODY_STATES, VocabularyError, check_vocabulary, class_areas,
-                   collapse_woody, crosstab, ground_group, public_class, shares_from, woody_state)
+from table import (
+    COLUMNS,
+    GROUND_GROUPS,
+    PUBLIC_CLASSES,
+    WOODY_STATES,
+    VocabularyError,
+    check_vocabulary,
+    class_areas,
+    collapse_woody,
+    crosstab,
+    ground_group,
+    public_class,
+    shares_from,
+    woody_state,
+)
 
 # Every label the ground layer returned on the surveyed parcels (30 November 2026).
 LABELS = {
@@ -82,8 +96,8 @@ def test_public_class_numbers_match_the_list():
 
 def test_class_areas_counts_cells_and_ignores_outside():
     cls = np.zeros((4, 4), 'uint8')
-    cls[:2, :] = public_class('garden')          # 8 cells
-    cls[2, :] = public_class('sealed')           # 4 cells; the last row stays outside (0)
+    cls[:2, :] = public_class('garden')  # 8 cells
+    cls[2, :] = public_class('sealed')  # 4 cells; the last row stays outside (0)
     a = class_areas(cls)
     assert a[public_class('garden') - 1] == 8 * CELL * CELL
     assert a[public_class('sealed') - 1] == 4 * CELL * CELL
@@ -93,9 +107,9 @@ def test_class_areas_counts_cells_and_ignores_outside():
 def test_crosstab_puts_every_cell_of_the_parcel_in_one_place():
     cls = np.full((2, 3), public_class('garden'), 'uint8')
     cls[1, :] = public_class('garden', 'tree')
-    surveyed = np.array([[1, 1, 0], [2, 0, 0]], 'uint8')     # 1 = Rasen, 2 = Wiesen, 0 = not recorded
+    surveyed = np.array([[1, 1, 0], [2, 0, 0]], 'uint8')  # 1 = Rasen, 2 = Wiesen, 0 = not recorded
     mask = np.ones((2, 3), bool)
-    mask[1, 2] = False                                        # one cell outside the parcel
+    mask[1, 2] = False  # one cell outside the parcel
     tab = crosstab(cls, surveyed, mask)
     assert tab.shape == (len(PUBLIC_CLASSES), len(COLUMNS))
     cell = CELL * CELL
@@ -117,7 +131,7 @@ def _table():
     tab = np.zeros((len(PUBLIC_CLASSES), len(COLUMNS)))
     tab[public_class('garden') - 1, COLUMNS.index('Wiesen')] = 80_000
     tab[public_class('garden') - 1, 0] = 20_000
-    tab[public_class('garden', 'shrub') - 1, COLUMNS.index('Hecken')] = 10        # seen on 10 m² only
+    tab[public_class('garden', 'shrub') - 1, COLUMNS.index('Hecken')] = 10  # seen on 10 m² only
     tab[public_class('sealed') - 1, 0] = 50_000
     return tab
 
@@ -136,8 +150,8 @@ def test_a_class_seen_on_much_ground_keeps_its_own_shares():
 def test_a_class_seen_on_little_ground_leans_on_its_group():
     s = shares_from(_table())
     row = s[public_class('garden', 'shrub') - 1]
-    assert row[COLUMNS.index('Hecken')] < 0.05                 # 10 m² do not make it a hedge class
-    assert row[COLUMNS.index('Wiesen')] > 0.7                  # it looks like the garden it lies in
+    assert row[COLUMNS.index('Hecken')] < 0.05  # 10 m² do not make it a hedge class
+    assert row[COLUMNS.index('Wiesen')] > 0.7  # it looks like the garden it lies in
 
 
 def test_a_class_never_seen_takes_the_shares_of_its_group():

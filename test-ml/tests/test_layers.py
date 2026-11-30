@@ -1,4 +1,5 @@
 """The grid of public classes (src/layers.py)."""
+
 import numpy as np
 import pytest
 from shapely.geometry import box
@@ -19,7 +20,7 @@ def _woody(geom, state):
 def test_the_grid_has_one_class_per_cell_and_the_areas_add_up():
     parcel = box(0, 0, 20, 10)
     ground = [_ground(box(0, 0, 12, 10), 'garden'), _ground(box(12, 0, 20, 10), 'sealed')]
-    woody = [_woody(box(0, 0, 4, 10), 'shrub'), _woody(box(2, 0, 6, 10), 'tree')]        # the tree lies over the shrub
+    woody = [_woody(box(0, 0, 4, 10), 'shrub'), _woody(box(2, 0, 6, 10), 'tree')]  # the tree lies over the shrub
     grid = public_class_grid(parcel, ground, woody)
     a = class_areas(grid.cls)
     assert a.sum() == pytest.approx(200)
@@ -59,5 +60,9 @@ def test_burn_later_shapes_overwrite_earlier_ones():
 
 def test_a_tree_belongs_to_the_parcel_its_crown_centre_stands_on():
     parcel = box(0, 0, 10, 10)
-    inside, astride, shrub = _woody(box(1, 1, 3, 3), 'tree'), _woody(box(8, 4, 20, 6), 'tree'), _woody(box(4, 4, 5, 5), 'shrub')
+    inside, astride, shrub = (
+        _woody(box(1, 1, 3, 3), 'tree'),
+        _woody(box(8, 4, 20, 6), 'tree'),
+        _woody(box(4, 4, 5, 5), 'shrub'),
+    )
     assert public_trees([inside, astride, shrub], parcel) == [inside]

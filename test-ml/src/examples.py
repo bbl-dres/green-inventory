@@ -13,6 +13,7 @@ parcel is surveyed, the tool estimates it with a table learned without its Stand
 estimate and survey can be compared: which kinds of ground are maintained is then read
 from the survey.
 """
+
 from __future__ import annotations
 
 import sys
@@ -25,14 +26,26 @@ SITES = [
     # name of the site, what the ground is like, address
     ('Bern, Parlamentsgebäude', 'inner city: building, terrace, paving', 'Bundesplatz 3, 3011 Bern'),
     ('Bern, Beatrice-von-Wattenwyl-Haus', 'terraced historic garden in the old town', 'Junkerngasse 59, 3011 Bern'),
-    ('Bern, Verwaltungszentrum Guisanplatz', 'large office complex, mostly built over and paved', 'Guisanplatz 1, 3014 Bern'),
+    (
+        'Bern, Verwaltungszentrum Guisanplatz',
+        'large office complex, mostly built over and paved',
+        'Guisanplatz 1, 3014 Bern',
+    ),
     ('Ittigen, Verwaltungszentrum UVEK', 'modern office campus at a forest edge', 'Mühlestrasse 2, 3063 Ittigen'),
     ('Kehrsatz, Landsitz Lohn', 'country estate: park, old trees, meadows', 'Lohnweg 2c, 3122 Kehrsatz'),
     ('Zürich, Landesmuseum', 'museum between station and city park', 'Museumstrasse 2, 8001 Zürich'),
-    ('Zürich-Affoltern, Agroscope Reckenholz', 'research station: trial fields, greenhouses', 'Reckenholzstrasse 191, 8046 Zürich'),
+    (
+        'Zürich-Affoltern, Agroscope Reckenholz',
+        'research station: trial fields, greenhouses',
+        'Reckenholzstrasse 191, 8046 Zürich',
+    ),
     ('Winterthur, Sammlung «Am Römerholz»', 'villa with garden and woodland', 'Haldenstrasse 95, 8400 Winterthur'),
     ('Magglingen, Bundesamt für Sport', 'sports buildings in the Jura forest', 'Hauptstrasse 247, 2532 Magglingen'),
-    ('Prangins, Château de Prangins', 'castle with kitchen garden and park', 'Avenue du Général-Guiguer 3, 1197 Prangins'),
+    (
+        'Prangins, Château de Prangins',
+        'castle with kitchen garden and park',
+        'Avenue du Général-Guiguer 3, 1197 Prangins',
+    ),
     ('Tenero, Centro sportivo nazionale', 'sports fields on the lake', 'Via Brere 10, 6598 Tenero'),
 ]
 
@@ -76,14 +89,24 @@ def row(site: str, kind: str, s: dict) -> str:
     adds = lambda k: m2(kinds[k]['inventory_m2']['value']) if k in kinds else '–'
     stated = s['responsibility']['source'] != 'not stated'
     yes = ', '.join(k for k, v in s['responsibility']['maintained'].items() if v) or 'none'
-    aside = '<br>'.join(f'{m2(pl[key])} m² {what}' for key, what in (('declared_by_a_farm_m2', 'declared by a farm'),
-                                                                     ('under_a_building_right_m2', 'under a building right'))
-                        if pl[key] >= 0.5) or '–'
+    aside = (
+        '<br>'.join(
+            f'{m2(pl[key])} m² {what}'
+            for key, what in (
+                ('declared_by_a_farm_m2', 'declared by a farm'),
+                ('under_a_building_right_m2', 'under a building right'),
+            )
+            if pl[key] >= 0.5
+        )
+        or '–'
+    )
     e = s['egrid']
-    return (f'| [{site}]({e}/{PREVIEW})<br>{kind} | {p["municipality"]} {p["number"]}, {p["canton"]}<br>[`{e}`]({e}/) '
-            f'| {m2(p["area_m2"])} | {adds("green")} | {adds("paved")} | {adds("roofs")} | {adds("forest")} | {adds("farmland")} | {aside} '
-            f'| {yes if stated else "not stated"} | {m2(est["inventory_total_m2"]["value"])} '
-            f'| {m2(sv["inventory_total_m2"]) if sv else "–"} |')
+    return (
+        f'| [{site}]({e}/{PREVIEW})<br>{kind} | {p["municipality"]} {p["number"]}, {p["canton"]}<br>[`{e}`]({e}/) '
+        f'| {m2(p["area_m2"])} | {adds("green")} | {adds("paved")} | {adds("roofs")} | {adds("forest")} | {adds("farmland")} | {aside} '
+        f'| {yes if stated else "not stated"} | {m2(est["inventory_total_m2"]["value"])} '
+        f'| {m2(sv["inventory_total_m2"]) if sv else "–"} |'
+    )
 
 
 def main() -> None:
@@ -104,16 +127,24 @@ def main() -> None:
         s = e.summary
         rows.append(row(site, kind, s))
         sv = s.get('surveyed')
-        print(f'{site:42s} {egrid}  {hit[2]:45s} {m2(s["parcel"]["area_m2"]):>8s} m²  '
-              f'estimated {m2(s["estimate"]["inventory_total_m2"]["value"]):>7s}  '
-              f'surveyed {m2(sv["inventory_total_m2"]) if sv else "—":>7s}')
+        print(
+            f'{site:42s} {egrid}  {hit[2]:45s} {m2(s["parcel"]["area_m2"]):>8s} m²  '
+            f'estimated {m2(s["estimate"]["inventory_total_m2"]["value"]):>7s}  '
+            f'surveyed {m2(sv["inventory_total_m2"]) if sv else "—":>7s}'
+        )
 
-    head = ('| Site | Parcel | Area m² | Green ground: inventory m² | + if paved ground is maintained | + if roofs are '
-            '| + if forest is | + if farmland no farm declares is | Left out or noted | Maintained beside the green ground | Estimated m² | Surveyed m² |\n'
-            '|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|')
-    credits = ('Aerial images © swisstopo. Habitat map: WSL / BAFU. Parcels and building rights: Amtliche Vermessung. '
-               'Farm use: cantons / BLW.')
-    (OUT / 'README.md').write_text(f'{INTRO}\n{head}\n' + '\n'.join(rows) + f'\n\n{credits}\n', encoding='utf-8', newline='\n')
+    head = (
+        '| Site | Parcel | Area m² | Green ground: inventory m² | + if paved ground is maintained | + if roofs are '
+        '| + if forest is | + if farmland no farm declares is | Left out or noted | Maintained beside the green ground | Estimated m² | Surveyed m² |\n'
+        '|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|'
+    )
+    credits = (
+        'Aerial images © swisstopo. Habitat map: WSL / BAFU. Parcels and building rights: Amtliche Vermessung. '
+        'Farm use: cantons / BLW.'
+    )
+    (OUT / 'README.md').write_text(
+        f'{INTRO}\n{head}\n' + '\n'.join(rows) + f'\n\n{credits}\n', encoding='utf-8', newline='\n'
+    )
     print(f'\n{len(rows)} sites written to {OUT}')
     if failed:
         sys.exit(f'failed: {", ".join(failed)}')

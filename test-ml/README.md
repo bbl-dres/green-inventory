@@ -201,7 +201,8 @@ scripts. Where to change what:
 After a change that is not meant to alter the method, `python -m pytest tests` must pass
 — it also checks every link between the documents — and `python src/evaluate.py` and
 `python src/evaluate_responsibility.py` must write the same files as before
-(`git diff model`).
+(`git diff model`). Format the code before a commit: `python -m ruff format src tests`
+(120 characters a line, set in `pyproject.toml`).
 
 ## Documentation
 

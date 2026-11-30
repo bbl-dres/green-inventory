@@ -1,5 +1,6 @@
 """The leave-out test (src/evaluate.py).  `record` makes the record of a parcel: see
 conftest.py."""
+
 import numpy as np
 import pytest
 
@@ -21,16 +22,20 @@ def test_errors_are_relative_to_the_surveyed_sum():
 def test_passing_needs_all_three_limits():
     naive = {'typical_error': 0.9, 'sum_error': 0.1}
     assert evaluate.passes({'typical_error': 0.3, 'sum_error': 0.1}, naive)
-    assert not evaluate.passes({'typical_error': 0.45, 'sum_error': 0.0}, naive)             # typical error too large
-    assert not evaluate.passes({'typical_error': 0.3, 'sum_error': -0.25}, naive)            # sum too far off
-    assert not evaluate.passes({'typical_error': 0.3, 'sum_error': 0.0}, {'typical_error': 0.2, 'sum_error': 0})  # no better than naive
+    assert not evaluate.passes({'typical_error': 0.45, 'sum_error': 0.0}, naive)  # typical error too large
+    assert not evaluate.passes({'typical_error': 0.3, 'sum_error': -0.25}, naive)  # sum too far off
+    assert not evaluate.passes(
+        {'typical_error': 0.3, 'sum_error': 0.0}, {'typical_error': 0.2, 'sum_error': 0}
+    )  # no better than naive
     assert not evaluate.passes({'typical_error': None, 'sum_error': None}, naive)
 
 
 def test_where_the_public_classes_explain_the_survey_the_estimate_beats_the_naive_one(record):
     # Every garden is 80 % meadow; parcels differ only in how much garden they have.
-    recs = [record(i, garden, 1000 - garden, 0.8, trees=(garden // 50, garden // 100))
-            for i, garden in enumerate([100, 900, 300, 700, 500, 200, 800, 400, 600, 1000], start=1)]
+    recs = [
+        record(i, garden, 1000 - garden, 0.8, trees=(garden // 50, garden // 100))
+        for i, garden in enumerate([100, 900, 300, 700, 500, 200, 800, 400, 600, 1000], start=1)
+    ]
     result = evaluate.evaluate(recs)
     total = result['targets']['Inventar gesamt']
     assert total['public']['typical_error'] < 0.1 < total['naive']['typical_error']

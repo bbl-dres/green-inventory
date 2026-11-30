@@ -10,6 +10,7 @@ hypothesis 2.  Nothing here was used for learning, and it is another region: the
 nearest thing to an unsurveyed parcel that can still be checked.  Writes
 model/holdout.json.
 """
+
 from __future__ import annotations
 
 import json
@@ -26,7 +27,7 @@ from evaluate_responsibility import PAVED_AND_ROOFS, VEGETATION
 from survey import load_survey, surveyed_columns
 from table import CATEGORIES, COLUMNS, answers_from, crosstab
 
-MIN_ELEMENTS = 3        # a parcel with fewer elements of the Standort is its neighbour's ground
+MIN_ELEMENTS = 3  # a parcel with fewer elements of the Standort is its neighbour's ground
 
 
 def unseen_standorte(survey: dict) -> dict:
@@ -78,9 +79,9 @@ def compare_standort(parcels: dict, survey: dict) -> tuple[dict, np.ndarray, np.
         answers = answers_from(tabs[egrid] - crosstab(grid.cls, surveyed, on_grid(declared_farm_land(geom), grid)))
         stated[egrid] = [k for k in TOOL_ASKS if answers[k]]
 
-    true = np.zeros(len(COLUMNS))               # m² per column of COLUMNS, surveyed
-    est = np.zeros(len(CATEGORIES))             # m² per category, estimated with the answers
-    untold = 0.0                                # m² of inventory estimated without them: the green ground only
+    true = np.zeros(len(COLUMNS))  # m² per column of COLUMNS, surveyed
+    est = np.zeros(len(CATEGORIES))  # m² per category, estimated with the answers
+    untold = 0.0  # m² of inventory estimated without them: the green ground only
     area, trees_true, trees_est, crowns = 0.0, 0, 0.0, 0
     for egrid, geom in parcels.items():
         try:
@@ -97,12 +98,19 @@ def compare_standort(parcels: dict, survey: dict) -> tuple[dict, np.ndarray, np.
         crowns += e.summary['public_layers']['trees']
     if not area:
         return None
-    row = {'parcels': sorted(parcels), 'parcel_area_m2': round(area), 'maintained': stated,       # per parcel
-           'inventory_surveyed_m2': round(float(true[1:].sum())), 'inventory_estimated_m2': round(float(est.sum())),
-           'inventory_estimated_untold_m2': round(untold),
-           'categories_surveyed_m2': {c: round(float(true[1 + i])) for i, c in enumerate(CATEGORIES)},
-           'categories_estimated_m2': {c: round(float(est[i])) for i, c in enumerate(CATEGORIES)},
-           'trees_surveyed': int(trees_true), 'trees_estimated': round(trees_est, 1), 'public_crowns': crowns}
+    row = {
+        'parcels': sorted(parcels),
+        'parcel_area_m2': round(area),
+        'maintained': stated,  # per parcel
+        'inventory_surveyed_m2': round(float(true[1:].sum())),
+        'inventory_estimated_m2': round(float(est.sum())),
+        'inventory_estimated_untold_m2': round(untold),
+        'categories_surveyed_m2': {c: round(float(true[1 + i])) for i, c in enumerate(CATEGORIES)},
+        'categories_estimated_m2': {c: round(float(est[i])) for i, c in enumerate(CATEGORIES)},
+        'trees_surveyed': int(trees_true),
+        'trees_estimated': round(trees_est, 1),
+        'public_crowns': crowns,
+    }
     return row, true[1:], est
 
 
@@ -116,51 +124,85 @@ def report(summary: dict, rows: list[dict]) -> None:
     m2 = thousands
     print(f'{len(rows)} Standorte the table has never seen\n')
     for r in rows:
-        dev = 100 * (r['inventory_estimated_m2'] / r['inventory_surveyed_m2'] - 1) if r['inventory_surveyed_m2'] else float('nan')
-        print(f'Standort {r["standort"]}  {r["name"][:44]}, {r["locality"]}  —  {len(r["parcels"])} parcel(s), {m2(r["parcel_area_m2"])} m²')
-        print(f'  inventory total  surveyed {m2(r["inventory_surveyed_m2"]):>8s}   estimated {m2(r["inventory_estimated_m2"]):>8s}   ({dev:+.0f} %)')
+        dev = (
+            100 * (r['inventory_estimated_m2'] / r['inventory_surveyed_m2'] - 1)
+            if r['inventory_surveyed_m2']
+            else float('nan')
+        )
+        print(
+            f'Standort {r["standort"]}  {r["name"][:44]}, {r["locality"]}  —  {len(r["parcels"])} parcel(s), {m2(r["parcel_area_m2"])} m²'
+        )
+        print(
+            f'  inventory total  surveyed {m2(r["inventory_surveyed_m2"]):>8s}   estimated {m2(r["inventory_estimated_m2"]):>8s}   ({dev:+.0f} %)'
+        )
         for c in CATEGORIES:
             a, b = r['categories_surveyed_m2'][c], r['categories_estimated_m2'][c]
             if a >= 100 or b >= 100:
                 print(f'  {c:30s}{m2(a):>8s} {m2(b):>10s}')
-        print(f'  trees            surveyed {r["trees_surveyed"]:>8d}   estimated {r["trees_estimated"]:>8.0f}   (public crowns {r["public_crowns"]})\n')
+        print(
+            f'  trees            surveyed {r["trees_surveyed"]:>8d}   estimated {r["trees_estimated"]:>8.0f}   (public crowns {r["public_crowns"]})\n'
+        )
     it = summary['inventory_total']
-    print(f'over the {len(rows)}: inventory total typical error {100 * it["typical_error"]:.0f} %, sum {100 * it["sum_error"]:+.0f} %; '
-          f'grass {100 * summary["grass"]["typical_error"]:.0f} %; trees {100 * summary["trees"]["typical_error"]:.0f} %')
+    print(
+        f'over the {len(rows)}: inventory total typical error {100 * it["typical_error"]:.0f} %, sum {100 * it["sum_error"]:+.0f} %; '
+        f'grass {100 * summary["grass"]["typical_error"]:.0f} %; trees {100 * summary["trees"]["typical_error"]:.0f} %'
+    )
 
 
 def main() -> None:
     utf8_output()
     survey = load_survey()
-    names = {f['properties']['fid']: f['properties'] for f in
-             json.loads((DATA / 'sites.geojson').read_text(encoding='utf-8'))['features']}
+    names = {
+        f['properties']['fid']: f['properties']
+        for f in json.loads((DATA / 'sites.geojson').read_text(encoding='utf-8'))['features']
+    }
 
-    rows, true_all, est_all = [], [], []        # one entry per Standort
+    rows, true_all, est_all = [], [], []  # one entry per Standort
     for s, elements in unseen_standorte(survey).items():
         parcels = {egrid: geom for egrid, (geom, n) in parcels_of(elements).items() if n >= MIN_ELEMENTS}
         compared = compare_standort(parcels, survey)
         if compared is None:
             continue
         row, true, est = compared
-        rows.append({'standort': s, 'name': str(names[s].get('name')).strip(), 'locality': names[s].get('address_locality'), **row})
+        rows.append(
+            {
+                'standort': s,
+                'name': str(names[s].get('name')).strip(),
+                'locality': names[s].get('address_locality'),
+                **row,
+            }
+        )
         true_all.append(true)
         est_all.append(est)
 
-    true, est = np.array(true_all), np.array(est_all)       # Standorte × categories, m²
+    true, est = np.array(true_all), np.array(est_all)  # Standorte × categories, m²
     cols = lambda cats: [CATEGORIES.index(c) for c in cats]
     grass, veg, hard = cols(['Rasen', 'Wiesen']), cols(VEGETATION), cols(PAVED_AND_ROOFS)
     untold = np.array([r['inventory_estimated_untold_m2'] for r in rows], float)
-    summary = {'standorte': len(rows),
-               'inventory_total': {'typical_error': typical_error(true.sum(axis=1), est.sum(axis=1)),
-                                   'sum_error': round(float(est.sum() / true.sum() - 1), 4)},
-               'inventory_total_untold': {'typical_error': typical_error(true.sum(axis=1), untold),
-                                          'sum_error': round(float(untold.sum() / true.sum() - 1), 4)},
-               'vegetation': {'typical_error': typical_error(true[:, veg].sum(axis=1), est[:, veg].sum(axis=1))},
-               'paved_and_roofs': {'typical_error': typical_error(true[:, hard].sum(axis=1), est[:, hard].sum(axis=1))},
-               'grass': {'typical_error': typical_error(true[:, grass].sum(axis=1), est[:, grass].sum(axis=1))},
-               'trees': {'typical_error': typical_error(np.array([r['trees_surveyed'] for r in rows], float),
-                                                        np.array([r['trees_estimated'] for r in rows]))}}
-    (MODEL / 'holdout.json').write_text(json.dumps({'summary': summary, 'standorte': rows}, ensure_ascii=False, indent=1), encoding='utf-8')
+    summary = {
+        'standorte': len(rows),
+        'inventory_total': {
+            'typical_error': typical_error(true.sum(axis=1), est.sum(axis=1)),
+            'sum_error': round(float(est.sum() / true.sum() - 1), 4),
+        },
+        'inventory_total_untold': {
+            'typical_error': typical_error(true.sum(axis=1), untold),
+            'sum_error': round(float(untold.sum() / true.sum() - 1), 4),
+        },
+        'vegetation': {'typical_error': typical_error(true[:, veg].sum(axis=1), est[:, veg].sum(axis=1))},
+        'paved_and_roofs': {'typical_error': typical_error(true[:, hard].sum(axis=1), est[:, hard].sum(axis=1))},
+        'grass': {'typical_error': typical_error(true[:, grass].sum(axis=1), est[:, grass].sum(axis=1))},
+        'trees': {
+            'typical_error': typical_error(
+                np.array([r['trees_surveyed'] for r in rows], float), np.array([r['trees_estimated'] for r in rows])
+            )
+        },
+    }
+    (MODEL / 'holdout.json').write_text(
+        json.dumps({'summary': summary, 'standorte': rows}, ensure_ascii=False, indent=1),
+        encoding='utf-8',
+        newline='\n',
+    )
     report(summary, rows)
 
 

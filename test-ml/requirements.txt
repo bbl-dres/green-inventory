@@ -7,3 +7,4 @@ Pillow
 
 # for the tests (python -m pytest tests)
 pytest
+ruff            # development only: formats the code

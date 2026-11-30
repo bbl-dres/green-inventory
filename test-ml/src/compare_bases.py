@@ -12,6 +12,7 @@ evaluate.py, run with different public classes on the same parcels:
 Needs model/crosstabs.json (for the parcels and their Standorte) and the network for
 what is not cached.  Writes model/base_comparison.json and prints the tables.
 """
+
 from __future__ import annotations
 
 import json
@@ -30,10 +31,19 @@ from table import CATEGORIES, COLUMNS, WOODY_STATES
 
 BASES = ['habitat groups', 'habitat types', 'land cover']
 # What is scored: six of the targets of evaluate.py, under the same names.
-TARGETS = {name: evaluate.TARGETS[name] for name in ('Inventar gesamt', 'Gras (Rasen + Wiesen)', 'Gehölz (Hecken + Gehölzflächen)',
-                                                    'Beläge', 'Rabatten', 'Spezielle Bepflanzungsformen')}
+TARGETS = {
+    name: evaluate.TARGETS[name]
+    for name in (
+        'Inventar gesamt',
+        'Gras (Rasen + Wiesen)',
+        'Gehölz (Hecken + Gehölzflächen)',
+        'Beläge',
+        'Rabatten',
+        'Spezielle Bepflanzungsformen',
+    )
+}
 GREEN = ['Rasen', 'Wiesen', 'Rabatten', 'Hecken', 'Gehölzflächen']
-LAST_COLUMN = len(COLUMNS) - 1        # highest column number on a grid of the survey
+LAST_COLUMN = len(COLUMNS) - 1  # highest column number on a grid of the survey
 
 
 def _codes(names: list, lookup: dict) -> list[int]:
@@ -43,11 +53,11 @@ def _codes(names: list, lookup: dict) -> list[int]:
 
 def parcel_grids(egrid: str, survey: dict, lookups: dict) -> dict:
     """One parcel as grids of the same shape:
-        mask        True inside the parcel
-        surveyed    the column of COLUMNS the survey records (0: not in the inventory)
-        <base>      for each of BASES the number of its class (0: nothing there); the
-                    numbers are given out in `lookups[base]`, name → number
-        woody       0 open, 1 under a shrub, 2 under a tree crown
+    mask        True inside the parcel
+    surveyed    the column of COLUMNS the survey records (0: not in the inventory)
+    <base>      for each of BASES the number of its class (0: nothing there); the
+                numbers are given out in `lookups[base]`, name → number
+    woody       0 open, 1 under a shrub, 2 under a tree crown
     """
     geom = parcel_by_egrid(egrid)['geometry']
     ground, woody = public_layers(geom)
@@ -57,7 +67,7 @@ def parcel_grids(egrid: str, survey: dict, lookups: dict) -> dict:
     def layer(feats, names, lookup):
         return burn(list(zip((f['inside'] for f in feats), _codes(names, lookup))), tr, shape)
 
-    order = sorted(woody, key=lambda f: WOODY_STATES.index(f['state']))        # trees over shrubs
+    order = sorted(woody, key=lambda f: WOODY_STATES.index(f['state']))  # trees over shrubs
     return {
         'mask': burn([(geom, 1)], tr, shape).astype(bool),
         'surveyed': surveyed_columns(survey, geom, tr, shape),
@@ -104,8 +114,10 @@ def compare(grids: list[dict], recs: list[dict], lookups: dict) -> dict:
     for key in BASES:
         n = len(lookups[key])
         bases[key] = (lambda g, key=key: g[key], n)
-        bases[key + ' + trees and shrubs'] = (lambda g, key=key: g[key].astype(np.int64) * states + g['woody'],
-                                              (n + 1) * states - 1)
+        bases[key + ' + trees and shrubs'] = (
+            lambda g, key=key: g[key].astype(np.int64) * states + g['woody'],
+            (n + 1) * states - 1,
+        )
     comparison = {}
     for name, (classes, highest) in bases.items():
         tabs = [tabulate(classes(g), g['surveyed'], g['mask'], highest, LAST_COLUMN) for g in grids]
@@ -127,10 +139,17 @@ def describe(grids: list[dict], lookups: dict, key: str, other: str) -> tuple[di
         m2 = by[i].sum()
         if m2 > 0:
             out[str(name)] = {
-                'm2': round(float(m2)), 'in_inventory': round(float(1 - by[i, 0] / m2), 4),
-                'recorded_as': {c: round(float(by[i, k + 1] / m2), 4) for k, c in enumerate(CATEGORIES) if by[i, k + 1] / m2 >= 0.03},
-                'counterpart': {str(others[k]): round(float(to[i, k + 1] / to[i].sum()), 4) for k in range(len(others))
-                                if to[i, k + 1] / to[i].sum() >= 0.05}}
+                'm2': round(float(m2)),
+                'in_inventory': round(float(1 - by[i, 0] / m2), 4),
+                'recorded_as': {
+                    c: round(float(by[i, k + 1] / m2), 4) for k, c in enumerate(CATEGORIES) if by[i, k + 1] / m2 >= 0.03
+                },
+                'counterpart': {
+                    str(others[k]): round(float(to[i, k + 1] / to[i].sum()), 4)
+                    for k in range(len(others))
+                    if to[i, k + 1] / to[i].sum() >= 0.05
+                },
+            }
     return out, by, names
 
 
@@ -138,20 +157,30 @@ def lies_on(by_art: np.ndarray, arts: list, cats: list) -> dict:
     """Of the surveyed m² of the given categories, the share that lies on each value of
     the land cover (values from 2 %).  `by_art` and `arts` as returned by `describe`."""
     cols = [COLUMNS.index(c) for c in cats]
-    return {a: round(float(by_art[i + 1][cols].sum() / by_art[:, cols].sum()), 4) for i, a in enumerate(arts)
-            if by_art[i + 1][cols].sum() / by_art[:, cols].sum() >= 0.02}
+    return {
+        a: round(float(by_art[i + 1][cols].sum() / by_art[:, cols].sum()), 4)
+        for i, a in enumerate(arts)
+        if by_art[i + 1][cols].sum() / by_art[:, cols].sum() >= 0.02
+    }
 
 
 def report(result: dict) -> None:
     """Print the comparison, the land-cover values and where the survey lies in them."""
     pc = lambda v: f'{100 * v:.0f} %'
     land_cover = result['land_cover']
-    print(f'{result["parcels"]} parcels, {result["parcel_area_m2"] / 1e4:.1f} ha; '
-          f'the land cover covers {pc(result["land_cover_coverage"])} of it\n')
-    print(f'{"typical error, each unit left out in turn":44s}{"classes":>8s}' + ''.join(f'{t.split(" (")[0][:14]:>16s}' for t in TARGETS))
+    print(
+        f'{result["parcels"]} parcels, {result["parcel_area_m2"] / 1e4:.1f} ha; '
+        f'the land cover covers {pc(result["land_cover_coverage"])} of it\n'
+    )
+    print(
+        f'{"typical error, each unit left out in turn":44s}{"classes":>8s}'
+        + ''.join(f'{t.split(" (")[0][:14]:>16s}' for t in TARGETS)
+    )
     for name, row in result['typical_error'].items():
         print(f'{name:44s}{row["classes_met"]:8d}' + ''.join(f'{pc(row[t]):>16s}' for t in TARGETS))
-    print('\nland cover value                 ha   in inventory   recorded as                                   | in the habitat map')
+    print(
+        '\nland cover value                 ha   in inventory   recorded as                                   | in the habitat map'
+    )
     for a, v in sorted(land_cover.items(), key=lambda kv: -kv[1]['m2']):
         if v['m2'] >= 300:
             rec = ', '.join(f'{c} {pc(s)}' for c, s in sorted(v['recorded_as'].items(), key=lambda kv: -kv[1])[:3])
@@ -166,7 +195,7 @@ def main() -> None:
     utf8_output()
     recs = json.loads((MODEL / 'crosstabs.json').read_text(encoding='utf-8'))['parcels']
     survey = load_survey()
-    lookups: dict = defaultdict(dict)       # base → {name of a class: its number on the grids}
+    lookups: dict = defaultdict(dict)  # base → {name of a class: its number on the grids}
     grids = []
     for n, r in enumerate(recs, 1):
         grids.append(parcel_grids(r['egrid'], survey, lookups))
@@ -177,15 +206,25 @@ def main() -> None:
     # the other layer it lies on.
     land_cover, by_art, arts = describe(grids, lookups, 'land cover', 'habitat types')
     habitat_types, _, _ = describe(grids, lookups, 'habitat types', 'land cover')
-    total = float(by_art.sum())             # m² of all parcels
-    covered = float(by_art[1:].sum())       # of which the land cover has a value for
-    result = {'parcels': len(recs), 'parcel_area_m2': round(total), 'land_cover_coverage': round(covered / total, 4),
-              'limit_typical_error': LIMIT_TYPICAL, 'typical_error': compare(grids, recs, lookups),
-              'land_cover': land_cover, 'habitat_types': habitat_types,
-              'where_the_survey_lies': {'green (Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen)': lies_on(by_art, arts, GREEN),
-                                        'Beläge': lies_on(by_art, arts, ['Beläge']),
-                                        'roofs': lies_on(by_art, arts, ['Spezielle Bepflanzungsformen'])}}
-    (MODEL / 'base_comparison.json').write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8')
+    total = float(by_art.sum())  # m² of all parcels
+    covered = float(by_art[1:].sum())  # of which the land cover has a value for
+    result = {
+        'parcels': len(recs),
+        'parcel_area_m2': round(total),
+        'land_cover_coverage': round(covered / total, 4),
+        'limit_typical_error': LIMIT_TYPICAL,
+        'typical_error': compare(grids, recs, lookups),
+        'land_cover': land_cover,
+        'habitat_types': habitat_types,
+        'where_the_survey_lies': {
+            'green (Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen)': lies_on(by_art, arts, GREEN),
+            'Beläge': lies_on(by_art, arts, ['Beläge']),
+            'roofs': lies_on(by_art, arts, ['Spezielle Bepflanzungsformen']),
+        },
+    }
+    (MODEL / 'base_comparison.json').write_text(
+        json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
+    )
     report(result)
 
 

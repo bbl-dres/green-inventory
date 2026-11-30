@@ -1,6 +1,7 @@
 """The public layers of a parcel — habitat map, ground layer and trees and shrubs —
 and the grid of public classes they are counted on.  See docs/PLAN.md.
 """
+
 from __future__ import annotations
 
 import math
@@ -42,17 +43,21 @@ def building_rights(parcel_geom) -> list:
     """The parts of the parcel under a registered building right (Baurecht): someone
     else's right to build there.  They are objects of the parcel layer with an EGRID of
     their own, lying on top of the parcel."""
-    return [f['inside'] for f in features_in_parcel(PARCEL_LAYER, parcel_geom)
-            if str(f['props'].get('realestate_type')).startswith('SelbstRecht.Baurecht')]
+    return [
+        f['inside']
+        for f in features_in_parcel(PARCEL_LAYER, parcel_geom)
+        if str(f['props'].get('realestate_type')).startswith('SelbstRecht.Baurecht')
+    ]
 
 
 class Grid(NamedTuple):
     """A parcel on the grid.  Row 0 is its northern edge, column 0 its western one."""
-    cls: np.ndarray         # public class number per cell (table.public_class), 0 outside the parcel
-    mask: np.ndarray        # True inside the parcel
-    transform: object       # affine transform from a cell (column, row) to LV95 (easting, northing)
-    shape: tuple            # (rows, columns)
-    covered: float          # share of the parcel the ground layer covers, 0 … 1
+
+    cls: np.ndarray  # public class number per cell (table.public_class), 0 outside the parcel
+    mask: np.ndarray  # True inside the parcel
+    transform: object  # affine transform from a cell (column, row) to LV95 (easting, northing)
+    shape: tuple  # (rows, columns)
+    covered: float  # share of the parcel the ground layer covers, 0 … 1
 
 
 def grid_for(geom):
@@ -84,9 +89,9 @@ def public_class_grid(parcel_geom, ground: list[dict], woody: list[dict]) -> Gri
     # g: number of the ground group per cell, 1 …; w: index of the woody state, 0 = open
     g = burn([(f['inside'], 1 + GROUND_GROUPS.index(f['group'])) for f in ground], tr, shape)
     covered = float((g[mask] > 0).mean()) if mask.any() else 0.0
-    g[g == 0] = 1 + GROUND_GROUPS.index('other')              # ground no public polygon covers
-    order = sorted(woody, key=lambda f: WOODY_STATES.index(f['state']))        # trees over shrubs
+    g[g == 0] = 1 + GROUND_GROUPS.index('other')  # ground no public polygon covers
+    order = sorted(woody, key=lambda f: WOODY_STATES.index(f['state']))  # trees over shrubs
     w = burn([(f['inside'], WOODY_STATES.index(f['state'])) for f in order], tr, shape)
-    cls = (g - 1) * len(WOODY_STATES) + w + 1                 # as table.public_class; stays uint8: at most 36
+    cls = (g - 1) * len(WOODY_STATES) + w + 1  # as table.public_class; stays uint8: at most 36
     cls[~mask] = 0
     return Grid(cls, mask, tr, shape, covered)

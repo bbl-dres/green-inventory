@@ -5,6 +5,7 @@ geometry is LV95 (EPSG:2056), as shapely objects.
 Answers are kept on disk under cache/api, one gzip file per request, and never expire:
 delete the folder to fetch everything again.
 """
+
 from __future__ import annotations
 
 import gzip
@@ -24,8 +25,7 @@ from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 
-from config import (API, CACHE, MAX_EXTENT, MAX_GAP_PARTS, MAX_PAGES, MIN_GAP_M2, MIN_PART_M2, PAGE, PARCEL_LAYER,
-                    TILE)
+from config import API, CACHE, MAX_EXTENT, MAX_GAP_PARTS, MAX_PAGES, MIN_GAP_M2, MIN_PART_M2, PAGE, PARCEL_LAYER, TILE
 
 EGRID_RE = re.compile(r'^CH\d{12}$')
 
@@ -54,25 +54,25 @@ def get_json(url: str, tries: int = 4, key: str = 'results') -> dict:
     if f.exists():
         try:
             return json.loads(gzip.decompress(f.read_bytes()))
-        except (OSError, EOFError, ValueError):       # truncated or damaged: fetch it again
+        except (OSError, EOFError, ValueError):  # truncated or damaged: fetch it again
             f.unlink(missing_ok=True)
-    why = ''                                          # what went wrong at the last try
+    why = ''  # what went wrong at the last try
     for t in range(tries):
         if t:
-            time.sleep(1.5 * t)                       # wait longer before every further try
+            time.sleep(1.5 * t)  # wait longer before every further try
         try:
-            r = _session.get(url, timeout=(10, 90))    # 10 s to connect, 90 s to answer
+            r = _session.get(url, timeout=(10, 90))  # 10 s to connect, 90 s to answer
             if r.status_code != 200:
                 why = f'HTTP {r.status_code}'
                 continue
             data = r.json()
             if not (isinstance(data, dict) and key in data):
-                why = f'an answer without {key}'       # an error message with status 200: not kept
+                why = f'an answer without {key}'  # an error message with status 200: not kept
                 continue
             f.parent.mkdir(parents=True, exist_ok=True)
             tmp = f.with_name(f'{f.name}.{os.getpid()}.{threading.get_ident()}.tmp')
             tmp.write_bytes(gzip.compress(json.dumps(data).encode()))
-            os.replace(tmp, f)                         # complete or absent, never half-written
+            os.replace(tmp, f)  # complete or absent, never half-written
             return data
         except (requests.RequestException, ValueError) as e:
             why = type(e).__name__
@@ -137,19 +137,30 @@ def parcel_by_egrid(egrid: str) -> dict:
     where the EGRID is malformed or unknown, or the parcel longer than MAX_EXTENT."""
     if not EGRID_RE.match(egrid):
         raise ParcelError(f'not an EGRID (CH + 12 digits): {egrid}')
-    d = get_json(f'{API}/api/MapServer/find?layer={PARCEL_LAYER}&searchText={egrid}&searchField=egris_egrid'
-                 '&returnGeometry=true&geometryFormat=geojson&sr=2056&contains=false')
+    d = get_json(
+        f'{API}/api/MapServer/find?layer={PARCEL_LAYER}&searchText={egrid}&searchField=egris_egrid'
+        '&returnGeometry=true&geometryFormat=geojson&sr=2056&contains=false'
+    )
     hits = [r for r in d['results'] if r.get('geometry')]
     if not hits:
         raise ParcelError(f'no parcel with EGRID {egrid} in {PARCEL_LAYER}')
     geom = polygonal(unary_union([repaired(shape(r['geometry'])) for r in hits]))
     minx, miny, maxx, maxy = geom.bounds
     if max(maxx - minx, maxy - miny) > MAX_EXTENT:
-        raise ParcelError(f'parcel {egrid} measures {maxx - minx:.0f} × {maxy - miny:.0f} m; '
-                          f'the tool accepts up to {MAX_EXTENT:.0f} m')
+        raise ParcelError(
+            f'parcel {egrid} measures {maxx - minx:.0f} × {maxy - miny:.0f} m; '
+            f'the tool accepts up to {MAX_EXTENT:.0f} m'
+        )
     a = _props(hits[0])
-    return {'egrid': egrid, 'number': a.get('number'), 'municipality': a.get('gemeindename'),
-            'canton': a.get('kanton'), 'bfs': a.get('bfs_nr'), 'area_m2': geom.area, 'geometry': geom}
+    return {
+        'egrid': egrid,
+        'number': a.get('number'),
+        'municipality': a.get('gemeindename'),
+        'canton': a.get('kanton'),
+        'bfs': a.get('bfs_nr'),
+        'area_m2': geom.area,
+        'geometry': geom,
+    }
 
 
 def egrid_at(x: float, y: float) -> str | None:
@@ -172,7 +183,7 @@ def address_point(address: str) -> tuple[float, float, str] | None:
     if not d['results']:
         return None
     a = d['results'][0]['attrs']
-    east, north = max(a['x'], a['y']), min(a['x'], a['y'])     # the service calls the easting «y»
+    east, north = max(a['x'], a['y']), min(a['x'], a['y'])  # the service calls the easting «y»
     return east, north, re.sub(r'<[^>]+>', '', a.get('label') or '').strip()
 
 
@@ -195,9 +206,11 @@ def _identify_tile(layer: str, tile) -> list[dict]:
     env = ','.join(f'{v:.2f}' for v in tile)
     out, seen = [], set()
     for page_no in range(MAX_PAGES):
-        d = get_json(f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
-                     f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
-                     f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset={page_no * PAGE}')
+        d = get_json(
+            f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
+            f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
+            f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset={page_no * PAGE}'
+        )
         page = d['results']
         new = [r for r in page if _fid(r) is None or _fid(r) not in seen]
         seen.update(_fid(r) for r in page if _fid(r) is not None)
@@ -210,9 +223,11 @@ def _identify_tile(layer: str, tile) -> list[dict]:
 def _identify_point(layer: str, x: float, y: float) -> list[dict]:
     """The features of a layer at a point, without their geometry."""
     env = f'{x - 20:.2f},{y - 20:.2f},{x + 20:.2f},{y + 20:.2f}'
-    return get_json(f'{API}/all/MapServer/identify?geometry={x:.2f},{y:.2f}&geometryType=esriGeometryPoint'
-                    f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=false'
-                    f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de')['results']
+    return get_json(
+        f'{API}/all/MapServer/identify?geometry={x:.2f},{y:.2f}&geometryType=esriGeometryPoint'
+        f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=false'
+        f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de'
+    )['results']
 
 
 def features_in_parcel(layer: str, parcel_geom, fill_gaps: bool = False) -> list[dict]:
@@ -264,7 +279,13 @@ def _rest_features(layer: str, parcel_geom, feats: list[dict]) -> list[dict]:
         pt = part.representative_point()
         # A hit that has an outline is a sliver between two polygons, not missing ground.
         hit = next((h for h in _identify_point(layer, pt.x, pt.y) if _fid(h) not in outlined), None)
-        return hit and {'id': f'{_fid(hit)}/rest{k}', 'props': _props(hit), 'full': part, 'inside': part, 'outline': False}
+        return hit and {
+            'id': f'{_fid(hit)}/rest{k}',
+            'props': _props(hit),
+            'full': part,
+            'inside': part,
+            'outline': False,
+        }
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         return [f for f in pool.map(look_up, enumerate(parts)) if f]
