@@ -123,6 +123,65 @@ holds far more forest or farmland than any surveyed one, a yes or no does not sa
 part is maintained; the tool flags such estimates. The tool works per parcel, so the test
 is also reported per parcel.
 
+## Hypothesis 3: the care profile from the image, the height and the shape
+
+Written on 30 November 2026 after the test of hypothesis 2, and committed before any of it
+was run. The first two hypotheses and their results stay as they are.
+
+**What the first two taught.** The two public layers give the category of maintained
+ground tolerably and the care profile not at all: per parcel 35 of the 39 profiles in use
+are estimated worse than by saying nothing ([RESULTS-2.md](RESULTS-2.md#per-care-profile)).
+A table can only hand every parcel the average mix. What tells a lawn from a meadow, a
+clipped hedge from a border, gravel from asphalt, is in none of the two layers — but it may
+be in what they do not use.
+
+> For ground that is in the inventory, its care profile can be told from public data the
+> table does not use: the aerial image (SWISSIMAGE, red, green and blue, 10 cm), the height
+> above ground (swissSURFACE3D Raster minus swissALTI3D, 0.5 m), and the shape of the area.
+
+**Two tests**, on every surveyed area of the data set — 3 281 polygons, 40.5 ha, 73
+Standorte — with the areas of a Standort never split between learning and testing:
+
+| Test | What the classifier is given | What it answers |
+|---|---|---|
+| A — outline given | the surveyed outline of an area; image, height and public class inside it; its size and shape | whether a profile can be recognised at all: the ceiling |
+| B — no outline | one cell of 0.5 m of recorded ground at a time; image and height around it, the public class beneath | how it would work on a parcel nobody has drawn: profile areas summed per parcel |
+
+**Fixed beforehand.** Gradient-boosted trees (scikit-learn, `HistGradientBoostingClassifier`,
+200 rounds, learning rate 0.1, otherwise as delivered), no tuning. Six folds of whole
+Standorte. Per cell: mean colour, greenness, brightness and its variation within the cell
+and within 2.5 m, the height above ground and its highest value and variation within
+2.5 m, the public ground group, shrub or tree crown above, the distance to the nearest
+building. Per outline: the mean and spread of the same, the area, the mean width and the
+compactness. For learning, at most 60 cells per surveyed area. The image is the current
+mosaic, whatever the year of the survey.
+
+**How it is judged.** By the share of the recorded area that is given its right profile:
+per area in test A; in test B per parcel, as the area-weighted mean over the parcels of
+`1 − Σ |estimated − surveyed| / (2 × surveyed)` over the profiles. The yardstick to beat
+is the table: the most frequent profile on the public class beneath (A), the average mix
+of profiles on it (B).
+
+| | Hypothesis 3 holds if … |
+|---|---|
+| 1 | in test A at least 60 % of the area is given its right profile, and more than by the table |
+| 2 | in test B at least 60 % of the area of a parcel is in its right profile, and more than by the table |
+
+Reported beside it, without a limit: recall and precision per profile; the same shares at
+category level and with the variants of size and height merged (klein- and grossflächig,
+Formhecke under and over 1.5 m); what each source contributes alone (image, height,
+shape); the surveys of 2022 to 2025 apart from the older ones.
+
+**What the outcome means.** If test A fails, the profile cannot be had from public data
+even with the outline drawn, and the question is answered: no. If A holds and B fails,
+it needs outlines first — a model that draws them. If both hold, it is possible, and B
+is how.
+
+**What it does not test.** Who maintains the ground: only recorded ground is classified,
+so this is the question of hypothesis 2 left aside, not answered. Drawing outlines. And
+it is one model family with fixed settings on 40 ha: a failure is not proof that no
+model could do it.
+
 ## How it works
 
 Input: the EGRID of a parcel and, where someone knows, which kinds of ground are
