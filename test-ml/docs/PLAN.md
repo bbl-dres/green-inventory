@@ -41,6 +41,80 @@ Proposed before the run, to be confirmed:
 A category that fails is a category the public layers cannot fill; that is where a model
 on the aerial images has to take over (stage 2).
 
+## Hypothesis 2: what the ground is, and who is responsible for it
+
+Written on 30 November 2026 after stage 1 and its two reviews, and committed before any of
+it was run. Hypothesis 1 above and its result ([RESULTS.md](RESULTS.md)) stay as they are.
+
+**What stage 1 taught.** The survey does not cover all ground of a parcel. It covers the
+ground someone is responsible for maintaining — so the owner of the data reads it, and so
+the counts say: on the 79 surveyed parcels 83 % of the public garden and lawn is in the
+survey, but 25 % of the sealed ground, 17 % of the buildings, 50 % of the forest, 8 % of
+the farm grassland and none of the fields. Hypothesis 1 let the table learn these averages
+as if they were a property of the ground. They are not: at one Standort the paved yard is
+recorded in full, at the next not at all. That, not the classes, is what failed.
+
+> What a survey records on a parcel is the product of two things: what the ground is, and
+> whether someone is responsible for maintaining it. The first can be estimated from the
+> public layers. The second has to be given. With a yes or no per Standort to four
+> questions — are the paved areas maintained, the roofs, the forest, the farmland — the
+> quantities a survey would record can be estimated within the limits of hypothesis 1.
+
+**Kinds of ground.** Every public ground group belongs to one kind:
+
+| Kind | Public ground groups | Responsibility |
+|---|---|---|
+| green | garden, lawn, shrub and herb, standing water, other | assumed: always maintained |
+| paved | sealed | asked |
+| roofs | building, green roof | asked |
+| forest | forest | asked |
+| farmland | cropland, grassland | asked — or read from the declared farm use, see below |
+| river | river | never |
+
+**How it is estimated.** As before, `m² of category k = Σ over public classes (m² of the
+class × its share of k)` — but only over the kinds that are maintained, and with shares
+that say what the survey records on such ground *where it is maintained*: for the four
+asked kinds the table is learned only on the Standorte where the answer is yes.
+
+**How it is judged.** The same test as for hypothesis 1: each of the 54 units left out in
+turn. The four answers for the left-out unit are taken from its own survey: yes where at
+least a quarter of the public ground of that kind on the unit is recorded. This stands in
+for the answer a person would give and is the best case for it: a wrong answer, or «partly»,
+is not tested.
+
+| | Hypothesis 2 holds if, given the four answers, … |
+|---|---|
+| 1 | the estimate of the total inventory area is closer to the survey than the table of hypothesis 1, which has no answers; summed over all units it is within ± 20 %; and for a single Standort its typical error is below 40 % |
+| 2 | the same three hold for the vegetated ground: Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen |
+| 3 | the same three hold for paved ground and roofs: Beläge, Spezielle Bepflanzungsformen |
+
+Reported beside it, without a limit:
+
+- **Vegetated ground with no answer at all**, from public data only.
+- **Declared farm use in place of the fourth answer.** Farms declare the ground they work,
+  per area and year, in a public layer (`ch.blw.landwirtschaftliche-nutzungsflaechen`).
+  Ground inside a declared area counts as not maintained, all other farmland as maintained.
+  The tool adopts this if total and vegetated ground then stay within 5 points of the
+  scores reached with the answer taken from the survey.
+- **Building rights (Baurecht).** A parcel can carry a registered right of someone else to
+  build on it. How much of the ground under such a right is in the survey — on the
+  learning parcels and on the 17 federal parcels without any element. Reported; the tool
+  will state the area under a building right.
+- **By region and by period of survey:** the agglomeration of Bern (Bern, Köniz,
+  Zollikofen, Ittigen, Kehrsatz) against elsewhere; surveys of 2013–2016, 2017–2021 and
+  2022–2025.
+
+Trees are not part of this hypothesis; their estimate stays as it is.
+
+**This is not a blind test.** It is written knowing the result of stage 1 and the method
+review's exploratory figures on the same units: with a yes or no for paved ground and
+roofs at the same threshold of a quarter, the total came to 26 % and Beläge to 43 %;
+vegetated ground without any answer to 42 %. One parcel was looked at for building rights
+before this was written: Köniz 9908, a federal parcel without any element, is covered
+entirely by four of them. So limit 1 is expected to hold, limits 2 and 3 are open, and
+the questions on farm use and building rights are untested. An independent test needs
+Standorte that were not used here, or the Bundesgärtnerei's own answers.
+
 ## How it works
 
 Input: an EGRID. Output: estimated quantities, and the public polygons of the parcel as a
