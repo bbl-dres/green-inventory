@@ -25,7 +25,20 @@ from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 
-from config import API, CACHE, MAX_EXTENT, MAX_GAP_PARTS, MAX_PAGES, MIN_GAP_M2, MIN_PART_M2, PAGE, PARCEL_LAYER, TILE
+from config import (
+    API,
+    CACHE,
+    MAX_EXTENT,
+    MAX_GAP_PARTS,
+    MAX_SPLITS,
+    MAX_WAIT,
+    MIN_GAP_M2,
+    MIN_PART_M2,
+    PAGE,
+    PARCEL_LAYER,
+    TILE,
+    TRIES,
+)
 
 EGRID_RE = re.compile(r'^CH\d{12}$')
 
@@ -47,23 +60,42 @@ def _cache_file(url: str):
     return CACHE / 'api' / (hashlib.sha1(url.encode()).hexdigest() + '.json.gz')
 
 
-def get_json(url: str, tries: int = 4, key: str = 'results') -> dict:
+def _wait(attempt: int, retry_after: str | None) -> float:
+    """Seconds to wait before try number `attempt` + 1: what the server asks for in its
+    Retry-After header, else 1, 2, 4 … s; never more than MAX_WAIT."""
+    try:
+        asked = float(retry_after)
+    except (TypeError, ValueError):
+        asked = 2.0 ** (attempt - 1)
+    return min(MAX_WAIT, max(0.0, asked))
+
+
+def get_json(url: str, tries: int = TRIES, key: str = 'results') -> dict:
     """GET a JSON answer that carries `key` ("results" for the federal API, "features"
-    for a WFS); from the cache where it is there.  Raises ServiceError after `tries`."""
+    for a WFS); from the cache where it is there.
+
+    A busy or failing service (HTTP 429, 5xx), a timeout and an unreadable answer are
+    tried again, after a growing wait.  Any other status is the request's own fault and
+    fails at once.  Raises ServiceError.
+    """
     f = _cache_file(url)
     if f.exists():
         try:
             return json.loads(gzip.decompress(f.read_bytes()))
         except (OSError, EOFError, ValueError):  # truncated or damaged: fetch it again
             f.unlink(missing_ok=True)
-    why = ''  # what went wrong at the last try
-    for t in range(tries):
-        if t:
-            time.sleep(1.5 * t)  # wait longer before every further try
+    why, retry_after = '', None  # what went wrong at the last try, and what the server asked for
+    for attempt in range(tries):
+        if attempt:
+            time.sleep(_wait(attempt, retry_after))
+        retry_after = None
         try:
             r = _session.get(url, timeout=(10, 90))  # 10 s to connect, 90 s to answer
             if r.status_code != 200:
                 why = f'HTTP {r.status_code}'
+                if r.status_code != 429 and r.status_code < 500:
+                    break  # a refused request stays refused
+                retry_after = getattr(r, 'headers', {}).get('Retry-After')
                 continue
             data = r.json()
             if not (isinstance(data, dict) and key in data):
@@ -201,23 +233,33 @@ def _tiles(geom):
                 yield t
 
 
-def _identify_tile(layer: str, tile) -> list[dict]:
-    """Every feature of a layer that touches a square, page by page."""
+def _identify_tile(layer: str, tile, splits: int = 0) -> list[dict]:
+    """Every feature of a layer that touches a square, each listed once.
+
+    The service returns at most PAGE features per request.  Paging on with `offset` is
+    not reliable — its order is not stable, so pages overlap and leave features out. A
+    square that comes back full is therefore split into four, until every request is a
+    single page: complete by construction.
+    """
     env = ','.join(f'{v:.2f}' for v in tile)
+    page = get_json(
+        f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
+        f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
+        f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset=0'
+    )['results']
+    if len(page) < PAGE:
+        return page
+    if splits >= MAX_SPLITS:
+        raise ServiceError(f'{PAGE} or more features of {layer} in a square of {tile[2] - tile[0]:.1f} m')
+    x0, y0, x1, y1 = tile
+    xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
     out, seen = [], set()
-    for page_no in range(MAX_PAGES):
-        d = get_json(
-            f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
-            f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
-            f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset={page_no * PAGE}'
-        )
-        page = d['results']
-        new = [r for r in page if _fid(r) is None or _fid(r) not in seen]
-        seen.update(_fid(r) for r in page if _fid(r) is not None)
-        out.extend(new)
-        if len(page) < PAGE or not new:
-            return out
-    raise ServiceError(f'more than {MAX_PAGES * PAGE} features of {layer} in one square of {TILE:.0f} m')
+    for quarter in ((x0, y0, xm, ym), (xm, y0, x1, ym), (x0, ym, xm, y1), (xm, ym, x1, y1)):
+        for r in _identify_tile(layer, quarter, splits + 1):
+            if _fid(r) is None or _fid(r) not in seen:  # a feature on the seam comes back from both sides
+                seen.add(_fid(r))
+                out.append(r)
+    return out
 
 
 def _identify_point(layer: str, x: float, y: float) -> list[dict]:

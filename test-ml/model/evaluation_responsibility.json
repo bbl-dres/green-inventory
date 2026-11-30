@@ -1313,6 +1313,26 @@
     "median_unit": 0.0974,
     "range": null
    }
+  },
+  "by_size": {
+   "under 0.5 ha": {
+    "parcels": 43,
+    "typical_error": 0.3264,
+    "sum_error": -0.002,
+    "median_unit": 0.3408
+   },
+   "0.5 to 2 ha": {
+    "parcels": 23,
+    "typical_error": 0.2893,
+    "sum_error": -0.104,
+    "median_unit": 0.3027
+   },
+   "2 ha and more": {
+    "parcels": 13,
+    "typical_error": 0.138,
+    "sum_error": -0.0605,
+    "median_unit": 0.1282
+   }
   }
  },
  "per_unit": [

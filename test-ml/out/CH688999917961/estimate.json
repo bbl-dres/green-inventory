@@ -129,6 +129,7 @@
    "green": {
     "public_m2": 2828.2,
     "counted_as_maintained": true,
+    "beyond_what_the_table_has_seen": false,
     "inventory_m2": {
      "value": 1336.8,
      "typical_error": 0.1449,
@@ -158,6 +159,7 @@
    "paved": {
     "public_m2": 16985.8,
     "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
      "value": 11164.3,
      "typical_error": 0.392,
@@ -187,6 +189,7 @@
    "roofs": {
     "public_m2": 13865.0,
     "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
      "value": 8873.2,
      "typical_error": 0.4994,
@@ -216,6 +219,7 @@
    "farmland": {
     "public_m2": 26082.9,
     "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
      "value": 24342.3,
      "typical_error": 0.1235,
@@ -238,6 +242,12 @@
    }
   }
  },
+ "warnings": [
+  "The parcel holds 59 762 m² of ground no farm declares, more than any parcel the table was learned on (55 433 m²).",
+  "paved ground: 16 986 m², more than on any surveyed parcel where it is maintained (12 059 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it.",
+  "roofs: 13 865 m², more than on any surveyed parcel where it is maintained (8 444 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it.",
+  "farmland no farm declares: 26 083 m², more than on any surveyed parcel where it is maintained (8 046 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it."
+ ],
  "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md. The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
  "model": {
   "learned_on": {

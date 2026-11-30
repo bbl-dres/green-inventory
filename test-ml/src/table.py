@@ -225,6 +225,20 @@ def shares_where_maintained(
     return shares_from(table_where_maintained(tabs, answers), prior_m2)
 
 
+def largest_maintained(tabs: list, threshold: float = ANSWER_THRESHOLD) -> dict:
+    """Per kind of ground, the most m² of it that any of the given parcels has
+    maintained (one table per parcel).  An estimate for more ground of a kind than that
+    is beyond what the table has seen."""
+    out = {}
+    for kind in KINDS[:-1]:
+        rows = kind_rows(kind)
+        areas = [
+            float(np.asarray(t, float)[rows].sum()) for t in tabs if kind == 'green' or answers_from(t, threshold)[kind]
+        ]
+        out[kind] = round(max(areas, default=0.0), 1)
+    return out
+
+
 class VocabularyError(RuntimeError):
     """A stored table does not fit the classes and categories of this code."""
 

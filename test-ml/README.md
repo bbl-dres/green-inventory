@@ -5,8 +5,9 @@
 > knowledge it estimates the green ground of a parcel — garden, lawn — typically to 14 %.
 > The whole inventory comes to within a fifth once someone says whether the paved areas,
 > the roofs, the forest and the farmland are maintained; that was tested with answers read
-> from the survey itself, a best case, and it did not hold on large parcels of which only
-> a part is maintained ([results](docs/RESULTS-2.md)). Not for tendering or budgeting. Part of the [`green-inventory`](../README.md) repo.
+> from the survey itself, a best case, and it did not hold on parcels with far more forest
+> or farmland than any surveyed one, which the tool flags ([results](docs/RESULTS-2.md)).
+> Not for tendering or budgeting. Part of the [`green-inventory`](../README.md) repo.
 
 ## Goal
 
@@ -100,7 +101,9 @@ someone maintains: the green ground is counted in any case, ground a farm declar
 left out, and paved ground, roofs, forest and the farmland no farm declares are counted
 where `--maintained` names them (any of `paved`, `roofs`, `forest`, `farmland`). Untold,
 the tool leaves them out of the total and states what each would add. One EGRID in, the
-estimate of that parcel out. It needs the network for a parcel it has not seen and for
+estimate of that parcel out. The parcel of the cadastre is the only geometry it works on;
+the maintenance perimeter of a Standort is not an input. Where a parcel holds more of a
+kind of ground than any surveyed parcel had maintained, the estimate says so. It needs the network for a parcel it has not seen and for
 the aerial image. It prints the estimate and writes three files to `out/<EGRID>/`:
 
 | File | Content |
@@ -151,13 +154,13 @@ The aerial images are not cached.
 | Investigation: labels, public data, earlier projects | done, 30 November 2026 |
 | Stage 1: estimate from public layers, from an EGRID | built, tested, reviewed. The hypothesis does not hold for a single Standort: typical error 52 % for the inventory area, 54 % for trees ([results](docs/RESULTS.md)) |
 | Stage 1b: which public base | habitat map in groups (53 %) before official land cover (67 %); neither divides the garden ([results](docs/RESULTS.md#which-public-base)) |
-| Stage 1d: hypothesis 2 — what the ground is, and who is responsible for it | built and tested. Told whether paved areas, roofs, forest and farmland are maintained, the inventory area comes to 20 % and the vegetated ground to 30 %, both within the limits; paved ground and roofs miss theirs at 45 % (per parcel: 21 %, 28 %, 50 %). The green ground alone, without any answer: 14 %. Ground a farm declares or under a building right is almost never in the survey. On three Standorte never used the result did not hold: 55 %, from large parcels of which a part is maintained ([results](docs/RESULTS-2.md)) |
+| Stage 1d: hypothesis 2 — what the ground is, and who is responsible for it | built and tested. Told whether paved areas, roofs, forest and farmland are maintained, the inventory area comes to 20 % and the vegetated ground to 30 %, both within the limits; paved ground and roofs miss theirs at 45 % (per parcel: 21 %, 28 %, 50 %). The green ground alone, without any answer: 14 %. Ground a farm declares or under a building right is almost never in the survey. On three Standorte never used the result did not hold: 55 %, from parcels with far more forest and farmland than any surveyed one; the tool flags such estimates ([results](docs/RESULTS-2.md)) |
 | Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected; its main point — scope before stage 2 — taken up by hypothesis 2, other findings open ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
 | More labels: green-space registers of Zürich and Luzern | investigated, not used: 1 086 ha in care profiles of the same family, 97 % and 99.5 % of it within the BBL categories, outlines that fit the aerial image ([data sources](docs/research/DATA-SOURCES.md#city-registers-zürich-and-luzern)) |
 | Stage 1c: how exact the edges of the public base are | not started |
 | Stage 2: model on the aerial images, for the mix inside the green ground | not started |
 | Stage 3: draft polygons in the schema of the main app | not started |
-| Decisions: how to get the answers per EGRID, what to do about large parcels (a perimeter), a blind test, building rights left out | open, see [results](docs/RESULTS-2.md#what-follows) |
+| Decisions: how to get the answers per EGRID, shares or a rule for parcels beyond what the table has seen, a blind test, building rights left out | open, see [results](docs/RESULTS-2.md#what-follows) |
 
 What each stage is: [plan](docs/PLAN.md#stages).
 
@@ -191,7 +194,7 @@ scripts. Where to change what:
 
 | To change | Edit |
 |---|---|
-| a size of the method (grid cell, weight of the average), a limit of the requests, a service or layer | `src/config.py` |
+| a size of the method (grid cell, weight of the average), a limit of the requests (tile, tries, longest wait), a service or layer | `src/config.py` |
 | how the habitat types are grouped | `ground_group` in `src/table.py`, and the list of labels in `tests/test_table.py`; then run `calibrate.py` and `evaluate.py` again. A stored table whose classes differ from the code is refused |
 | the limits of the hypotheses | `LIMIT_SUM`, `LIMIT_TYPICAL` in `src/evaluate.py`; they are set in [PLAN.md](docs/PLAN.md#hypothesis) |
 | which ground group is which kind of ground; from what share recorded a kind counts as maintained | `KIND_OF_GROUP` in `src/table.py`; `ANSWER_THRESHOLD` in `src/config.py`; then run `calibrate.py` and both evaluations again |

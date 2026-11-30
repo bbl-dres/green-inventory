@@ -1364,6 +1364,14 @@
   ]
  ],
  "declared_farm_land_left_out": true,
+ "largest_maintained_m2": {
+  "green": 27254.6,
+  "paved": 12059.2,
+  "roofs": 8444.2,
+  "forest": 9583.7,
+  "farmland": 8046.0
+ },
+ "largest_parcel_m2": 55433.1,
  "parcels_where_maintained": {
   "paved": 32,
   "roofs": 16,

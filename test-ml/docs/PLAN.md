@@ -118,8 +118,9 @@ Standorte that were not used here, or the Bundesgärtnerei's own answers.
 **Outcome** ([RESULTS-2.md](RESULTS-2.md)): limits 1 and 2 are met — total 20 %, vegetated
 ground 30 % — limit 3 is not, at 45 %. Ground a farm declares is left out; the rest of the
 farmland is asked after all, because on three Standorte never used for learning it was not
-maintained as the rule assumed. There the result did not hold (55 %): on large parcels a
-yes or no does not say which part is maintained. The tool works per parcel, so the test
+maintained as the rule assumed. There the result did not hold (55 %): where a parcel
+holds far more forest or farmland than any surveyed one, a yes or no does not say which
+part is maintained; the tool flags such estimates. The tool works per parcel, so the test
 is also reported per parcel.
 
 ## How it works
@@ -160,7 +161,7 @@ flowchart TD
         D1{"Parcel found,<br/>not larger than 2.5 km?"}
         X1(["Stop: no such parcel,<br/>or too large"])
         E1["Parcel outline in LV95"]
-        E2["Fetch both habitat layers on the parcel:<br/>squares of at most 120 m, pages of 200, cached"]
+        E2["Fetch both habitat layers on the parcel:<br/>squares of at most 120 m, split where full, cached"]
         E3["Clip to the parcel; recover the ground<br/>the service delivers without geometry"]
         D3{"Ground layer covers<br/>half of the parcel?"}
         X2(["Stop: no public data"])
@@ -212,9 +213,12 @@ parcel is estimated with a table learned again without its Standort, from the co
 parcel, so that estimate and survey can be compared.
 
 1. **Parcel.** `find` by EGRID returns the outline in Swiss coordinates, also in canton
-   Vaud.
+   Vaud. This parcel of the official survey is the only geometry the tool works on; the
+   maintenance perimeter of a Standort is not an input.
 2. **Public layers.** `identify` over the parcel's bounding box, in squares of at most
-   120 m and pages of 200 features; answers are cached on disk. The service delivers the
+   120 m. The service returns at most 200 features a request and cannot be paged
+   reliably, so a square that comes back full is split into four. A busy service is tried
+   again after a growing wait; answers are cached on disk. The service delivers the
    largest polygons — the road surface of a whole town, a river — without geometry; what
    they cover on the parcel is the part no other polygon covers, and it is looked up at a
    point inside.
@@ -287,7 +291,8 @@ garden paths), which is for understanding and must not enter the rates.
 - **Who maintains the paved areas, the roofs, the forest and the farmland** of a parcel.
   No public layer says; the tool has to be told, and untold it leaves them out of the
   total.
-- **Which part of a large parcel is maintained.** A yes or no per kind of ground does not
-  say; that needs an outline.
+- **Which part of a parcel is maintained**, where it is only a part. A yes or no per kind
+  of ground does not say. The parcel of the cadastre stays the only geometry; the tool
+  flags an estimate that counts more of a kind than any surveyed parcel had maintained.
 - **Profiles and Pflegeklasse** (the maintenance class of a Standort). Categories only.
 - **Currency.** The habitat map is a state of 2025; the survey dates run from 2013 to 2025.

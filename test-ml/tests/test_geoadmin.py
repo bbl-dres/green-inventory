@@ -12,8 +12,8 @@ from config import PAGE
 
 
 class Answer:
-    def __init__(self, data, status=200):
-        self._data, self.status_code = data, status
+    def __init__(self, data, status=200, headers=None):
+        self._data, self.status_code, self.headers = data, status, headers or {}
 
     def json(self):
         if isinstance(self._data, Exception):
@@ -35,11 +35,13 @@ class Session:
 @pytest.fixture
 def offline(tmp_path, monkeypatch):
     monkeypatch.setattr(geoadmin, 'CACHE', tmp_path)
-    monkeypatch.setattr(geoadmin.time, 'sleep', lambda s: None)
+    waits = []
+    monkeypatch.setattr(geoadmin.time, 'sleep', waits.append)
 
     def use(*answers):
         session = Session(answers)
         monkeypatch.setattr(geoadmin, '_session', session)
+        session.waits = waits  # the seconds waited between tries
         return session
 
     return use
@@ -92,6 +94,22 @@ def test_a_later_try_can_succeed(offline):
     session = offline(Answer(None, status=500), Answer({'results': ['ok']}))
     assert geoadmin.get_json('http://x/f') == {'results': ['ok']}
     assert session.calls == 2
+
+
+def test_the_wait_between_tries_grows_and_follows_what_the_server_asks_for(offline):
+    session = offline(
+        Answer(None, 503), Answer(None, 503), Answer(None, 429, {'Retry-After': '7'}), Answer({'results': []})
+    )
+    geoadmin.get_json('http://x/g')
+    assert session.waits == [1.0, 2.0, 7.0]
+    assert geoadmin._wait(9, None) == geoadmin.MAX_WAIT and geoadmin._wait(1, '600') == geoadmin.MAX_WAIT
+
+
+def test_a_refused_request_is_not_tried_again(offline):
+    session = offline(Answer(None, status=400))
+    with pytest.raises(geoadmin.ServiceError, match='HTTP 400'):
+        geoadmin.get_json('http://x/h')
+    assert session.calls == 1
 
 
 # ── geometry ────────────────────────────────────────────────────────────────
@@ -173,21 +191,34 @@ def test_an_address_the_service_does_not_know_gives_none(offline):
     assert geoadmin.address_point('Nirgendwo 1') is None
 
 
-def test_paging_stops_when_the_service_keeps_sending_the_same_page(monkeypatch):
-    page = [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)]
+def _square_of(url):
+    """The square a request asks for: (minx, miny, maxx, maxy)."""
+    return tuple(float(v) for v in url.split('geometry=')[1].split('&')[0].split(','))
+
+
+def test_a_square_that_comes_back_full_is_split_into_four_and_never_paged(monkeypatch):
     calls = []
-    monkeypatch.setattr(geoadmin, 'get_json', lambda url: calls.append(url) or {'results': page})
+
+    def answer(url):
+        calls.append(url)
+        x0, y0, x1, y1 = _square_of(url)
+        if x1 - x0 > 5:  # the whole square: a full page, of which nothing can be trusted to be complete
+            return {'results': [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)]}
+        # every quarter: its own feature, and one that lies on the seam of all four
+        return {'results': [_feature(f'{x0}/{y0}', box(x0, y0, x1, y1), 'x'), _feature('seam', box(4, 4, 6, 6), 'x')]}
+
+    monkeypatch.setattr(geoadmin, 'get_json', answer)
     got = geoadmin._identify_tile('layer', (0, 0, 10, 10))
-    assert len(got) == PAGE and len(calls) == 2  # the second page added nothing new
+    assert len(calls) == 5 and all(url.endswith('offset=0') for url in calls)
+    assert sorted(geoadmin._fid(r) for r in got) == ['0.0/0.0', '0.0/5.0', '5.0/0.0', '5.0/5.0', 'seam']
 
 
-def test_paging_collects_every_page(monkeypatch):
-    pages = {
-        0: [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)],
-        PAGE: [_feature(PAGE + i, box(0, 0, 1, 1), 'x') for i in range(7)],
-    }
-    monkeypatch.setattr(geoadmin, 'get_json', lambda url: {'results': pages[int(url.rsplit('offset=', 1)[1])]})
-    assert len(geoadmin._identify_tile('layer', (0, 0, 10, 10))) == PAGE + 7
+def test_a_square_that_stays_full_however_small_is_an_error(monkeypatch):
+    full = {'results': [_feature(i, box(0, 0, 1, 1), 'x') for i in range(PAGE)]}
+    monkeypatch.setattr(geoadmin, 'get_json', lambda url: full)
+    monkeypatch.setattr(geoadmin, 'MAX_SPLITS', 2)
+    with pytest.raises(geoadmin.ServiceError, match='or more features'):
+        geoadmin._identify_tile('layer', (0, 0, 10, 10))
 
 
 def _service(monkeypatch, tile_results, point_results=()):

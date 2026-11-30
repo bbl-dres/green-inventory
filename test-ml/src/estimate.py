@@ -254,15 +254,30 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
         row = targets.get(name)
         return {**row['answers'], 'range': row['range'], 'passes': row['passes']} if known and row else None
 
+    # Where the estimate leaves what the table was learned on, it says so.
+    warnings = []
+    if workable.sum() > model['largest_parcel_m2']:
+        warnings.append(
+            f'The parcel holds {thousands(workable.sum())} m² of ground no farm declares, more than any parcel the '
+            f'table was learned on ({thousands(model["largest_parcel_m2"])} m²).'
+        )
     if_maintained = {}  # per kind of ground on the parcel: what a survey records there where it is maintained
     for kind in KINDS[:-1]:
         rows = kind_rows(kind)
         if workable[rows].sum() < 0.5:
             continue
         cols = workable[rows] @ shares[rows]
+        seen = model['largest_maintained_m2'][kind]  # the most of this kind any learned parcel has maintained
+        if workable[rows].sum() > seen:
+            warnings.append(
+                f'{KIND_LABEL[kind]}: {thousands(workable[rows].sum())} m², more than on any surveyed parcel where it is '
+                f'maintained ({thousands(seen)} m²). Where there is this much of it, often only a part is maintained; '
+                'the figure counts all of it.'
+            )
         if_maintained[kind] = {
             'public_m2': round(float(workable[rows].sum()), 1),
             'counted_as_maintained': bool(in_scope[rows].all()),
+            'beyond_what_the_table_has_seen': bool(workable[rows].sum() > seen),
             'inventory_m2': _figure(cols[1:].sum(), measured['kinds'].get(kind)),
             'measured_on_parcels': (measured['kinds'].get(kind) or {}).get('parcels_maintained'),
             'categories_m2': {c: round(float(cols[1 + i]), 1) for i, c in enumerate(CATEGORIES) if cols[1 + i] >= 0.5},
@@ -310,6 +325,7 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
             ),
             'if_maintained': if_maintained,
         },
+        'warnings': warnings,  # where the estimate goes beyond what the table has seen
         'reading': READING,
         'model': {'learned_on': model['learned_on']},
         'sources': SOURCES,
@@ -662,6 +678,8 @@ def report(summary: dict) -> None:
         print('\n  The errors hold where the answers are right; the test took them from the survey itself.')
     if surveyed:
         print(f'  {surveyed["note"]}')
+    for w in summary['warnings']:
+        print(f'  ! {w}')
 
 
 def main() -> None:

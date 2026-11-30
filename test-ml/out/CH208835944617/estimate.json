@@ -185,6 +185,7 @@
    "green": {
     "public_m2": 2257.3,
     "counted_as_maintained": true,
+    "beyond_what_the_table_has_seen": false,
     "inventory_m2": {
      "value": 1883.7,
      "typical_error": 0.1449,
@@ -214,6 +215,7 @@
    "paved": {
     "public_m2": 20989.6,
     "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
      "value": 13718.6,
      "typical_error": 0.392,
@@ -243,6 +245,7 @@
    "roofs": {
     "public_m2": 18176.6,
     "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
      "value": 11521.3,
      "typical_error": 0.4994,
@@ -269,6 +272,10 @@
    }
   }
  },
+ "warnings": [
+  "paved ground: 20 990 m², more than on any surveyed parcel where it is maintained (12 059 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it.",
+  "roofs: 18 177 m², more than on any surveyed parcel where it is maintained (8 444 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it."
+ ],
  "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md. The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
  "model": {
   "learned_on": {

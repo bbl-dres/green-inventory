@@ -73,8 +73,10 @@ right is stated: on surveyed parcels such ground is almost never in the survey.
 Six of the parcels are surveyed. For those the tool reads from the survey of the parcel
 which kinds are maintained — as a person would say it — and estimates with a table that
 has not seen their Standort; «estimated» then stands beside «surveyed». For the others
-«estimated» is the green ground alone. On a large parcel of which only a part is
-maintained no estimate here is to be trusted. The measured errors:
+«estimated» is the green ground alone. Where a parcel holds more of a kind of ground
+than any surveyed parcel had maintained, the overview says «beyond what the table has
+seen»: there often only a part is maintained, and the figure counts all of it. The
+measured errors:
 [RESULTS-2.md](../docs/RESULTS-2.md).
 
 Each folder holds `estimate.json`, `draft.geojson` and `{PREVIEW}`; the
@@ -100,6 +102,10 @@ def row(site: str, kind: str, s: dict) -> str:
         )
         or '–'
     )
+    beyond = [k for k, v in kinds.items() if v['beyond_what_the_table_has_seen']]
+    if beyond or len(s['warnings']) > len(beyond):
+        note = 'beyond what the table has seen' + (': ' + ', '.join(beyond) if beyond else ': size of the parcel')
+        aside = note if aside == '–' else f'{aside}<br>{note}'
     e = s['egrid']
     return (
         f'| [{site}]({e}/{PREVIEW})<br>{kind} | {p["municipality"]} {p["number"]}, {p["canton"]}<br>[`{e}`]({e}/) '

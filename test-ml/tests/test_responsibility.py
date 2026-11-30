@@ -14,6 +14,7 @@ from table import (
     PUBLIC_CLASSES,
     answers_from,
     kind_rows,
+    largest_maintained,
     maintained,
     public_class,
     shares_where_maintained,
@@ -120,3 +121,11 @@ def test_the_units_are_filed_by_region_and_by_year_of_survey():
     recs = [record(1, table(garden_wiesen=100)), record(2, table(garden_wiesen=100), municipality='Aadorf', year=2014)]
     units = er.unit_tables(recs)
     assert [u['in_agglomeration'] for u in units] == [True, False] and [u['year'] for u in units] == [2024, 2014]
+
+
+def test_the_most_ground_of_a_kind_any_parcel_has_maintained_is_the_limit_of_what_the_table_has_seen():
+    tabs = [table(garden_wiesen=100, sealed=300, sealed_recorded=1.0), table(garden_wiesen=250, sealed=900)]
+    seen = largest_maintained(tabs)
+    assert seen['green'] == 250  # green ground counts on every parcel
+    assert seen['paved'] == 300  # the larger yard is not maintained, so it sets no limit
+    assert seen['forest'] == 0  # a kind no parcel has maintained: any of it is beyond the table

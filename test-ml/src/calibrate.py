@@ -31,6 +31,7 @@ from table import (
     crosstab,
     kind_rows,
     shares_from,
+    largest_maintained,
     shares_where_maintained,
     sum_tables,
 )
@@ -141,6 +142,9 @@ def build_model(records: list[dict]) -> dict:
         'shares': np.round(shares_from(total, PRIOR_M2), 5).tolist(),
         'shares_where_maintained': np.round(shares_where_maintained(tabs), 5).tolist(),
         'declared_farm_land_left_out': LEAVE_OUT_DECLARED_FARM_LAND,
+        # the limits of what the table has seen: an estimate beyond them is flagged
+        'largest_maintained_m2': largest_maintained(tabs),
+        'largest_parcel_m2': round(max(float(t.sum()) for t in tabs), 1),
         'parcels_where_maintained': {k: sum(answers_from(t)[k] for t in tabs) for k in ASKED},
         'trees': {'surveyed': surveyed, 'public': public, 'ratio': round(surveyed / public, 4) if public else None},
     }

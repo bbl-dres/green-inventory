@@ -162,6 +162,16 @@ def leave_out_parcels(recs: list[dict]) -> dict:
         row['range'] = ratios(t, est['answers'][:, cols].sum(axis=1))
         row['passes'] = passes(row['answers'], row['no answers'])
         out['targets'][name] = row
+    # By size of the parcel: the error of the total does not grow with it.
+    area, inventory = np.array([t.sum() for t in full]), slice(1, None)
+    sizes = {'under 0.5 ha': area < 5e3, '0.5 to 2 ha': (area >= 5e3) & (area < 2e4), '2 ha and more': area >= 2e4}
+    out['by_size'] = {
+        label: {
+            'parcels': int(k.sum()),
+            **scores(true[k][:, inventory].sum(axis=1), est['answers'][k][:, inventory].sum(axis=1)),
+        }
+        for label, k in sizes.items()
+    }
     for kind, (t, e) in kinds.items():
         t, e = np.array(t), np.array(e)
         out['kinds'][kind] = {

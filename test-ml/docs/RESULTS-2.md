@@ -18,7 +18,10 @@ ground a farm declares and ground under a building right are almost never in the
 and the test was not blind. And on the three Standorte in Vaud that were never used for
 learning the result did not hold: 55 %, because on a research station of 51 ha «the
 forest is maintained» is true of a quarter of the forest. A yes or no works where a kind
-of ground is maintained in full or not at all, which large parcels are not.
+of ground is maintained in full or not at all. That is not a matter of size — in the
+learning set the parcels of 2 ha and more are estimated best — but of a parcel holding
+far more forest or farmland than any surveyed parcel had maintained. The tool now flags
+such estimates.
 
 **The parcel is the unit.** The tool takes an EGRID and estimates that parcel of the
 cadastre; its table is learned, its answers are read and its errors are measured per
@@ -79,6 +82,10 @@ Gehölzflächen 61 %, Beläge 52 %, roofs 77 %. **The single categories stay poo
 answers repair how much ground is counted, not what it is: that is the mix inside the
 garden, which no public layer divides.
 
+**By size of the parcel**, inventory total with the answers: under 0.5 ha (43 parcels)
+33 %; 0.5 to 2 ha (23) 29 %; 2 ha and more (13) 14 %. The error does not grow with the
+parcel.
+
 **Per kind of ground, where it is maintained** — the m² the survey records on it against
 the estimate; what the tool states as «if maintained».
 
@@ -113,8 +120,15 @@ roofs 57 %). The tool of hypothesis 1 had 38 % and + 29 % on the same Standorte.
 
 The compact site is hit; the two large ones are not. At Nyon the survey records 27 % of
 8.5 ha of forest, 17 % of the green ground and 24 % of the 7.3 ha of farmland no farm
-declares: each a «yes» by the rule, each counted in full. On parcels of this size a
-Standort is a part of the parcel, and no yes or no says which part.
+declares: each a «yes» by the rule, each counted in full. Here the maintained ground is a
+part of the parcel, and no yes or no says which part.
+
+**What the table has seen.** The most forest any learning parcel has maintained is
+0.96 ha, the most farmland no farm declares 0.80 ha, the most green ground 2.7 ha; the
+Nyon parcels hold several times that. The tool now states this limit with every estimate
+that passes it (`warnings` in `estimate.json`): all three Nyon parcels are flagged, the
+other three are not — nor is Payerne's + 38 %, which the flag does not explain. Of the 79
+learning parcels 9 are flagged when estimated without their own Standort.
 
 ## How much hangs on the answers
 
@@ -211,10 +225,14 @@ where the table expects about half: the remaining error of limit 3. At Guisanpla
 2. **For a compact parcel, a few questions replace most of the rest:** are the paved
    areas maintained, the roofs, the forest, the farmland no farm declares? They can be
    answered from a desk and stored per EGRID.
-3. **For a large parcel a yes or no is not enough.** Research stations, airfields, farms:
-   there the maintained ground is a part of the parcel, and what is needed is its outline
-   — a perimeter — not a model. Until then the estimate for such a parcel is not to be
-   trusted, with or without answers.
+3. **Where a parcel holds more of a kind than the table has seen, a yes or no is not
+   enough.** Research stations, airfields, farms: there the maintained ground is a part of
+   the parcel. The parcel of the cadastre stays the only geometry of the tool; such
+   estimates are flagged. Two ways on, both per EGRID: a share per kind instead of yes or
+   no («about a quarter of the forest»), or a rule that finds the maintained part inside
+   the parcel from public data, such as the distance to the buildings — to be tested
+   against the maintenance perimeters of the surveyed Standorte, which are the truth for
+   it and not an input.
 4. **Paved ground and roofs need a finer answer than yes or no** — «all», «the paths and
    forecourts only» — or the 50 % is accepted. A model on the aerial images does not help
    here: the image shows the yard, not who sweeps it.
