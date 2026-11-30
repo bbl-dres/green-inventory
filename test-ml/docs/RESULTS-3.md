@@ -56,10 +56,10 @@ Features, sampling and the limit are as committed.
 ## What was run
 
 ```
-python src/profile_features.py        # image, height, public layers and public polygons per cell → cache/
-python src/evaluate_profiles.py       # the tests                       → model/evaluation_profiles.json
-python src/evaluate_profiles_jev.py   # test A with Jev (needs a key)   → model/evaluation_profiles_jev.json
-python src/profile_figures.py         # the pictures                    → docs/images/
+python -m greeninv.profiles.features        # image, height, public layers and public polygons per cell → cache/
+python -m greeninv.profiles.evaluate       # the tests                       → model/evaluation_profiles.json
+python -m greeninv.profiles.evaluate_jev   # test A with Jev (needs a key)   → model/evaluation_profiles_jev.json
+python -m greeninv.profiles.figures         # the pictures                    → docs/images/
 ```
 
 All 3 281 surveyed areas (40.5 ha, 72 Standorte and 32 small areas that name none) in 282
@@ -221,7 +221,7 @@ worst by the forest with the surveyed outlines. Eight panels each: the aerial im
 labelled with its model, the source of its polygons and the share of the parcel's
 surveyed ground it gives the benchmark's profile. The same profile has the same colour in
 every panel. The parcel is drawn on top with its EGRID. The pictures show the first of the
-five seeds. Written by `python src/profile_figures.py`.
+five seeds. Written by `python -m greeninv.profiles.figures`.
 
 | Parcel | Municipality | Surveyed | Table | Forest, survey polygons | Forest, habitat-map polygons | Forest, land-cover polygons | Forest, cell by cell | Jev, survey polygons |
 |---|---|---:|---:|---:|---:|---:|---:|---:|

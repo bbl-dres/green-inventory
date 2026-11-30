@@ -1,7 +1,7 @@
 # Examples
 
 Real sites of the BBL, estimated by the tool from public layers alone. Written by
-`python src/examples.py`; do not edit by hand.
+`python -m greeninv.use.examples`; do not edit by hand.
 
 The sites come from the [building documentation](https://www.bbl.admin.ch/de/bautendokumentationen)
 the BBL publishes and were chosen to differ: dense inner city, historic garden, country

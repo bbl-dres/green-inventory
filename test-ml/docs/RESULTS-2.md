@@ -35,9 +35,9 @@ Standort are never split between learning and testing.
 ## What was run
 
 ```
-python src/calibrate.py                 # as before, plus declared farm land and building rights per parcel
-python src/evaluate_responsibility.py   # the test          → model/evaluation_responsibility.json
-python src/holdout.py                   # Standorte never seen → model/holdout.json
+python -m greeninv.train.calibrate                 # as before, plus declared farm land and building rights per parcel
+python -m greeninv.evaluate.responsibility   # the test          → model/evaluation_responsibility.json
+python -m greeninv.evaluate.holdout                   # Standorte never seen → model/holdout.json
 ```
 
 The same 79 parcels, grid and habitat layers as for hypothesis 1. Every public ground
@@ -71,7 +71,7 @@ layer, as the plan set out.
 ## Per parcel — as the tool works
 
 Each of the 79 parcels estimated from its own answers, with a table that has not seen any
-parcel of its Standort. These are the errors `estimate.py` states.
+parcel of its Standort. These are the errors `use/estimate.py` states.
 
 | Target | No answers | With the answers | Sum | Median parcel | How firm (95 %) | Surveyed / estimated, middle half |
 |---|---|---|---|---|---|---|
@@ -240,8 +240,8 @@ ones.
 ## What the tool delivers now
 
 ```
-python src/estimate.py CH838380456807                             # Château de Prangins, not surveyed
-python src/estimate.py CH838380456807 --maintained paved roofs    # if someone says so
+python -m greeninv CH838380456807                             # Château de Prangins, not surveyed
+python -m greeninv CH838380456807 --maintained paved roofs    # if someone says so
 ```
 
 One EGRID in, the estimate for that parcel out. Untold, the tool counts the green ground

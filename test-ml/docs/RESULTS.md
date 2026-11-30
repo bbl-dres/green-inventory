@@ -27,7 +27,7 @@ them unreliable.
   Switzerland v1.2, ground layer and trees and shrubs.
 - **Test:** each Standort left out in turn, the table learned on the others, the left-out
   one estimated and compared with its survey. Standorte that share a parcel are left out
-  together, which gives 54 units (`python src/evaluate.py`, stored in
+  together, which gives 54 units (`python -m greeninv.evaluate.leave_out`, stored in
   `model/evaluation.json`).
 
 ## Against the limits of the plan
@@ -149,13 +149,13 @@ The same per habitat type of the map: [DATA-SOURCES.md](research/DATA-SOURCES.md
 
 ## Standorte the table has never seen
 
-> The figures of this section are those of the tool of hypothesis 1. `holdout.py` now
+> The figures of this section are those of the tool of hypothesis 1. `evaluate/holdout.py` now
 > runs the tool as it stands; its present result is in
 > [RESULTS-2.md](RESULTS-2.md#standorte-the-table-has-never-seen).
 
 The three Standorte in canton Vaud were not used for learning: the data set holds no
 parcels for them. Their parcels were found through the official survey
-(`python src/holdout.py`) and estimated with the stored table. Another region, never
+(`python -m greeninv.evaluate.holdout`) and estimated with the stored table. Another region, never
 seen: the nearest thing to an unsurveyed parcel that can still be checked.
 
 | Standort | Parcels | Inventory surveyed | Estimated | | Trees surveyed | Estimated |
@@ -173,7 +173,7 @@ estimate of 3 010 m², with Wiesen the other way round.
 ## Which public base
 
 The same leave-out test with other public classes on the same 79 parcels
-(`python src/compare_bases.py`; the shares lean on the average at one level here, so the
+(`python -m greeninv.evaluate.compare_bases`; the shares lean on the average at one level here, so the
 figures differ by a point from the table above).
 
 | Typical error | Classes met | Inventory total | Grass | Woody | Beläge | Rabatten | Roofs |
@@ -205,7 +205,7 @@ What the survey records on each value of the land cover:
 ## What the tool delivers today
 
 ```
-python src/estimate.py CH838380456807
+python -m greeninv CH838380456807
 ```
 
 For the parcel of the Château de Prangins (24 517 m², not surveyed) it reports 18 635 m²

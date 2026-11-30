@@ -94,7 +94,7 @@ Details, access paths, class lists and how each class maps to the BBL standard:
 
 **Python** 3.10 or newer; developed and run with 3.14.
 
-**Libraries**, all from PyPI (`pip install -r requirements.txt`). No system packages are
+**Libraries**, all from PyPI and listed in [`pyproject.toml`](pyproject.toml) (`pip install -e ".[dev]"`). No system packages are
 needed: the wheels of shapely, rasterio and pyproj bring GEOS, GDAL and PROJ with them.
 
 | Library | What it is used for | Run with |
@@ -118,13 +118,13 @@ needed: the wheels of shapely, rasterio and pyproj bring GEOS, GDAL and PROJ wit
 | `api3.geo.admin.ch` | parcels, the habitat map's two layers, declared farm use, building rights, addresses | everything |
 | `wms.geo.admin.ch` | the aerial image (SWISSIMAGE) | previews, hypothesis 3 |
 | `data.geo.admin.ch` | surface and terrain heights | hypothesis 3 |
-| `geodienste.ch` | the official land cover | `compare_bases.py`, hypothesis 3 |
+| `geodienste.ch` | the official land cover | `evaluate/compare_bases.py`, hypothesis 3 |
 
 **The survey** in [`../prototype-main/data`](../prototype-main/data) of this repository:
 for learning and testing. Estimating a parcel needs only the files in `model/`.
 
 **Optional:** a key of TypeSafe in the environment variable `TYPESAFE_API_KEY`, for
-`evaluate_profiles_jev.py` alone — a paid service, about half a dollar for the survey.
+`profiles/evaluate_jev.py` alone — a paid service, about half a dollar for the survey.
 
 **Machine:** any laptop for the tool (a parcel takes 0.1 s once its answers are kept). The
 second test of hypothesis 3 grows forests of 6.5 GB: about 7 GB of memory, and 25 minutes
@@ -132,14 +132,14 @@ on 16 cores.
 
 ## Use
 
-Run everything from this folder:
+Run everything from this folder. Once: `pip install -e ".[dev]"` — the libraries, and
+the package `greeninv` by reference, so that an edit takes effect at once. Then:
 
 ```bash
-pip install -r requirements.txt
-python src/estimate.py CH838380456807                            # any EGRID; this one: Château de Prangins
-python src/estimate.py CH838380456807 --maintained paved roofs   # … where paved areas and roofs are maintained too
-python src/estimate.py CH838380456807 --no-preview               # without the aerial image
-python src/estimate.py CH838380456807 CH385599917023 --out runs  # several parcels in one go, into another folder
+python -m greeninv CH838380456807                            # any EGRID; this one: Château de Prangins
+python -m greeninv CH838380456807 --maintained paved roofs   # … where paved areas and roofs are maintained too
+python -m greeninv CH838380456807 --no-preview               # without the aerial image
+python -m greeninv CH838380456807 CH385599917023 --out runs  # several parcels in one go, into another folder
 ```
 
 The tool looks the parcel up in the official survey, reads the habitat map's two layers
@@ -170,45 +170,45 @@ stand side by side.
 The other scripts repeat the learning and the tests, in this order:
 
 ```bash
-python src/calibrate.py        # surveyed parcels × public layers  → model/crosstabs.json, translation.json
-python src/evaluate.py         # each Standort left out in turn    → model/evaluation.json
-python src/evaluate_responsibility.py   # the same, told what is maintained → model/evaluation_responsibility.json
-python src/compare_bases.py    # habitat map against land cover    → model/base_comparison.json
-python src/holdout.py          # Standorte never seen (Vaud)       → model/holdout.json
-python src/examples.py         # the example sites, by address     → out/
-python src/profile_features.py   # image, height, public layers and public polygons per cell of surveyed ground → cache/
-python src/evaluate_profiles.py  # hypothesis 3: the care profile from them → model/evaluation_profiles.json
-python src/evaluate_profiles_jev.py   # the same asked of a vision-language model → model/evaluation_profiles_jev.json
-python src/profile_figures.py   # benchmark and every method, one picture per parcel → docs/images/
-python -m pytest tests         # the tests: offline, some seconds
+python -m greeninv.train.calibrate          # surveyed parcels × public layers  → model/crosstabs.json, translation.json
+python -m greeninv.evaluate.leave_out       # each Standort left out in turn    → model/evaluation.json
+python -m greeninv.evaluate.responsibility  # the same, told what is maintained → model/evaluation_responsibility.json
+python -m greeninv.evaluate.compare_bases   # habitat map against land cover    → model/base_comparison.json
+python -m greeninv.evaluate.holdout         # Standorte never seen (Vaud)       → model/holdout.json
+python -m greeninv.use.examples             # the example sites, by address     → out/
+python -m greeninv.profiles.features        # hypothesis 3: image, height, public layers and polygons per cell → cache/
+python -m greeninv.profiles.evaluate        # … the care profile from them      → model/evaluation_profiles.json
+python -m greeninv.profiles.evaluate_jev    # … asked of a vision-language model → model/evaluation_profiles_jev.json
+python -m greeninv.profiles.figures         # … benchmark and every method, one picture per parcel → docs/images/
+python -m pytest                            # the tests: offline, some seconds
 ```
 
 | Generated file | Content |
 |---|---|
 | `model/crosstabs.json` | for each learning parcel — a surveyed federal parcel the table is learned on — the m² of every public class recorded as every category, its Standorte, its trees, the year of its survey; the same counts for the part a farm declares and the part under a building right. Also the federal parcels without any element. The input of both evaluations |
-| `model/translation.json` | the translation table: those counts summed, as m² and as shares — every kind of ground at its average (hypothesis 1), and where it is maintained (hypothesis 2: what `estimate.py` multiplies by) — and the surveyed trees per public tree crown |
-| `model/evaluation.json` | the leave-out test of hypothesis 1: errors per category and for trees, the figures per unit, how firm the scores are. `estimate.py` takes the errors of the tree count from it |
-| `model/evaluation_responsibility.json` | the leave-out test of hypothesis 2: the errors with and without the answers, per kind of ground, by region and period, declared farm use, building rights. `estimate.py` copies its errors into every estimate |
+| `model/translation.json` | the translation table: those counts summed, as m² and as shares — every kind of ground at its average (hypothesis 1), and where it is maintained (hypothesis 2: what `use/estimate.py` multiplies by) — and the surveyed trees per public tree crown |
+| `model/evaluation.json` | the leave-out test of hypothesis 1: errors per category and for trees, the figures per unit, how firm the scores are. `use/estimate.py` takes the errors of the tree count from it |
+| `model/evaluation_responsibility.json` | the leave-out test of hypothesis 2: the errors with and without the answers, per kind of ground, by region and period, declared farm use, building rights. `use/estimate.py` copies its errors into every estimate |
 | `model/base_comparison.json`, `model/holdout.json` | the two side analyses |
 | `model/evaluation_profiles.json` | the test of hypothesis 3: the share of the area in its right care profile with the surveyed outline, with the polygons of the habitat map and of the land cover, and cell by cell; per profile, per source of information, per year of survey |
 | `model/evaluation_profiles_jev.json` | the same areas asked of Jev: its scores, per profile, the tokens and the cost |
 | `docs/images/profiles-<EGRID>.jpg` | nine surveyed parcels: aerial image, the survey as benchmark, and what each method makes of the ground |
-| `out/` | the examples; `examples.py` also writes `out/README.md` |
+| `out/` | the examples; `use/examples.py` also writes `out/README.md` |
 
 Never edit a generated file: change the script and run it again.
 
-The two evaluations and the tests need neither network nor survey. `calibrate.py`,
-`compare_bases.py` and `holdout.py` read the survey from `../prototype-main/data` and the
+The two evaluations and the tests need neither network nor survey. `train/calibrate.py`,
+`evaluate/compare_bases.py` and `evaluate/holdout.py` read the survey from `../prototype-main/data` and the
 public services. Their answers are kept in `cache/` and never expire: with a filled cache
-`calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
+`train/calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
 folder to fetch everything again, for instance after a new version of the habitat map —
 or before a batch: «no such parcel» is kept like any other answer. Every file is written
 whole or not at all, so an interrupted run leaves nothing half-written behind.
 
 The scripts of hypothesis 3 need the survey, the network on their first run and
-scikit-learn. `profile_features.py` fetches image and height for 282 tiles of 100 m and
-keeps them and what it derives in `cache/`; `evaluate_profiles.py` then runs offline in
-some minutes. `evaluate_profiles_jev.py` asks a paid service once per surveyed area and
+scikit-learn. `profiles/features.py` fetches image and height for 282 tiles of 100 m and
+keeps them and what it derives in `cache/`; `profiles/evaluate.py` then runs offline in
+about 25 minutes. `profiles/evaluate_jev.py` asks a paid service once per surveyed area and
 keeps every answer in `cache/jev`: it reads its key from the environment variable
 `TYPESAFE_API_KEY` and nowhere else, stops at a budget set in the script, and sends the
 image of the area, four figures and the list of profiles — no parcel, address or name.
@@ -240,56 +240,25 @@ What each stage is: [plan](docs/PLAN.md#stages).
 ```
 test-ml/
 ├── src/
-│   ├── config.py          # folders, addresses of the public services, sizes of the method
-│   ├── table.py           # the vocabulary: categories, public classes, kinds of ground; the arithmetic of the table (numpy only)
-│   ├── geoadmin.py        # federal API: parcel by EGRID or at an address, features of a layer on a parcel; the cache
-│   ├── layers.py          # the public layers of a parcel on the grid: habitat map, declared farm land, building rights
-│   ├── survey.py          # the surveyed inventory, in Swiss coordinates and on the grid
-│   ├── calibrate.py       # 1. learns the translation table on the surveyed parcels
-│   ├── evaluate.py        # 2. tests it: each Standort left out in turn (hypothesis 1)
-│   ├── evaluate_responsibility.py   # 2. the same, told which kinds of ground are maintained (hypothesis 2)
-│   ├── estimate.py        # 3. the tool: EGRID → estimate, draft polygons, preview
-│   ├── examples.py        # the examples in out/: real BBL sites, located by address
-│   ├── imagery.py         # aerial image (10 cm) and height above ground (0.5 m) for a rectangle
-│   ├── profile_features.py   # hypothesis 3: what image, height and public layers say per cell of surveyed ground
-│   ├── evaluate_profiles.py  # hypothesis 3: the care profile from them — surveyed outline, public polygons, cell by cell
-│   ├── evaluate_profiles_jev.py   # hypothesis 3: the same areas asked of a vision-language model (needs a key)
-│   ├── profile_figures.py    # hypothesis 3: per parcel, the survey as benchmark beside every method
-│   ├── compare_bases.py   # side analysis: the same test with other public classes
-│   ├── landcover.py       # the official survey's land cover (WFS), for compare_bases.py
-│   └── holdout.py         # side analysis: the test on Standorte the table has never seen
-├── tests/                 # offline: by module (the side analyses share a file), and the links of the documents
+│   ├── greeninv/          # the code, in six folders: core, data, train, evaluate, use, profiles
+│   └── tests/             # offline; also checks the links of the documents
 ├── model/                 # generated: translation table, counts per parcel, evaluations
 ├── out/                   # generated: the examples, one folder per EGRID
 ├── docs/                  # see Documentation
-└── cache/                 # answers of the public services (not in git)
+├── cache/                 # answers of the public services (not in git)
+└── pyproject.toml         # the libraries, the settings of the tests and of the formatter
 ```
 
-To read the code, start with the docstring of `table.py`, then follow the three numbered
-scripts. Where to change what:
-
-| To change | Edit |
-|---|---|
-| a size of the method (grid cell, weight of the average), a limit of the requests (tile, tries, longest wait), a service or layer | `src/config.py` |
-| how the habitat types are grouped | `ground_group` in `src/table.py`, and the list of labels in `tests/test_table.py`; then run `calibrate.py` and `evaluate.py` again. A stored table whose classes differ from the code is refused |
-| the limits of the hypotheses | `LIMIT_SUM`, `LIMIT_TYPICAL` in `src/evaluate.py`; they are set in [PLAN.md](docs/PLAN.md#hypothesis) |
-| which ground group is which kind of ground; from what share recorded a kind counts as maintained | `KIND_OF_GROUP` in `src/table.py`; `ANSWER_THRESHOLD` in `src/config.py`; then run `calibrate.py` and both evaluations again |
-| what `estimate.json`, `draft.geojson` or the preview hold | `src/estimate.py`; then `examples.py` |
-| the example sites, the text of `out/README.md` | `SITES`, `INTRO` in `src/examples.py` |
-
-After a change that is not meant to alter the method, `python -m pytest tests` must pass
-— it also checks every link between the documents — and `python src/evaluate.py` and
-`python src/evaluate_responsibility.py` must write the same files as before
-(`git diff model`). Before a commit: `python -m ruff format src tests` (120 characters a
-line, set in `pyproject.toml`) and `python -m ruff check src tests`, which must find
-nothing — it has found tests that never ran.
+What each module does, the order to run them, and where to change what:
+**[src/README.md](src/README.md)**.
 
 ## Documentation
 
 In reading order:
 
-1. [docs/PLAN.md](docs/PLAN.md) — the two hypotheses and their limits, how the tool works
-   (flow chart), the stages.
+1. [docs/PLAN.md](docs/PLAN.md) — the three hypotheses and their limits, how the tool
+   works (flow chart), the stages. [src/README.md](src/README.md) — the code: what is
+   where, the order to run it, where to change what.
 2. [docs/RESULTS.md](docs/RESULTS.md) — hypothesis 1: the tests against the survey, which
    public base, what follows. [docs/RESULTS-2.md](docs/RESULTS-2.md) — hypothesis 2: the
    same test, told which kinds of ground are maintained. [docs/RESULTS-3.md](docs/RESULTS-3.md)
@@ -297,7 +266,8 @@ In reading order:
 3. [docs/reviews/](docs/reviews/) — the
    [code review](docs/reviews/2026-11-30-code-review.md): findings, fixed and open; the
    [method review](docs/reviews/2026-11-30-method-review.md): what the results allow to
-   conclude.
+   conclude. And the [expert review](docs/research/EXPERT-REVIEW.md) of everything after
+   hypothesis 3: bugs, method, performance, geodata — each finding with what became of it.
 4. [docs/BBL-TARGET-TAXONOMY.md](docs/BBL-TARGET-TAXONOMY.md) — the target taxonomy: nine
    categories, 44 care profiles, what tells them apart.
 5. [docs/research/](docs/research/) — [FINDINGS.md](docs/research/FINDINGS.md), the first

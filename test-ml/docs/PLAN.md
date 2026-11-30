@@ -325,7 +325,7 @@ parcel, so that estimate and survey can be compared.
    would add if it is maintained. Trees: public tree crowns × the ratio found on the
    surveyed parcels.
 
-**Learning the table** (`calibrate.py`). For every surveyed parcel the same grid is laid
+**Learning the table** (`train/calibrate.py`). For every surveyed parcel the same grid is laid
 over the public classes and over the surveyed polygons, and the cells are counted: so many
 m² of «garden, open» are Rasen, so many Wiesen, so many nothing. Summed over all parcels
 this is the table. Used are the parcels the federal government owns (ERP ownership type 1)
@@ -339,9 +339,10 @@ declares left out.
 
 ## Implementation
 
-Python scripts in `src/`, one module per job, with tests in `tests/`. The
-[README](../README.md#layout) lists them and says [how to run them](../README.md#use) and
-what each file they write holds. No training hardware is needed for this stage.
+A Python package, `src/greeninv`, one module per job, with its tests in `src/tests`.
+[src/README.md](../src/README.md) lists the modules and says where to change what; the
+[README](../README.md#use) says how to run them and what each file they write holds. No
+training hardware is needed for this stage.
 
 ## Stages
 

@@ -95,9 +95,9 @@ centimetre.
 
 ## Recipes and pitfalls
 
-The working code is the reference: [`src/geoadmin.py`](../../src/geoadmin.py) (parcel,
+The working code is the reference: [`src/greeninv/data/geoadmin.py`](../../src/greeninv/data/geoadmin.py) (parcel,
 `identify` in tiles and pages, cache, recovery of missing geometries) and
-[`src/landcover.py`](../../src/landcover.py) (WFS). The recipes are the same requests
+[`src/greeninv/data/landcover.py`](../../src/greeninv/data/landcover.py) (WFS). The recipes are the same requests
 without the safety net. **Test box** throughout: the bounding box of parcel
 `CH509835704608`, a federal parcel in Köniz —
 `2598608,1197396,2598808,1197565` in LV95, about `7.420,46.927,7.424,46.930` in WGS 84.
@@ -159,7 +159,7 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 |---|---|---|---|---|---|
 | [SWISSIMAGE 10 cm](#swissimage-10-cm) | swisstopo | aerial images, RGB | raster, 0.1 m | download (STAC), WMS, WMTS | **used**: backdrop of the preview in stage 1; input of a later model |
 | [Amtliche Vermessung, parcels](#amtliche-vermessung-parcels) | cantons, swisstopo | parcel outline, EGRID | polygons | federal API | **used**: the frame of every estimate |
-| [Amtliche Vermessung, Bodenbedeckung](#amtliche-vermessung-land-cover-and-single-objects) | cantons | buildings, roads, paved, garden, forest, water | polygons | WFS (geodienste.ch) | **compared** as a base (`compare_bases.py`); in towns it reaches stage 1 through the habitat map |
+| [Amtliche Vermessung, Bodenbedeckung](#amtliche-vermessung-land-cover-and-single-objects) | cantons | buildings, roads, paved, garden, forest, water | polygons | WFS (geodienste.ch) | **compared** as a base (`evaluate/compare_bases.py`); in towns it reaches stage 1 through the habitat map |
 | Amtliche Vermessung, single objects | cantons | walls, stairs, narrow paths, underground buildings | polygons, lines | WFS (geodienste.ch) | not used yet |
 | Amtliche Vermessung, building rights (Baurecht) | cantons, swisstopo | ground under someone else's registered right to build | polygons | federal API, the parcel layer | **used**: stated by the tool; on surveyed parcels 2 % of such ground is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Habitat Map of Switzerland v1.2](#habitat-map-of-switzerland-v12), ground layer | WSL / BAFU | habitat type per area | polygons | download per canton, API | **used**: the base of stage 1 |
@@ -278,7 +278,7 @@ agree everywhere was not checked beyond these five points.
 - **Access:** WFS `https://geodienste.ch/db/av_0/deu`, feature type `ms:LCSF`, with the attributes `Art`, `Qualitaet`, `BFSNr`, `GWR_EGID`, `Kanton`; it also delivers GeoJSON (recipe 3: 67 polygons in the test box). Who publishes: `https://www.geodienste.ch/info/services.json?base_topics=av&language=de`. Whole canton as INTERLIS: `https://www.geodienste.ch/downloads/interlis/av/BE/av_BE_lv95.zip` (518 MB).
 - **Licence:** set by each canton. The list of services gives «Freie Nutzung. Quellenangabe ist Pflicht.» for 14 of its 27 entries, «Freie Nutzung» for 5 and nothing for 8; the WFS itself says that fees may apply and points to `https://geodienste.ch/terms-of-use`.
 - **Pitfalls:** no feature ids; an empty answer where a canton withholds the data; values in ASCII (`Gebaeude`, `uebrige_befestigte`); the garden is one undivided kind.
-- **Role here:** **compared** as a base ([`src/landcover.py`](../../src/landcover.py), `src/compare_bases.py`); in towns it reaches stage 1 through the habitat map. Single objects, projected buildings and building rights: not used yet.
+- **Role here:** **compared** as a base ([`src/greeninv/data/landcover.py`](../../src/greeninv/data/landcover.py), `src/greeninv/evaluate/compare_bases.py`); in towns it reaches stage 1 through the habitat map. Single objects, projected buildings and building rights: not used yet.
 
 A window of 150 m × 150 m in central Bern returned 47 polygons without a login:
 
@@ -321,7 +321,7 @@ The other feature types of the same WFS, counted in a window of 3 km south-west 
 - **Access:** API: both layers answer `identify` (recipe 2: 46 ground polygons, 109 crowns and shrubs in the test box). Download: `https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.lebensraumkarte-schweiz`, one file geodatabase per canton (Bern 1.3 GB, Basel-Stadt 20 MB). Whole country, data description and class tables on EnviDat (7.2 GB and 2.5 GB).
 - **Licence:** the federal catalogue links to opendata.swiss `terms_open`; the EnviDat entry says CC BY 4.0. Citation: Price, B., Kolecka, N., Ginzler, C., Rüetschi, M., Allemann, R., Bubula, E., Joseph, C. (2025). The Habitat Map of Switzerland v1_2 2025. EnviDat. doi:10.16904/envidat.723.
 - **Pitfalls:** the largest polygons — the road surface of a whole town as one feature, a river — come back *without geometry* (see [Pitfalls](#pitfalls)); names mislead in settlements («8.2.3 Hackfruchtacker (Sommerkultur), Garten» is the garden); one crown often stands for several trees.
-- **Role here:** **used**: the base of stage 1, both data sets ([`src/layers.py`](../../src/layers.py)).
+- **Role here:** **used**: the base of stage 1, both data sets ([`src/greeninv/data/layers.py`](../../src/greeninv/data/layers.py)).
 
 | | Ground layer | Trees and shrubs outside forest (v1.0) |
 |---|---|---|
@@ -561,7 +561,7 @@ The target of the test is the BBL standard: its categories and profiles
 ([BBL-TARGET-TAXONOMY.md](../BBL-TARGET-TAXONOMY.md)). The tables below take every class of the two public
 layers and say what it is in the other layer, what the survey records on it, and how it
 maps to the standard. The measured columns are counted cell by cell on the 79 learning
-parcels (101.9 ha; `python src/compare_bases.py`, stored in `model/base_comparison.json`).
+parcels (101.9 ha; `python -m greeninv.evaluate.compare_bases`, stored in `model/base_comparison.json`).
 
 The columns are the same in all three tables:
 

@@ -11,8 +11,10 @@ changing anything: a senior developer (the tool path), a machine-learning expert
 evaluations), a performance engineer, and an expert in Swiss geodata and green-space
 inventories. Each had to reproduce what it reported — a finding names what was run and
 what it gave, or says «by reading». A fifth pass took the linter, the tests and the two
-scripts of hypothesis 3 nobody else had. Reviewed state: commit `87375fe`; file names
-below are those of that commit.
+scripts of hypothesis 3 nobody else had. Reviewed state: commit `87375fe`. File names
+below are those of that commit; the code has since moved into folders — `estimate.py` is
+now `use/estimate.py`, `draft.py`, `preview.py` and `cli.py`, `evaluate_profiles.py` is
+`profiles/evaluate.py`, and so on ([src/README.md](../../src/README.md)).
 
 ## In short
 
@@ -198,7 +200,7 @@ Measured on 16 cores and 32 GB, every public answer in the cache, minimum of 3 t
 (mean 1.2 ha): about 5.8 requests a parcel — some 8 750 in all, with the previews 10 250
 — about 3 s a parcel, 1¼ hours in one process; 84 MB of answers, 1.1 GB of results. Before
 it: check the service's fair-use limits. At 20 requests a minute it takes 7 hours.
-`python src/estimate.py EGRID EGRID …` runs it.
+`python -m greeninv EGRID EGRID …` runs it.
 
 ## Tests and upkeep
 
