@@ -11,6 +11,10 @@ public ground group — and every profile with the description of the BBL standa
 Answers are kept under cache/jev and never asked for twice.  The key is read from the
 environment and written nowhere.  Nothing but the image, those numbers and the list of
 profiles is sent.  Writes model/evaluation_profiles_jev.json.
+
+An answer is kept under the number of its area in the survey, so the folder holds for one
+survey only: cache/jev/survey.txt names it (profile_features.survey_stamp), and with
+another survey the script stops instead of setting paid answers beside other areas.
 """
 
 from __future__ import annotations
@@ -20,7 +24,6 @@ import base64
 import io
 import json
 import os
-import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +34,7 @@ from PIL import Image, ImageDraw
 
 import evaluate_profiles as ep
 import profile_features as pf
-from config import CACHE, MODEL, ROOT, utf8_output
+from config import CACHE, MODEL, ROOT, save_text, utf8_output
 from geoadmin import ServiceError, parts_of
 from imagery import IMAGE_CELL, aerial
 from survey import load_survey
@@ -102,12 +105,31 @@ def picture(geom) -> tuple[str, float]:
     return base64.b64encode(buffer.getvalue()).decode(), width
 
 
+class Refused(RuntimeError):
+    """The service refused a request for a reason that will not go away by asking again."""
+
+
+def usable(answer, options: dict) -> bool:
+    """Whether an answer names one of the profiles it was offered."""
+    try:
+        return answer['answers']['profile']['choice'] in options
+    except (KeyError, TypeError):
+        return False
+
+
 def ask(i: int, geom, facts: dict, options: dict, key: str) -> dict | None:
     """The model's answer for surveyed area number `i` — from cache/jev where it is there.
-    None where the service gives none."""
+    None where the service gives none.  Raises Refused."""
     f = CACHE / 'jev' / f'{i}.json'
     if f.exists():
-        return json.loads(f.read_text(encoding='utf-8'))
+        try:
+            kept = json.loads(f.read_text(encoding='utf-8'))
+            if usable(kept, options):
+                return kept
+        except ValueError:
+            pass
+        if not key:
+            return None  # a damaged file and no key to ask again: an area without an answer
     try:
         image, width = picture(geom)
     except ServiceError:
@@ -135,14 +157,22 @@ def ask(i: int, geom, facts: dict, options: dict, key: str) -> dict | None:
             time.sleep(2**attempt)
             continue
         if r.status_code == 200:
-            answer = r.json()
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(answer), encoding='utf-8')
-            return answer
-        if r.status_code not in (429, 529) and r.status_code < 500:
-            sys.exit(f'the service refused the request: HTTP {r.status_code} {r.text[:300]}')
+            try:
+                answer = r.json()
+            except ValueError:
+                answer = None
+            if usable(answer, options):  # only an answer is kept: anything else would be read back for good
+                save_text(f, json.dumps(answer))
+                return answer
+        elif r.status_code not in (429, 529) and r.status_code < 500:
+            raise Refused(f'the service refused the request: HTTP {r.status_code} {r.text[:300]}')
         time.sleep(2**attempt)
     return None
+
+
+def _progress(n: int, of: int, spent: int) -> None:
+    if n % 100 == 0:
+        print(f'  {n} of {of} areas; {spent / 1e6:.2f} million tokens, $ {spent * PRICE:.3f}', flush=True)
 
 
 def main() -> None:
@@ -156,6 +186,15 @@ def main() -> None:
     truth = np.array([q['profile'] for q in polys])
     size = np.array([q['geom'].area for q in polys])
     site = np.array([q['site'] if q['site'] is not None else -1 for q in polys])
+    parcel = np.array([q['parcel'] if q['parcel'] is not None else -1 for q in polys])
+    made_for = CACHE / 'jev' / 'survey.txt'
+    if not made_for.exists():
+        save_text(made_for, pf.survey_stamp(survey) + '\n')
+    elif made_for.read_text(encoding='utf-8').strip() != pf.survey_stamp(survey):
+        sys.exit(
+            'cache/jev holds answers for another version of the survey: they are kept by the number of an area, '
+            'which now means another area. Move the folder away to ask again.'
+        )
     in_use = sorted(set(truth.tolist()))
     options = {
         name: text
@@ -185,20 +224,23 @@ def main() -> None:
     cached = sum((CACHE / 'jev' / f'{i}.json').exists() for i in order)
     if cached < len(order) and not key:
         sys.exit('set TYPESAFE_API_KEY to ask for the areas that are not in cache/jev yet')
-    answers, spent = {}, 0
+    answers, spent, written = {}, 0, 0
     with ThreadPoolExecutor(THREADS) as pool:
-        for n, (i, answer) in enumerate(
-            zip(order, pool.map(lambda i: ask(int(i), polys[i]['geom'], facts(int(i)), options, key), order)), 1
-        ):
-            if answer:
-                answers[int(i)] = answer
-                spent += answer.get('usage', {}).get('input_tokens', 0)
-            if n % 100 == 0:
-                print(
-                    f'  {n} of {len(order)} areas; {spent / 1e6:.2f} million tokens, $ {spent * PRICE:.3f}', flush=True
-                )
-            if spent * PRICE > BUDGET:
-                sys.exit(f'stopped at the budget of $ {BUDGET}')
+        try:
+            asked = zip(order, pool.map(lambda i: ask(int(i), polys[i]['geom'], facts(int(i)), options, key), order))
+            for n, (i, answer) in enumerate(asked, 1):
+                if answer:
+                    answers[int(i)] = answer
+                    spent += answer.get('usage', {}).get('input_tokens', 0)
+                    written += answer.get('usage', {}).get('output_tokens', 0)
+                _progress(n, len(order), spent)
+                if spent * PRICE > BUDGET:
+                    sys.exit(f'stopped at the budget of $ {BUDGET}')
+        except Refused as err:
+            sys.exit(str(err))
+
+    if not answers:
+        sys.exit('no area has an answer')
 
     done = np.array(sorted(answers))
     said = np.array([number[answers[i]['answers']['profile']['choice']] for i in done])
@@ -207,21 +249,31 @@ def main() -> None:
     merged_names = sorted({ep.without_variant(name) for name, _ in profiles})
     merged = np.array([merged_names.index(ep.without_variant(name)) for name, _ in profiles])
     t, w = truth[done], size[done]
-    table = ep.table_per_area(truth, size, main_group, ep.folds_of(site), len(profiles))[done]
+    fold = ep.folds_of(ep.units_of(site, parcel))  # as in evaluate_profiles.py
+    table = ep.table_per_area(truth, size, main_group, fold, len(profiles))[done]
+    # the forest of test A on the same areas, once per seed (evaluate_profiles.py keeps what it said)
     stored = CACHE / 'profile_predictions.npz'
-    forest = np.load(stored)['per_area'][done] if stored.exists() else None
+    forest = None
+    if stored.exists():
+        with np.load(stored) as kept:
+            if 'stamp' in kept and str(kept['stamp']) == pf.stamp(survey) and 'per_area_seeds' in kept:
+                forest = kept['per_area_seeds'][:, done]
     sure = confidence >= 0.5
 
     def scores(guess: np.ndarray | None) -> dict | None:
+        """The shares of the area that are right; for several runs (one row each) their mean."""
         if guess is None:
             return None
-        return {'profile': ep.right(t, guess, w), 'without_variants': ep.right(t, guess, w, merged), 'category': ep.right(t, guess, w, category),
-                'profile_by_number_of_areas': ep.right(t, guess, np.ones(len(t)))}  # fmt: skip
+        runs = np.atleast_2d(guess)
+        mean = lambda level=None, weight=w: round(float(np.mean([ep.right(t, g, weight, level) for g in runs])), 4)
+        return {'profile': mean(), 'without_variants': mean(merged), 'category': mean(category),
+                'profile_by_number_of_areas': mean(weight=np.ones(len(t)))}  # fmt: skip
 
     result = {
         'hypothesis': 3, 'test': 'A, outline given', 'model': next(iter(answers.values()))['model'] if answers else MODEL_NAME,
         'limit': ep.LIMIT, 'areas_asked': len(order), 'areas_answered': len(done), 'surveyed_m2': round(float(w.sum())),
-        'input_tokens': spent, 'tokens_per_area': round(spent / max(1, len(done))), 'cost_usd': round(spent * PRICE, 4),
+        'input_tokens': spent, 'output_tokens': written, 'tokens_per_area': round(spent / max(1, len(done))),
+        'cost_usd': round(spent * PRICE, 4), 'cost_is': 'the input tokens at the list price; the answers written are not in it',
         'jev': scores(said), 'forest_on_the_same_areas': scores(forest), 'table_on_the_same_areas': scores(table),
         'where_jev_is_sure': {'confidence_from': 0.5, 'areas': int(sure.sum()), 'share_of_the_area': round(float(w[sure].sum() / w.sum()), 3),
                               'right': ep.right(t[sure], said[sure], w[sure]) if sure.any() else None},
@@ -231,9 +283,7 @@ def main() -> None:
         result['jev']['profile'] >= ep.LIMIT and result['jev']['profile'] > result['table_on_the_same_areas']['profile']
     )
     name = 'evaluation_profiles_jev.json' if not args.areas else f'evaluation_profiles_jev_{args.areas}.json'
-    (CACHE if args.areas else MODEL).joinpath(name).write_text(
-        json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
-    )
+    save_text((CACHE if args.areas else MODEL) / name, json.dumps(result, ensure_ascii=False, indent=1))
 
     pc = lambda v: '  –' if v is None else f'{100 * v:.0f} %'
     print(f'{len(done)} of {len(order)} areas answered by {result["model"]}; {result["surveyed_m2"] / 1e4:.1f} ha; '

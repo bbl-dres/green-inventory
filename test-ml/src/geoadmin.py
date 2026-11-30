@@ -12,14 +12,14 @@ import gzip
 import hashlib
 import json
 import math
-import os
 import re
-import threading
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
 import requests
+import shapely
 from shapely.errors import GEOSException
 from shapely.geometry import Polygon, box, shape
 from shapely.ops import unary_union
@@ -38,9 +38,11 @@ from config import (
     PARCEL_LAYER,
     TILE,
     TRIES,
+    save_bytes,
 )
 
 EGRID_RE = re.compile(r'^CH\d{12}$')
+BIG_OUTLINE = 500  # coordinates: an invalid polygon with more is cut to the parcel's rectangle before it is repaired
 
 
 class ServiceError(RuntimeError):
@@ -81,9 +83,12 @@ def get_json(url: str, tries: int = TRIES, key: str = 'results') -> dict:
     f = _cache_file(url)
     if f.exists():
         try:
-            return json.loads(gzip.decompress(f.read_bytes()))
-        except (OSError, EOFError, ValueError):  # truncated or damaged: fetch it again
-            f.unlink(missing_ok=True)
+            kept = json.loads(gzip.decompress(f.read_bytes()))
+            if isinstance(kept, dict) and key in kept:
+                return kept
+        except (OSError, EOFError, ValueError, zlib.error):
+            pass
+        f.unlink(missing_ok=True)  # truncated, damaged or not an answer: fetch it again
     why, retry_after = '', None  # what went wrong at the last try, and what the server asked for
     for attempt in range(tries):
         if attempt:
@@ -101,10 +106,10 @@ def get_json(url: str, tries: int = TRIES, key: str = 'results') -> dict:
             if not (isinstance(data, dict) and key in data):
                 why = f'an answer without {key}'  # an error message with status 200: not kept
                 continue
-            f.parent.mkdir(parents=True, exist_ok=True)
-            tmp = f.with_name(f'{f.name}.{os.getpid()}.{threading.get_ident()}.tmp')
-            tmp.write_bytes(gzip.compress(json.dumps(data).encode()))
-            os.replace(tmp, f)  # complete or absent, never half-written
+            try:
+                save_bytes(f, gzip.compress(json.dumps(data).encode(), 6))  # complete or absent, never half-written
+            except OSError:
+                pass  # the answer is in hand; a cache that cannot be written (a second run, a scanner) is no failure
             return data
         except (requests.RequestException, ValueError) as e:
             why = type(e).__name__
@@ -158,6 +163,13 @@ def _fid(result: dict):
     return result.get('featureId', result.get('id'))
 
 
+def _same_feature(result: dict):
+    """What tells one feature from another where a request returns it more than once: its
+    id, and for a feature without one its geometry."""
+    fid = _fid(result)
+    return fid if fid is not None else json.dumps(result.get('geometry'), sort_keys=True)
+
+
 def _props(result: dict) -> dict:
     return result.get('properties') or result.get('attributes') or {}
 
@@ -177,6 +189,8 @@ def parcel_by_egrid(egrid: str) -> dict:
     if not hits:
         raise ParcelError(f'no parcel with EGRID {egrid} in {PARCEL_LAYER}')
     geom = polygonal(unary_union([repaired(shape(r['geometry'])) for r in hits]))
+    if geom.is_empty:
+        raise ParcelError(f'parcel {egrid} has no usable outline in {PARCEL_LAYER}')
     minx, miny, maxx, maxy = geom.bounds
     if max(maxx - minx, maxy - miny) > MAX_EXTENT:
         raise ParcelError(
@@ -190,6 +204,8 @@ def parcel_by_egrid(egrid: str) -> dict:
         'municipality': a.get('gemeindename'),
         'canton': a.get('kanton'),
         'bfs': a.get('bfs_nr'),
+        # «Liegenschaft» for a piece of ground; a right registered on one (a building right) has an EGRID too
+        'type': a.get('realestate_type'),
         'area_m2': geom.area,
         'geometry': geom,
     }
@@ -201,10 +217,10 @@ def egrid_at(x: float, y: float) -> str | None:
     A point can lie in two objects: the piece of ground (Liegenschaft) and a right
     registered on it, such as a building right (Baurecht), each with its own EGRID.
     The ground is what the tool estimates, so it is preferred."""
-    hits = [_props(h) for h in _identify_point(PARCEL_LAYER, x, y)]
+    hits = [h for h in map(_props, _identify_point(PARCEL_LAYER, x, y)) if h.get('egris_egrid')]
     ground = [h for h in hits if h.get('realestate_type') == 'Liegenschaft']
     best = (ground or hits)[:1]
-    return best[0].get('egris_egrid') if best else None
+    return best[0]['egris_egrid'] if best else None
 
 
 def address_point(address: str) -> tuple[float, float, str] | None:
@@ -233,6 +249,16 @@ def _tiles(geom):
                 yield t
 
 
+def _identify_url(layer: str, tile) -> str:
+    """The request for the features of a layer that touch a square."""
+    env = ','.join(f'{v:.2f}' for v in tile)
+    return (
+        f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
+        f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
+        f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset=0'
+    )
+
+
 def _identify_tile(layer: str, tile, splits: int = 0) -> list[dict]:
     """Every feature of a layer that touches a square, each listed once.
 
@@ -241,12 +267,7 @@ def _identify_tile(layer: str, tile, splits: int = 0) -> list[dict]:
     square that comes back full is therefore split into four, until every request is a
     single page: complete by construction.
     """
-    env = ','.join(f'{v:.2f}' for v in tile)
-    page = get_json(
-        f'{API}/all/MapServer/identify?geometry={env}&geometryType=esriGeometryEnvelope'
-        f'&layers=all:{layer}&sr=2056&tolerance=0&returnGeometry=true&geometryFormat=geojson'
-        f'&mapExtent={env}&imageDisplay=1000,1000,96&lang=de&limit={PAGE}&offset=0'
-    )['results']
+    page = get_json(_identify_url(layer, tile))['results']
     if len(page) < PAGE:
         return page
     if splits >= MAX_SPLITS:
@@ -256,8 +277,8 @@ def _identify_tile(layer: str, tile, splits: int = 0) -> list[dict]:
     out, seen = [], set()
     for quarter in ((x0, y0, xm, ym), (xm, y0, x1, ym), (x0, ym, xm, y1), (xm, ym, x1, y1)):
         for r in _identify_tile(layer, quarter, splits + 1):
-            if _fid(r) is None or _fid(r) not in seen:  # a feature on the seam comes back from both sides
-                seen.add(_fid(r))
+            if _same_feature(r) not in seen:  # a feature on the seam comes back from both sides
+                seen.add(_same_feature(r))
                 out.append(r)
     return out
 
@@ -275,7 +296,7 @@ def _identify_point(layer: str, x: float, y: float) -> list[dict]:
 def features_in_parcel(layer: str, parcel_geom, fill_gaps: bool = False) -> list[dict]:
     """Every feature of a layer on the parcel, as dicts with
         id, props      as delivered
-        full           its whole geometry
+        full           its whole geometry (of a very large invalid polygon: the part at the parcel)
         inside         the part inside the parcel
         outline        False where the shape is the uncovered rest of the parcel (below)
 
@@ -284,18 +305,31 @@ def features_in_parcel(layer: str, parcel_geom, fill_gaps: bool = False) -> list
     they cover on the parcel is the part no other polygon covers: each such part is
     looked up at a point inside it and added with the attributes found there.
     """
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        pages = list(pool.map(lambda t: _identify_tile(layer, t), list(_tiles(parcel_geom))))
+    tiles = list(_tiles(parcel_geom))
+    if all(_cache_file(_identify_url(layer, t)).exists() for t in tiles):
+        pages = [_identify_tile(layer, t) for t in tiles]  # nothing to wait for: threads would only slow the reading
+    else:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            pages = list(pool.map(lambda t: _identify_tile(layer, t), tiles))
+    near = box(*parcel_geom.bounds).buffer(1.0).bounds  # the parcel's rectangle and a metre around it
     seen, out = set(), []
     for r in (r for page in pages for r in page):
         fid = _fid(r)
-        if fid is not None:
-            if fid in seen:
-                continue
-            seen.add(fid)
         if not r.get('geometry'):
             continue
-        full = repaired(shape(r['geometry']))
+        if _same_feature(r) in seen:  # a feature on the seam of two squares
+            continue
+        seen.add(_same_feature(r))
+        full = shape(r['geometry'])
+        if not full.is_valid:  # checked once here: for the many valid polygons that is all
+            if shapely.get_num_coordinates(full) > BIG_OUTLINE:
+                # A forest or a lake of a whole valley: repairing all of it costs up to a second.
+                # Only what lies at the parcel is needed, and that is repaired below.
+                try:
+                    full = shapely.clip_by_rect(full, *near)
+                except GEOSException:
+                    pass  # then all of it is repaired, as a smaller polygon is
+            full = repaired(full)
         inside = part_inside(full, parcel_geom)
         if inside is None:
             continue

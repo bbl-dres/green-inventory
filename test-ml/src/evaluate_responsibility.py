@@ -34,6 +34,7 @@ from config import (
     LEAVE_OUT_DECLARED_FARM_LAND,
     MODEL,
     PERIODS,
+    save_text,
     utf8_output,
 )
 from evaluate import LIMIT_SUM, LIMIT_TYPICAL, bootstrap_95, errors, leave_out_units, passes, ratios
@@ -46,9 +47,9 @@ from table import (
     check_vocabulary,
     kind_rows,
     maintained,
-    shares_from,
     profile_shares,
     profile_table,
+    shares_from,
     shares_where_maintained,
     sum_tables,
 )
@@ -462,9 +463,7 @@ def main() -> None:
     result['building_rights']['parcels_without_elements'] = describe_unsurveyed(
         stored.get('parcels_without_elements', [])
     )
-    (MODEL / 'evaluation_responsibility.json').write_text(
-        json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
-    )
+    save_text(MODEL / 'evaluation_responsibility.json', json.dumps(result, ensure_ascii=False, indent=1))
     report(result)
 
 

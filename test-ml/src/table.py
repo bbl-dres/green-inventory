@@ -107,7 +107,7 @@ def ground_group(label: str | None) -> str:
         return 'cropland'  # fields, orchards, vineyards, nurseries
     if code.startswith('6'):
         return 'forest'
-    if code.startswith('5') or code.startswith('7'):
+    if code.startswith(('5', '7')):
         return 'shrub_herb'  # shrubs, tall herbs, trampled and ruderal ground
     if code.startswith('1.2'):
         return 'river'  # running water

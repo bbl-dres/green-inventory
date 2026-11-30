@@ -169,3 +169,21 @@ def test_a_stored_table_with_other_classes_is_refused():
         check_vocabulary({'public_classes': PUBLIC_CLASSES[::-1], 'columns': COLUMNS}, 'x')
     with pytest.raises(VocabularyError):
         check_vocabulary({'columns': COLUMNS}, 'x')
+
+
+def test_a_generated_file_is_written_whole_or_not_at_all(tmp_path, monkeypatch):
+    import config
+
+    f = tmp_path / 'model' / 'table.json'
+    config.save_text(f, 'first\n')
+    assert f.read_bytes() == b'first\n' and [p.name for p in f.parent.iterdir()] == ['table.json']
+
+    def fails(src, dst):
+        raise OSError('disk full')
+
+    monkeypatch.setattr(config.os, 'replace', fails)
+    with pytest.raises(OSError):
+        config.save_text(f, 'second\n')
+    assert f.read_bytes() == b'first\n' and [p.name for p in f.parent.iterdir()] == [
+        'table.json'
+    ]  # the old file, and no rest

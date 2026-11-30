@@ -56,3 +56,30 @@ def test_only_standorte_wholly_outside_the_data_sets_parcels_are_held_out():
 def test_the_typical_error_of_the_hold_out_is_that_of_the_evaluation():
     assert holdout.typical_error(np.array([100.0, 300.0]), np.array([150.0, 250.0])) == 0.25
     assert holdout.typical_error(np.zeros(2), np.ones(2)) is None
+
+
+def test_an_element_on_the_boundary_of_a_parcel_does_not_reset_its_count(monkeypatch):
+    from shapely.geometry import box
+
+    import holdout
+
+    monkeypatch.setattr(holdout, 'egrid_at', lambda x, y: 'CH000000000001')
+    monkeypatch.setattr(holdout, 'parcel_by_egrid', lambda egrid: {'geometry': box(0, 0, 10, 10)})
+    inside = [(1, 1), (2, 2), (3, 3), (4, 4)]
+    found = holdout.parcels_of([*inside, (10, 5)])  # the last lies on the edge: no parcel «contains» it
+    assert found['CH000000000001'][1] == 5
+
+
+def test_a_land_cover_service_that_fills_every_page_is_not_asked_without_end(monkeypatch):
+    from shapely.geometry import box
+
+    import landcover
+    from geoadmin import ServiceError
+
+    asked = []
+    monkeypatch.setattr(landcover, 'LAND_COVER_PAGE', 2)
+    monkeypatch.setattr(landcover, 'MAX_PAGES', 3)
+    monkeypatch.setattr(landcover, '_page', lambda bounds, start: asked.append(start) or [{}, {}])
+    with pytest.raises(ServiceError, match='more than 6'):
+        landcover.land_cover_in_parcel(box(0, 0, 10, 10))
+    assert asked == [0, 2, 4]

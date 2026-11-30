@@ -3,6 +3,10 @@
 > [!CAUTION]
 > **Experiment.** A tool exists and has been tested against the survey. Without further
 > knowledge it estimates the green ground of a parcel — garden, lawn — typically to 14 %.
+> That holds where the public map treats a site as settlement and so has the class
+> «Garten»; where it treats one as open land — research stations, sites out of town — the
+> same lawns are «Grünland», and the tool says so instead of counting them
+> ([review](docs/research/EXPERT-REVIEW.md#geodata-and-domain)).
 > The whole inventory comes to within a fifth once someone says whether the paved areas,
 > the roofs, the forest and the farmland are maintained; that was tested with answers read
 > from the survey itself, a best case, and it did not hold on parcels with far more forest
@@ -78,21 +82,64 @@ in [DATA-SOURCES.md](docs/research/DATA-SOURCES.md).
 | Parcels | Amtliche Vermessung | free API | used |
 | Habitats, trees and shrubs | Habitat Map of Switzerland v1.2 (WSL / BAFU) | free API, download | used: the base |
 | Land cover | Amtliche Vermessung, Bodenbedeckung | free WFS, not for every canton | compared as a base |
-| Aerial images | SWISSIMAGE 10 cm, RGB, 0.1 m | free download (STAC), WMS / WMTS | backdrop of the preview only |
-| Heights | swissSURFACE3D Raster, swissALTI3D, 0.5 m | free download (STAC) | not used yet |
+| Declared farm use | Landwirtschaftliche Nutzungsflächen (cantons / BLW) | free API | used since hypothesis 2: left out |
+| Building rights | Amtliche Vermessung, objects of the parcel layer | free API | stated per parcel |
+| Aerial images | SWISSIMAGE 10 cm, RGB, 0.1 m | free download (STAC), WMS / WMTS | backdrop of the preview; an input of hypothesis 3 |
+| Heights | swissSURFACE3D Raster, swissALTI3D, 0.5 m | free download (STAC) | an input of hypothesis 3 |
 
 Details, access paths, class lists and how each class maps to the BBL standard:
 [data sources](docs/research/DATA-SOURCES.md).
 
+## Requirements
+
+**Python** 3.10 or newer; developed and run with 3.14.
+
+**Libraries**, all from PyPI (`pip install -r requirements.txt`). No system packages are
+needed: the wheels of shapely, rasterio and pyproj bring GEOS, GDAL and PROJ with them.
+
+| Library | What it is used for | Run with |
+|---|---|---|
+| numpy | all arithmetic: the table, the grids | 2.4 |
+| shapely (2.0 or newer) | geometry: parcels, public polygons, clipping | 2.1 |
+| rasterio (1.3 or newer) | burning polygons into the grid; reading the height models | 1.5 |
+| pyproj (3.4 or newer) | Swiss coordinates (LV95) to and from WGS 84 | 3.7 |
+| requests | the public services | 2.34 |
+| Pillow | the previews and pictures | 12.2 |
+| scipy | hypothesis 3 only: the features per cell | 1.17 |
+| scikit-learn | hypothesis 3 only: the random forest. Its forests differ from version to version: the one used is stored with the result | 1.9 |
+| pytest | the tests | 9.1 |
+| ruff | formatter and linter | 0.17 |
+
+**Public services** — the network, but no key and no account. Every answer is kept in
+`cache/`, so each is asked once.
+
+| Service | What comes from it | Needed by |
+|---|---|---|
+| `api3.geo.admin.ch` | parcels, the habitat map's two layers, declared farm use, building rights, addresses | everything |
+| `wms.geo.admin.ch` | the aerial image (SWISSIMAGE) | previews, hypothesis 3 |
+| `data.geo.admin.ch` | surface and terrain heights | hypothesis 3 |
+| `geodienste.ch` | the official land cover | `compare_bases.py`, hypothesis 3 |
+
+**The survey** in [`../prototype-main/data`](../prototype-main/data) of this repository:
+for learning and testing. Estimating a parcel needs only the files in `model/`.
+
+**Optional:** a key of TypeSafe in the environment variable `TYPESAFE_API_KEY`, for
+`evaluate_profiles_jev.py` alone — a paid service, about half a dollar for the survey.
+
+**Machine:** any laptop for the tool (a parcel takes 0.1 s once its answers are kept). The
+second test of hypothesis 3 grows forests of 6.5 GB: about 7 GB of memory, and 25 minutes
+on 16 cores.
+
 ## Use
 
-Run everything from this folder, with Python 3 (developed with 3.14):
+Run everything from this folder:
 
 ```bash
 pip install -r requirements.txt
 python src/estimate.py CH838380456807                            # any EGRID; this one: Château de Prangins
 python src/estimate.py CH838380456807 --maintained paved roofs   # … where paved areas and roofs are maintained too
 python src/estimate.py CH838380456807 --no-preview               # without the aerial image
+python src/estimate.py CH838380456807 CH385599917023 --out runs  # several parcels in one go, into another folder
 ```
 
 The tool looks the parcel up in the official survey, reads the habitat map's two layers
@@ -103,13 +150,16 @@ where `--maintained` names them (any of `paved`, `roofs`, `forest`, `farmland`).
 the tool leaves them out of the total and states what each would add. One EGRID in, the
 estimate of that parcel out. The parcel of the cadastre is the only geometry it works on;
 the maintenance perimeter of a Standort is not an input. Where a parcel holds more of a
-kind of ground than any surveyed parcel had maintained, the estimate says so. It needs the network for a parcel it has not seen and for
-the aerial image. It prints the estimate and writes three files to `out/<EGRID>/`:
+kind of ground than any surveyed parcel had maintained, the estimate says so and is not
+marked reliable. It needs the network for a parcel it has not seen. It prints the
+estimate and writes three files to `out/<EGRID>/` — or to `<DIR>/<EGRID>/` with `--out
+DIR`, which leaves the examples of this repository as they are. Given several EGRIDs it
+estimates one after the other, goes on after one that fails, and lists those at the end:
 
 | File | Content |
 |---|---|
-| `estimate.json` | m² per category, per care profile, and number of trees for the ground counted as maintained; per kind of ground what a survey records on it where it is maintained; with each the typical error measured on the surveyed Standorte, the range the surveyed value lay in, and whether it passed the limits. For a surveyed parcel also what the survey recorded; its estimate is then made with a table learned without its Standort, the answers read from its survey |
-| `draft.geojson` | the parcel, its public polygons with the shares the survey records on such ground where it is maintained as shares per category and per care profile (one category is named only from a share of one half) and whether the estimate counts them, declared farm land, building rights, shrubs, trees — WGS 84 |
+| `estimate.json` | m² per category and per care profile for the ground counted as maintained, and the number of trees of the whole parcel; per kind of ground what a survey records on it where it is maintained; with each the typical error measured on the surveyed Standorte, the range the surveyed value lay in, and whether it passed the limits. For a surveyed parcel also what the survey recorded; its estimate is then made with a table learned without its Standort, the answers read from its survey |
+| `draft.geojson` | the parcel, its public polygons with the shares the survey records on such ground where it is maintained as shares per category and per care profile (one category is named only from a share of one half) and whether the estimate counts them (not where a farm declares most of the polygon), declared farm land, building rights, shrubs, trees — WGS 84, every polygon valid |
 | `preview.jpg` | the same, filled, over the aerial image, with a legend |
 
 **Examples.** [`out/`](out/README.md) holds the results for eleven real sites of the BBL —
@@ -130,7 +180,7 @@ python src/profile_features.py   # image, height, public layers and public polyg
 python src/evaluate_profiles.py  # hypothesis 3: the care profile from them → model/evaluation_profiles.json
 python src/evaluate_profiles_jev.py   # the same asked of a vision-language model → model/evaluation_profiles_jev.json
 python src/profile_figures.py   # benchmark and every method, one picture per parcel → docs/images/
-python -m pytest tests         # the tests: offline, about a second
+python -m pytest tests         # the tests: offline, some seconds
 ```
 
 | Generated file | Content |
@@ -151,8 +201,9 @@ The two evaluations and the tests need neither network nor survey. `calibrate.py
 `compare_bases.py` and `holdout.py` read the survey from `../prototype-main/data` and the
 public services. Their answers are kept in `cache/` and never expire: with a filled cache
 `calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
-folder to fetch everything again, for instance after a new version of the habitat map.
-The aerial image of a preview is not cached.
+folder to fetch everything again, for instance after a new version of the habitat map —
+or before a batch: «no such parcel» is kept like any other answer. Every file is written
+whole or not at all, so an interrupted run leaves nothing half-written behind.
 
 The scripts of hypothesis 3 need the survey, the network on their first run and
 scikit-learn. `profile_features.py` fetches image and height for 282 tiles of 100 m and
@@ -161,7 +212,9 @@ some minutes. `evaluate_profiles_jev.py` asks a paid service once per surveyed a
 keeps every answer in `cache/jev`: it reads its key from the environment variable
 `TYPESAFE_API_KEY` and nowhere else, stops at a budget set in the script, and sends the
 image of the area, four figures and the list of profiles — no parcel, address or name.
-Once every answer is in the cache it runs without a key.
+Once every answer is in the cache it runs without a key. What these scripts keep is valid
+for one survey: a kept file made for another version of the survey is computed again, and
+the paid answers are refused rather than set beside other areas.
 
 ## Status
 
@@ -172,8 +225,8 @@ Once every answer is in the cache it runs without a key.
 | Stage 1b: which public base | habitat map in groups (53 %) before official land cover (67 %); neither divides the garden ([results](docs/RESULTS.md#which-public-base)) |
 | Stage 1d: hypothesis 2 — what the ground is, and who is responsible for it | built and tested. Told whether paved areas, roofs, forest and farmland are maintained, the inventory area comes to 20 % and the vegetated ground to 30 %, both within the limits; paved ground and roofs miss theirs at 45 % (per parcel: 21 %, 28 %, 50 %). The green ground alone, without any answer: 14 %. Ground a farm declares or under a building right is almost never in the survey. On three Standorte never used the result did not hold: 55 %, from parcels with far more forest and farmland than any surveyed one; the tool flags such estimates ([results](docs/RESULTS-2.md)) |
 | Profile level: the 44 care profiles of the BBL standard | in the output, with the measured error. Per parcel it does not work: 35 of 39 profiles are worse than estimating nothing; only Wald is found. Summed over many parcels the large profiles are within − 20 to + 2 % ([results](docs/RESULTS-2.md#per-care-profile)) |
-| Stage 2a: hypothesis 3 — the care profile from the aerial image, the height and the shape | tested, not met. With the surveyed outline given, 37 % of the area gets its right profile (table 32 %, limit 60 %); cell by cell 43 % per parcel (table 42 %). With the polygons of the habitat map 30 %, of the official land cover 32 %. A vision-language model shown each area, untrained (Jev): 22 %; its answers given to the forest: 42 %. Forest, green roofs and natural stone are recognised; lawns and meadows are not told apart by any method. Simple models: a floor, not a ceiling ([results](docs/RESULTS-3.md), [pictures](docs/RESULTS-3.md#nine-parcels-as-pictures)) |
-| Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected; its main point — scope before stage 2 — taken up by hypothesis 2, other findings open ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
+| Stage 2a: hypothesis 3 — the care profile from the aerial image, the height and the shape | tested, not met. With the surveyed outline given, 34 % of the area gets its right profile (table 30 %, limit 60 %); cell by cell 44 % per parcel (table 43 %). With the polygons of the habitat map 28 %, of the official land cover 29 %. A vision-language model shown each area, untrained (Jev): 22 %; its answers given to the forest: 37 %. Forest and green roofs are recognised, as the table recognises them; lawns and meadows are not told apart by any method. Figures after the expert review, which found the first ones too favourable ([results](docs/RESULTS-3.md), [pictures](docs/RESULTS-3.md#nine-parcels-as-pictures)) |
+| Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected; its main point — scope before stage 2 — taken up by hypothesis 2, other findings open ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)); expert review of everything after hypothesis 3 — bugs, method, performance, geodata: hypotheses 1 and 2 confirmed value for value, hypothesis 3 corrected, the tool's flags and caches fixed, and one finding that changes how the main result reads: the class «Garten» exists only where the habitat map treats a site as settlement ([review](docs/research/EXPERT-REVIEW.md)) |
 | More labels: green-space registers of Zürich and Luzern | investigated, not used: 1 086 ha in care profiles of the same family, 97 % and 99.5 % of it within the BBL categories, outlines that fit the aerial image ([data sources](docs/research/DATA-SOURCES.md#city-registers-zürich-and-luzern)) |
 | Stage 1c: how exact the edges of the public base are | not started |
 | Stage 2: model on the aerial images, for the mix inside the green ground | not started |
@@ -227,8 +280,9 @@ scripts. Where to change what:
 After a change that is not meant to alter the method, `python -m pytest tests` must pass
 — it also checks every link between the documents — and `python src/evaluate.py` and
 `python src/evaluate_responsibility.py` must write the same files as before
-(`git diff model`). Format the code before a commit: `python -m ruff format src tests`
-(120 characters a line, set in `pyproject.toml`).
+(`git diff model`). Before a commit: `python -m ruff format src tests` (120 characters a
+line, set in `pyproject.toml`) and `python -m ruff check src tests`, which must find
+nothing — it has found tests that never ran.
 
 ## Documentation
 

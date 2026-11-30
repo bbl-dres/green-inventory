@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import sys
 
-from config import OUT, utf8_output
-from estimate import PREVIEW, estimate, thousands as m2, write
+from config import OUT, save_text, utf8_output
+from estimate import PREVIEW, estimate, write
+from estimate import thousands as m2
 from geoadmin import ParcelError, ServiceError, address_point, egrid_at
 
 SITES = [
@@ -155,9 +156,7 @@ def main() -> None:
         'Aerial images © swisstopo. Habitat map: WSL / BAFU. Parcels and building rights: Amtliche Vermessung. '
         'Farm use: cantons / BLW.'
     )
-    (OUT / 'README.md').write_text(
-        f'{INTRO}\n{head}\n' + '\n'.join(rows) + f'\n\n{credits}\n', encoding='utf-8', newline='\n'
-    )
+    save_text(OUT / 'README.md', f'{INTRO}\n{head}\n' + '\n'.join(rows) + f'\n\n{credits}\n')
     print(f'\n{len(rows)} sites written to {OUT}')
     if failed:
         sys.exit(f'failed: {", ".join(failed)}')

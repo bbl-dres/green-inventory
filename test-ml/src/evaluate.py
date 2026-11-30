@@ -19,7 +19,7 @@ import json
 
 import numpy as np
 
-from config import MODEL, utf8_output
+from config import MODEL, save_text, utf8_output
 from table import CATEGORIES, COLUMNS, check_vocabulary, collapse_woody, shares_from
 
 # Limits from docs/PLAN.md, set before the first run.
@@ -274,9 +274,7 @@ def main() -> None:
     stored = json.loads((MODEL / 'crosstabs.json').read_text(encoding='utf-8'))
     check_vocabulary(stored, 'model/crosstabs.json')
     result = evaluate(stored['parcels'])
-    (MODEL / 'evaluation.json').write_text(
-        json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
-    )
+    save_text(MODEL / 'evaluation.json', json.dumps(result, ensure_ascii=False, indent=1))
     report(result)
 
 

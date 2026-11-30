@@ -164,7 +164,7 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 | Amtliche Vermessung, building rights (Baurecht) | cantons, swisstopo | ground under someone else's registered right to build | polygons | federal API, the parcel layer | **used**: stated by the tool; on surveyed parcels 2 % of such ground is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Habitat Map of Switzerland v1.2](#habitat-map-of-switzerland-v12), ground layer | WSL / BAFU | habitat type per area | polygons | download per canton, API | **used**: the base of stage 1 |
 | Habitat Map v1.2, trees and shrubs | WSL / BAFU | tree crowns and shrubs outside forest, with height | polygons | download, API | **used**: trees, and what stands above the ground, in stage 1 |
-| [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | not used yet |
+| [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | **used** in hypothesis 3: the height above ground |
 | swissSURFACE3D | swisstopo | classified laser points | about 12 points per m² | download (STAC) | not used yet |
 | [Vegetation height model NFI](#vegetation-height-model-nfi), two series | WSL / BAFU | height of the vegetation: from laser scanning (0.5 m) and from stereo images (1 m) | raster | download (STAC), federal map | not used yet: the base for tree polygons and hedge heights |
 | [swissTLM3D](#swisstlm3d) | swisstopo | roads and paths with their surface, single trees, footprints, areas of use | 3D vectors | download (whole country); roads by API | not used yet |
@@ -372,7 +372,7 @@ adds classes of its own:
 | 4.0.0.0.1 to 3 «Rasen, dynamisch / mittel dynamisch / nicht dynamisch» | green ground, by how much the greenness changes between April, July and October (satellite images at 3 m, 2021) |
 | 9221 «Gründach» | a roof segment with more than 20 flat pixels and a mean vegetation index above 0.2 |
 | «6000 Einzelbaum» (second data set) | vegetation of 3 m or more in the laser data |
-| «5.3 Gebüsche» (second data set) | vegetation between 0.5 m and 3 m |
+| «5.3 Gebüsche» (second data set) | woody patches that are mostly below 3 m — not a height class: of the 4 642 polygons on the surveyed sites 73 % reach 3 m or more (median highest point 3.7 m, up to 22.6 m) |
 
 ## Sources not used yet
 
@@ -399,7 +399,7 @@ with the survey.
 - **Access:** STAC collections `ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar` (nine files, 2017 to 2025) and `ch.bafu.landesforstinventar-vegetationshoehenmodell` (19 files, 2007 to 2025). A window by range requests: `https://data.geo.admin.ch/ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar/landesforstinventar-vegetationshoehenmodell_lidar_2023/landesforstinventar-vegetationshoehenmodell_lidar_2023_2056.tif` with `window()` of recipe 4. Also on EnviDat.
 - **Licence:** federal catalogue: opendata.swiss `terms_by`; the EnviDat entry of the stereo series says ODbL.
 - **Pitfalls:** the wrong year reads as no-data; leaf-off flights; the files are compressed with LERC and ZSTD (rasterio 1.5 read them).
-- **Role here:** **not used yet** as such. Hypothesis 3 took the height above ground from swissSURFACE3D Raster minus swissALTI3D — the same laser flights, but with buildings, walls and cars in it ([RESULTS-3.md](../RESULTS-3.md)). Where only vegetation counts the laser series is the better base:
+- **Role here:** **not used yet** as such. Hypothesis 3 took the height above ground from swissSURFACE3D Raster minus swissALTI3D — laser data too, but with buildings, walls and cars in it, and the newest file of each, which are not always of the same flight: at two of the surveyed Standorte (Penthaz, Giffers) the surface lies 0.1 to 0.2 m below the terrain on open paved ground ([RESULTS-3.md](../RESULTS-3.md), [review](EXPERT-REVIEW.md#geodata-and-domain)). Where only vegetation counts the laser series is the better base:
   - **tree polygons.** A crown is a hump in this raster. The habitat map's tree layer is cut from the same laser data and delivered ready-made; cutting the crowns anew from the height model is the way to test the tree count, which stage 1 left weak — 45 % of the habitat map's crowns hold no surveyed tree ([method review, finding 2](../reviews/2026-11-30-method-review.md#2-trees));
   - **hedges:** the 1.5 m line of Formhecken, and woody ground inside the garden.
   Test box, laser file of 2023: 93 % of the cells below 0.5 m, 3 % between 0.5 and 3 m, 4 % above, highest 29.8 m.
@@ -478,7 +478,7 @@ The two series are two layers on the federal map, easily taken for one:
 - **Access:** API: `identify` on `ch.blw.landwirtschaftliche-nutzungsflaechen` (recipe 2 with the box `2597200,1193200,2597800,1193800` south of Köniz: 63 areas). WFS: `https://geodienste.ch/db/lwb_nutzungsflaechen_v3_0_0/deu`, feature type `ms:nutzungsflaechen` (recipe 3), with further attributes (`programm`, `beitragsberechtigt`, `schnittzeitpunkt`). Sister topics there, not requested: `lwb_bewirtschaftungseinheit`, `lwb_perimeter_ln_sf`.
 - **Licence:** «Die Verfügbarkeit der Daten beruht auf den kantonalen Nutzungsbedingungen» (layer description).
 - **Pitfalls:** declared for one year; holds farmed ground only, so its absence says nothing about a garden; not in the federal download catalogue.
-- **Role here:** **not used yet**. The most direct public statement on scope: stage 1 found fields and farm grassland almost never in the inventory (36.0 ha of «Acker, Wiese, Weide», 9 % recorded) and had to take that from habitat classes; this layer says who farms, per area and year.
+- **Role here:** **used** since hypothesis 2: ground a farm declares is left out of every estimate (33.2 ha on the surveyed parcels, 1.3 % of it recorded; [RESULTS-2.md](../RESULTS-2.md)). The most direct public statement on scope: stage 1 found fields and farm grassland almost never in the inventory (36.0 ha of «Acker, Wiese, Weide», 9 % recorded) and had to take that from habitat classes; this layer says who farms, per area and year. Not tested: its codes from 900 on («Flächen ohne landwirtschaftliche Hauptzweckbestimmung»), which the tool leaves out like the rest.
 
 ### Planning: Nutzungsplanung, ÖREB cadastre, forest boundaries
 
@@ -639,7 +639,7 @@ The land cover has no counterpart: it does not record single trees or shrubs as 
 | Class | In the other layer | Area | In the inventory | BBL standard | Mapping | Comment |
 |---|---|---|---|---|---|---|
 | **6000 Einzelbaum** | – | 7.6 ha of crown, 1 125 crowns | 72 % of the ground below | the tree profiles (points); below the crown Wiesen 22 %, Gehölzflächen 16 %, Rasen 13 % | n : 1 | 1 582 trees are surveyed against 1 125 crowns, but they are largely not the same trees: 45 % of the crowns hold no surveyed tree, about half of the surveyed trees stand in no crown, and only 116 crowns hold two or more ([method review, finding 2](../reviews/2026-11-30-method-review.md#2-trees)). Crown area, height and evergreen or not are given; species and profile (large or small crown, fruit) are not. A crown hides the ground below it. **The only public source for trees, and a weak one**: the count is right in sum by two errors that cancel. |
-| 5.3 Gebüsche | – | 1.5 ha | 77 % of the ground below | Wiesen 20 %, Hecken 14 %, Gehölzflächen 14 %, Rabatten 10 % | 1 : n | Vegetation between 0.5 and 3 m, so it misses tall hedges; outlined on a 1 m grid. **A hint for woody ground, not an outline.** |
+| 5.3 Gebüsche | – | 1.5 ha | 77 % of the ground below | Wiesen 20 %, Hecken 14 %, Gehölzflächen 14 %, Rabatten 10 % | 1 : n | Woody patches mostly below 3 m, outlined on a 1 m grid — but 73 % of them reach 3 m or more, and 12 % of the surveyed trees stand in one and not in a tree crown. **A hint for woody ground, not an outline — and not free of trees.** |
 
 A point inside each surveyed element was also looked up in this data set (a sample, taken
 before stage 1):

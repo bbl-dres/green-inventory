@@ -127,7 +127,9 @@ profiles of at least half a hectare:
 | Blumenrasen | Rasen | 26 | 1.06 ha | 119 % | − 9 % |
 | Wildhecke | Hecken | 18 | 0.89 ha | 117 % | − 3 % |
 | Staudenmischpflanzung, intensiv | Rabatten | 29 | 0.82 ha | 125 % | − 14 % |
+| Anderes | Anderes | 10 | 0.78 ha | 242 % | + 45 % |
 | Staudenmischpflanzung, extensiv | Rabatten | 47 | 0.70 ha | 112 % | − 24 % |
+| Steildach | Roofs | 3 | 0.70 ha | 180 % | − 20 % |
 | Gehölzrabatte | Gehölzflächen | 44 | 0.53 ha | 113 % | − 4 % |
 
 All 39 profiles in use: `by_parcel.profiles` in `model/evaluation_responsibility.json`.
@@ -139,7 +141,10 @@ All 39 profiles in use: `by_parcel.profiles` in `model/evaluation_responsibility
   (42 %).
 - **Summed over many parcels the profiles come out roughly right:** the twelve largest are
   between − 20 % and + 2 %. As quantities for a whole portfolio they can serve; as the
-  inventory of one parcel they cannot.
+  inventory of one parcel they cannot. The exception is «Anderes» (+ 45 %): nine tenths
+  of it is one sheep pasture at one Standort, recorded on public lawn and grassland, and
+  the table hands a share of it to every lawn
+  ([review](research/EXPERT-REVIEW.md#geodata-and-domain)).
 - **Nothing in the two layers tells the profiles of a category apart.** Small against
   large lawn is a size, Formhecke under or over 1.5 m a height, intensive against
   extensive planting a decision of the gardener

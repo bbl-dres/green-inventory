@@ -13,7 +13,9 @@ from urllib.parse import urlencode
 from shapely.geometry import shape
 
 from config import LAND_COVER_PAGE, LAND_COVER_TYPE, LAND_COVER_WFS
-from geoadmin import get_json, part_inside, repaired
+from geoadmin import ServiceError, get_json, part_inside, repaired
+
+MAX_PAGES = 50  # of LAND_COVER_PAGE surfaces: more in one rectangle is a service gone wrong, not a parcel
 
 
 def _page(bounds, start: int) -> list[dict]:
@@ -41,13 +43,14 @@ def land_cover_in_parcel(parcel_geom) -> list[dict]:
     full     its whole geometry
     inside   the part inside the parcel
     """
-    feats, start = [], 0
-    while True:
+    feats = []
+    for start in range(0, MAX_PAGES * LAND_COVER_PAGE, LAND_COVER_PAGE):
         page = _page(parcel_geom.bounds, start)
         feats += page
         if len(page) < LAND_COVER_PAGE:
             break
-        start += LAND_COVER_PAGE
+    else:  # a service that fills every page would otherwise be asked without end
+        raise ServiceError(f'more than {MAX_PAGES * LAND_COVER_PAGE} land-cover surfaces in one rectangle')
     seen, out = set(), []
     for f in feats:
         if not f.get('geometry'):

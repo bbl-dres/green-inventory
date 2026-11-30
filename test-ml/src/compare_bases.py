@@ -20,8 +20,8 @@ from collections import defaultdict
 
 import numpy as np
 
-from config import CELL, MODEL, PRIOR_M2, utf8_output
 import evaluate
+from config import CELL, MODEL, PRIOR_M2, save_text, utf8_output
 from evaluate import LIMIT_TYPICAL, leave_out_units
 from geoadmin import parcel_by_egrid
 from landcover import land_cover_in_parcel
@@ -185,7 +185,7 @@ def report(result: dict) -> None:
         if v['m2'] >= 300:
             rec = ', '.join(f'{c} {pc(s)}' for c, s in sorted(v['recorded_as'].items(), key=lambda kv: -kv[1])[:3])
             hab = ', '.join(f'{g[:22]} {pc(s)}' for g, s in sorted(v['counterpart'].items(), key=lambda kv: -kv[1])[:3])
-            print(f'{str(a):26s}{v["m2"] / 1e4:8.2f} {pc(v["in_inventory"]):>14s}   {rec:45s} | {hab}')
+            print(f'{a!s:26s}{v["m2"] / 1e4:8.2f} {pc(v["in_inventory"]):>14s}   {rec:45s} | {hab}')
     print('\nwhere the surveyed areas lie in the land cover')
     for k, v in result['where_the_survey_lies'].items():
         print(f'  {k}: ' + ', '.join(f'{a} {pc(s)}' for a, s in sorted(v.items(), key=lambda kv: -kv[1])))
@@ -222,9 +222,7 @@ def main() -> None:
             'roofs': lies_on(by_art, arts, ['Spezielle Bepflanzungsformen']),
         },
     }
-    (MODEL / 'base_comparison.json').write_text(
-        json.dumps(result, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
-    )
+    save_text(MODEL / 'base_comparison.json', json.dumps(result, ensure_ascii=False, indent=1))
     report(result)
 
 

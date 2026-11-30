@@ -19,11 +19,11 @@ from collections import defaultdict
 import numpy as np
 from shapely.geometry import Point
 
-from config import CELL, DATA, MODEL, utf8_output
+from config import DATA, MODEL, save_text, utf8_output
 from estimate import TOOL_ASKS, estimate, thousands
+from evaluate_responsibility import PAVED_AND_ROOFS, VEGETATION
 from geoadmin import ParcelError, egrid_at, parcel_by_egrid
 from layers import declared_farm_land, on_grid, public_class_grid, public_layers
-from evaluate_responsibility import PAVED_AND_ROOFS, VEGETATION
 from survey import load_survey, surveyed_columns
 from table import CATEGORIES, COLUMNS, answers_from, crosstab
 
@@ -56,10 +56,11 @@ def parcels_of(elements: list[tuple]) -> dict:
             hit = egrid_at(x, y)
             if hit is None:
                 continue
-            try:
-                found[hit] = (parcel_by_egrid(hit)['geometry'], 0)
-            except ParcelError:
-                continue
+            if hit not in found:  # an element on the boundary of a parcel already found: it keeps its count
+                try:
+                    found[hit] = (parcel_by_egrid(hit)['geometry'], 0)
+                except ParcelError:
+                    continue
         geom, n = found[hit]
         found[hit] = (geom, n + 1)
     return found
@@ -198,11 +199,7 @@ def main() -> None:
             )
         },
     }
-    (MODEL / 'holdout.json').write_text(
-        json.dumps({'summary': summary, 'standorte': rows}, ensure_ascii=False, indent=1),
-        encoding='utf-8',
-        newline='\n',
-    )
+    save_text(MODEL / 'holdout.json', json.dumps({'summary': summary, 'standorte': rows}, ensure_ascii=False, indent=1))
     report(summary, rows)
 
 

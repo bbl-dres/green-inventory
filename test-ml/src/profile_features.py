@@ -7,23 +7,30 @@ The surveyed areas are cut into tiles of 100 m.  For each tile the image (10 cm)
 height above ground (0.5 m) and the habitat map are fetched with a margin, turned into
 FEATURES per cell of 0.5 m, and the cells inside a surveyed area are kept with their
 care profile.  Tiles are kept under cache/features, so a second run only reads them.
+
+What is kept is valid for one survey and one way of computing the features: every file
+carries a stamp of both (`stamp`), and a file with another stamp is computed again.  The
+cells are numbered by their area's place in the survey, so a file from another survey
+would silently describe other areas.
 """
 
 from __future__ import annotations
 
+import io
+import zipfile
 import zlib
 
 import numpy as np
 from rasterio import features as rio_features
+from rasterio.transform import from_origin
 from scipy import ndimage
 from shapely.geometry import box
 
-from config import CACHE, GROUND_LAYER, WOODY_LAYER, utf8_output
+from config import CACHE, GROUND_LAYER, WOODY_LAYER, save_bytes, utf8_output
 from geoadmin import ServiceError, features_in_parcel
 from imagery import HEIGHT_CELL, IMAGE_CELL, aerial, height_above_ground
 from landcover import land_cover_in_parcel
 from layers import burn
-from rasterio.transform import from_origin
 from survey import load_survey
 from table import GROUND_GROUPS, WOODY_STATES, ground_group, woody_state
 
@@ -33,6 +40,7 @@ MARGIN = 2.5  # m fetched around a tile, so that a cell at its edge has its surr
 AROUND = 5  # cells: the surroundings of a cell are AROUND × AROUND cells, 2.5 m across
 FAR = 50.0  # m: beyond this the distance to a building makes no difference
 PX = round(CELL / IMAGE_CELL)  # pixels of the image along the edge of a cell
+VERSION = 2  # of what is kept under cache/: raise it whenever FEATURES or the way they are computed change
 
 # One value per cell.  The last two are classes, not quantities.
 FEATURES = [
@@ -48,6 +56,45 @@ CLASSES = ['ground_group', 'woody_state']
 IMAGE_FEATURES = FEATURES[:12]
 HEIGHT_FEATURES = FEATURES[12:15]
 PUBLIC_FEATURES = FEATURES[15:]
+
+
+def stamp(survey: dict) -> str:
+    """What a kept file is valid for: this VERSION of the features and this survey — the
+    number of its areas and a checksum of their outlines and profiles, in their order."""
+    return f'v{VERSION}-{survey_stamp(survey)}'
+
+
+def survey_stamp(survey: dict) -> str:
+    """The survey alone: the number of its areas and a checksum of their outlines and
+    profiles.  Whatever is kept by the number of an area — Jev's answers, too — holds
+    for the survey with this stamp only."""
+    if '_stamp' not in survey:
+        check = 0
+        for q in survey['polys']:
+            check = zlib.crc32(q['geom'].wkb + int(q['profile']).to_bytes(2, 'little'), check)
+        survey['_stamp'] = f'{len(survey["polys"])}-{check:08x}'
+    return survey['_stamp']
+
+
+def _kept(f, keys: tuple, survey: dict) -> dict | None:
+    """The arrays of a kept file, or None where there is none, it cannot be read, or it
+    was made for another survey or another version of the features."""
+    if not f.exists():
+        return None
+    try:
+        with np.load(f) as d:
+            if 'stamp' in d and str(d['stamp']) == stamp(survey):
+                return {k: d[k] for k in keys}
+    except (OSError, ValueError, KeyError, EOFError, zipfile.BadZipFile):
+        pass
+    return None
+
+
+def _keep(f, arrays: dict, survey: dict) -> None:
+    """Keep arrays under cache/ with the stamp of the survey: whole or not at all."""
+    buffer = io.BytesIO()
+    np.savez_compressed(buffer, stamp=np.array(stamp(survey)), **arrays)
+    save_bytes(f, buffer.getvalue())
 
 
 def survey_tiles(survey: dict) -> list[tuple]:
@@ -68,10 +115,16 @@ def _per_cell(pixels: np.ndarray, how) -> np.ndarray:
     return how(pixels[: rows * PX, : cols * PX].reshape(rows, PX, cols, PX), axis=(1, 3))
 
 
-def cell_features(rgb: np.ndarray, height: np.ndarray, ground: np.ndarray, woody: np.ndarray) -> np.ndarray:
+def cell_features(
+    rgb: np.ndarray, height: np.ndarray, ground: np.ndarray, woody: np.ndarray, distance: np.ndarray | None = None
+) -> np.ndarray:
     """FEATURES for every cell: rows × columns × len(FEATURES).  `rgb` is the image at
-    IMAGE_CELL, the others are on the cells: height above ground, number of the ground
-    group, number of the woody state."""
+    IMAGE_CELL (bytes), the others are on the cells: height above ground, number of the
+    ground group, number of the woody state, and the distance to the nearest building
+    in metres — where that is not given, it is taken to the buildings among the cells."""
+    # Highest and lowest band per pixel, on the bytes: half the time of the same on three float bands.
+    highest = np.maximum(np.maximum(rgb[..., 0], rgb[..., 1]), rgb[..., 2]).astype('float32')
+    lowest = np.minimum(np.minimum(rgb[..., 0], rgb[..., 1]), rgb[..., 2]).astype('float32')
     rgb = rgb.astype('float32')
     r, g, b = (_per_cell(rgb[..., i], np.mean) for i in range(3))
     bright_px = rgb.mean(axis=2)
@@ -80,10 +133,10 @@ def cell_features(rgb: np.ndarray, height: np.ndarray, ground: np.ndarray, woody
     around = lambda a: ndimage.uniform_filter(a, AROUND, mode='nearest')  # the mean within 2.5 m
     spread = lambda a: np.sqrt(np.maximum(around(a * a) - around(a) ** 2, 0))  # the standard deviation there
     height = np.nan_to_num(height, nan=0.0)
-    buildings = ground == GROUND_GROUPS.index('building')
-    distance = ndimage.distance_transform_edt(~buildings) * CELL if buildings.any() else np.full(ground.shape, FAR)
+    if distance is None:
+        distance = _distance_to(ground == GROUND_GROUPS.index('building'))
     layers = [
-        r, g, b, brightness, greenness, rgb.max(axis=2).reshape(_shape(rgb)).mean(axis=(1, 3)) - rgb.min(axis=2).reshape(_shape(rgb)).mean(axis=(1, 3)),
+        r, g, b, brightness, greenness, _per_cell(highest, np.mean) - _per_cell(lowest, np.mean),
         _per_cell(bright_px, np.std), _per_cell(edges_px, np.mean),
         around(brightness), spread(brightness), around(greenness), spread(greenness),
         height, ndimage.maximum_filter(height, AROUND, mode='nearest'), spread(height),
@@ -92,9 +145,29 @@ def cell_features(rgb: np.ndarray, height: np.ndarray, ground: np.ndarray, woody
     return np.stack([np.asarray(a, 'float32') for a in layers], axis=-1)
 
 
-def _shape(rgb: np.ndarray) -> tuple:
-    """The image as rows × PX × columns × PX, for a value per cell."""
-    return rgb.shape[0] // PX, PX, rgb.shape[1] // PX, PX
+def _distance_to(buildings: np.ndarray) -> np.ndarray:
+    """Metres from every cell to the nearest cell that is a building; FAR where there is none."""
+    return ndimage.distance_transform_edt(~buildings) * CELL if buildings.any() else np.full(buildings.shape, FAR)
+
+
+def building_distance(corner: tuple) -> np.ndarray:
+    """Metres to the nearest building of the habitat map for the cells of a tile and its
+    margin.  Buildings are looked for FAR beyond the tile: one that stands in the next
+    tile counts like one in this."""
+    e, n = corner
+    side = round((TILE + 2 * FAR) / CELL)
+    reach = box(e - FAR, n - FAR, e + TILE + FAR, n + TILE + FAR)
+    buildings = burn(
+        [
+            (g['inside'], 1)
+            for g in features_in_parcel(GROUND_LAYER, reach)
+            if ground_group(g['props'].get('typoch_de')) == 'building'
+        ],
+        from_origin(e - FAR, n + TILE + FAR, CELL, CELL),
+        (side, side),
+    ).astype(bool)
+    cut = round((FAR - MARGIN) / CELL)
+    return _distance_to(buildings)[cut : side - cut, cut : side - cut]
 
 
 def surveyed_areas(corner: tuple, survey: dict) -> np.ndarray:
@@ -108,10 +181,11 @@ def surveyed_areas(corner: tuple, survey: dict) -> np.ndarray:
     near = sorted(
         survey['poly_index'].query(box(e, n, e + TILE, n + TILE)), key=lambda i: -survey['polys'][i]['geom'].area
     )
-    area = np.zeros(shape, 'int32')
-    for i in near:  # one at a time: there are more areas than a byte can number
-        area[burn([(survey['polys'][i]['geom'], 1)], transform, shape).astype(bool)] = i + 1
-    return area
+    shapes = [(survey['polys'][i]['geom'], int(i) + 1) for i in near if not survey['polys'][i]['geom'].is_empty]
+    if not shapes:
+        return np.zeros(shape, 'int32')
+    # one pass, later shapes over earlier ones; int32, as there are more areas than a byte can number
+    return rio_features.rasterize(shapes, out_shape=shape, transform=transform, fill=0, dtype='int32')
 
 
 def tile(corner: tuple, survey: dict) -> dict:
@@ -120,9 +194,9 @@ def tile(corner: tuple, survey: dict) -> dict:
     lie in, in survey['polys'] (`area`).  Read from cache/features where it is there."""
     e, n = corner
     f = CACHE / 'features' / f'{e:.0f}_{n:.0f}.npz'
-    if f.exists():
-        d = np.load(f)
-        return {k: d[k] for k in ('x', 'profile', 'area')}
+    kept = _kept(f, ('x', 'profile', 'area'), survey)
+    if kept is not None:
+        return kept
     bounds = (e - MARGIN, n - MARGIN, e + TILE + MARGIN, n + TILE + MARGIN)
     side = round((TILE + 2 * MARGIN) / CELL)
     transform, shape = from_origin(bounds[0], bounds[3], CELL, CELL), (side, side)
@@ -143,7 +217,7 @@ def tile(corner: tuple, survey: dict) -> dict:
         transform,
         shape,
     )
-    x = cell_features(aerial(bounds), height_above_ground(bounds), ground, woody)
+    x = cell_features(aerial(bounds), height_above_ground(bounds), ground, woody, building_distance(corner))
 
     edge = round(MARGIN / CELL)
     x = x[edge : side - edge, edge : side - edge]  # the tile without its margin
@@ -151,8 +225,7 @@ def tile(corner: tuple, survey: dict) -> dict:
     kept = area > 0
     profile = np.array([q['profile'] for q in survey['polys']])[area[kept] - 1]
     out = {'x': x[kept], 'profile': profile.astype('int16'), 'area': (area[kept] - 1).astype('int32')}
-    f.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(f, **out)
+    _keep(f, out, survey)
     return out
 
 
@@ -169,9 +242,9 @@ def outlines(corner: tuple, survey: dict) -> dict:
     Read from cache/outlines where it is there."""
     e, n = corner
     f = CACHE / 'outlines' / f'{e:.0f}_{n:.0f}.npz'
-    if f.exists():
-        d = np.load(f)
-        return {k: d[k] for k in ('habitat', 'land_cover')}
+    kept = _kept(f, ('habitat', 'land_cover'), survey)
+    if kept is not None:
+        return kept
     here = box(
         e - MARGIN, n - MARGIN, e + TILE + MARGIN, n + TILE + MARGIN
     )  # as in `tile`: the same requests, from the cache
@@ -196,14 +269,15 @@ def outlines(corner: tuple, survey: dict) -> dict:
         land_cover = np.full((side, side), -1, 'int32')
     kept = surveyed_areas(corner, survey) > 0
     out = {'habitat': habitat[kept], 'land_cover': land_cover[kept]}
-    f.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(f, **out)
+    _keep(f, out, survey)
     return out
 
 
-def load_outlines(survey: dict, report=None) -> dict:
-    """`outlines` for every surveyed cell of the data set, in the order of `load`."""
-    corners = survey_tiles(survey)
+def load_outlines(survey: dict, report=None, corners: list | None = None) -> dict:
+    """`outlines` for every surveyed cell of the data set, in the order of `load`.  Pass
+    the `corners` that `load` returned: a tile it had to leave out must be left out here
+    too, or every cell after it would be set beside the wrong polygon."""
+    corners = survey_tiles(survey) if corners is None else corners
     parts = []
     for k, corner in enumerate(corners, 1):
         parts.append(outlines(corner, survey))
@@ -214,21 +288,24 @@ def load_outlines(survey: dict, report=None) -> dict:
 
 def load(survey: dict, report=None) -> dict:
     """Every surveyed cell of the data set: `x` (cells × FEATURES), `profile` and `area`
-    as in `tile`.  Tiles that cannot be fetched are left out and counted in `failed`."""
-    parts, failed = [], 0
+    as in `tile`.  Tiles that cannot be fetched are left out and counted in `failed`;
+    `corners` lists the tiles that are in, in the order of their cells — what
+    `load_outlines` and the pictures have to go by."""
+    parts, kept = [], []
     corners = survey_tiles(survey)
     for k, corner in enumerate(corners, 1):
         try:
             parts.append(tile(corner, survey))
+            kept.append(corner)
         except ServiceError as err:
-            failed += 1
             if report:
                 report(f'  tile {corner} left out: {err}')
         if report and k % 25 == 0:
             report(f'  {k} of {len(corners)} tiles')
     return {
-        'failed': failed,
+        'failed': len(corners) - len(kept),
         'tiles': len(corners),
+        'corners': kept,
         **{k: np.concatenate([p[k] for p in parts]) for k in ('x', 'profile', 'area')},
     }
 
@@ -237,7 +314,7 @@ def main() -> None:
     utf8_output()
     survey = load_survey()
     d = load(survey, report=lambda s: print(s, flush=True))
-    o = load_outlines(survey, report=lambda s: print(s, flush=True))
+    o = load_outlines(survey, report=lambda s: print(s, flush=True), corners=d['corners'])
     cells = len(d['profile'])
     print(f'{d["tiles"]} tiles, {d["failed"]} left out; {cells} surveyed cells = {cells * CELL * CELL / 1e4:.1f} ha, '
           f'in {len(np.unique(d["area"]))} of {len(survey["polys"])} surveyed areas')  # fmt: skip

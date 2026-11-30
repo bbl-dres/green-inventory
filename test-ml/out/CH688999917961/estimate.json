@@ -9,7 +9,7 @@
  "public_layers": {
   "vocabulary": "The input of the estimate, in the words of the Habitat Map of Switzerland: «Garten», «Versiegelt / Verkehr» … are groups of its habitat types, not classes of the BBL standard. The BBL classes are under estimate.",
   "ground_m2": {
-   "Gebäude": 13401.5,
+   "Gebäude": 13401.3,
    "Gründach": 464.6,
    "Versiegelt / Verkehr": 17101.8,
    "Grünland": 148688.4,
@@ -17,7 +17,7 @@
    "Wald": 443.4,
    "Gebüsch / Krautsaum": 551.7,
    "Stehendes Gewässer": 990.0,
-   "Übriges": 2087.6
+   "Übriges": 2087.8
   },
   "under_shrubs_m2": 764.9,
   "under_tree_crowns_m2": 9017.8,
@@ -47,10 +47,10 @@
    "range_80": null,
    "reliable": false
   },
-  "not_recorded_m2": 1491.4,
+  "not_recorded_m2": 1491.6,
   "categories_m2": {
    "Rasen": {
-    "value": 53.5,
+    "value": 53.6,
     "typical_error": null,
     "range": null,
     "range_80": null,
@@ -375,29 +375,30 @@
     57.0,
     392.0
    ],
-   "reliable": false
+   "reliable": false,
+   "scope": "every public tree crown on the parcel, whatever ground is counted as maintained"
   },
   "if_maintained": {
    "green": {
-    "public_m2": 2828.2,
+    "public_m2": 2828.4,
     "counted_as_maintained": true,
     "beyond_what_the_table_has_seen": false,
     "inventory_m2": {
      "value": 1336.8,
      "typical_error": 0.1449,
      "range": [
-      1019.9,
+      1020.0,
       1475.8
      ],
      "range_80": [
-      368.9,
-      1525.2
+      369.0,
+      1525.3
      ],
      "reliable": true
     },
     "measured_on_parcels": 68,
     "categories_m2": {
-     "Rasen": 53.5,
+     "Rasen": 53.6,
      "Wiesen": 319.4,
      "Rabatten": 153.3,
      "Hecken": 79.9,
@@ -423,7 +424,7 @@
       5604.5,
       17271.2
      ],
-     "reliable": true
+     "reliable": false
     },
     "measured_on_parcels": 32,
     "categories_m2": {
@@ -439,19 +440,19 @@
     }
    },
    "roofs": {
-    "public_m2": 13865.0,
+    "public_m2": 13864.8,
     "counted_as_maintained": false,
     "beyond_what_the_table_has_seen": true,
     "inventory_m2": {
-     "value": 8873.2,
+     "value": 8873.0,
      "typical_error": 0.4994,
      "range": [
-      5714.3,
-      12697.5
+      5714.2,
+      12697.3
      ],
      "range_80": [
-      4072.8,
-      16788.0
+      4072.7,
+      16787.8
      ],
      "reliable": false
     },
@@ -463,7 +464,7 @@
      "Hecken": 21.6,
      "Gehölzflächen": 478.6,
      "Beläge": 1114.9,
-     "Spezielle Bepflanzungsformen": 6743.8,
+     "Spezielle Bepflanzungsformen": 6743.7,
      "Wasserflächen": 1.2,
      "Anderes": 8.5
     }
@@ -477,7 +478,7 @@
      "typical_error": 0.1235,
      "range": null,
      "range_80": null,
-     "reliable": true
+     "reliable": false
     },
     "measured_on_parcels": 6,
     "categories_m2": {
@@ -496,11 +497,12 @@
  },
  "warnings": [
   "The parcel holds 59 762 m² of ground no farm declares, more than any parcel the table was learned on (55 433 m²).",
+  "The habitat map has hardly any garden or lawn on this parcel (0 m²) but 23 846 m² of grassland no farm declares: it has treated the site as open land. Lawns and meadows around the buildings are then under «farmland no farm declares» and are counted only where farmland is stated as maintained.",
   "paved ground: 16 986 m², more than on any surveyed parcel where it is maintained (12 059 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it.",
   "roofs: 13 865 m², more than on any surveyed parcel where it is maintained (8 444 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it.",
   "farmland no farm declares: 26 083 m², more than on any surveyed parcel where it is maintained (8 046 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it."
  ],
- "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md. The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md, and the parcel holds no more of the ground counted than the table has seen (see warnings). The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
  "model": {
   "learned_on": {
    "parcels": 79,

@@ -9,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
-from table import COLUMNS, PUBLIC_CLASSES, public_class  # noqa: E402
+from table import COLUMNS, PUBLIC_CLASSES, public_class
 
 
 @pytest.fixture

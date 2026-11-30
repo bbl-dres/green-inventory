@@ -39,14 +39,16 @@ def declared_farm_land(parcel_geom) -> list:
     return [f['inside'] for f in features_in_parcel(FARM_LAYER, parcel_geom)]
 
 
-def building_rights(parcel_geom) -> list:
+def building_rights(parcel_geom, own_egrid: str | None = None) -> list:
     """The parts of the parcel under a registered building right (Baurecht): someone
     else's right to build there.  They are objects of the parcel layer with an EGRID of
-    their own, lying on top of the parcel."""
+    their own, lying on top of the parcel.  `own_egrid` is left out: where the object
+    asked for is itself a building right, it is not a right on top of itself."""
     return [
         f['inside']
         for f in features_in_parcel(PARCEL_LAYER, parcel_geom)
         if str(f['props'].get('realestate_type')).startswith('SelbstRecht.Baurecht')
+        and f['props'].get('egris_egrid') != own_egrid
     ]
 
 
@@ -77,7 +79,14 @@ def burn(shapes, transform, shape) -> np.ndarray:
     return features.rasterize(shapes, out_shape=shape, transform=transform, fill=0, dtype='uint8')
 
 
-def on_grid(geoms: list, grid: 'Grid') -> np.ndarray:
+def smaller_on_top(feats: list[dict]) -> list[dict]:
+    """Features in the order they are burned.  Where two polygons of the ground layer
+    overlap, the smaller one counts — as with surveyed areas — and not whichever the
+    service happened to return last: its order is not stable.  Ties go by id."""
+    return sorted(feats, key=lambda f: (-f['inside'].area, str(f.get('id'))))
+
+
+def on_grid(geoms: list, grid: Grid) -> np.ndarray:
     """True in the cells of the parcel that lie in any of the geometries."""
     return burn([(g, 1) for g in geoms], grid.transform, grid.shape).astype(bool) & grid.mask
 
@@ -87,7 +96,7 @@ def public_class_grid(parcel_geom, ground: list[dict], woody: list[dict]) -> Gri
     tr, shape = grid_for(parcel_geom)
     mask = burn([(parcel_geom, 1)], tr, shape).astype(bool)
     # g: number of the ground group per cell, 1 …; w: index of the woody state, 0 = open
-    g = burn([(f['inside'], 1 + GROUND_GROUPS.index(f['group'])) for f in ground], tr, shape)
+    g = burn([(f['inside'], 1 + GROUND_GROUPS.index(f['group'])) for f in smaller_on_top(ground)], tr, shape)
     covered = float((g[mask] > 0).mean()) if mask.any() else 0.0
     g[g == 0] = 1 + GROUND_GROUPS.index('other')  # ground no public polygon covers
     order = sorted(woody, key=lambda f: WOODY_STATES.index(f['state']))  # trees over shrubs

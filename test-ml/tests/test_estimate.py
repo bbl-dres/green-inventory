@@ -100,3 +100,54 @@ def test_the_draft_is_in_wgs84_and_names_a_category_only_from_a_share_of_one_hal
     lon, lat = features[0]['geometry']['coordinates'][0][0]
     assert 7.43 < lon < 7.45 and 46.94 < lat < 46.96
     assert features[5]['geometry']['type'] == 'Point'  # a tree is the centre of its crown
+
+
+def test_a_figure_beyond_what_the_table_has_seen_is_not_reliable_whatever_was_measured():
+    scores = {'typical_error': 0.01, 'sum_error': 0.0}
+    assert estimate._figure(30000, scores)['reliable']
+    assert not estimate._figure(30000, scores, seen=False)['reliable']
+    assert not estimate._figure(30000, {**scores, 'passes': True}, seen=False)['reliable']
+
+
+def _draft_of(ground, farm=(), in_scope=None):
+    shares = np.zeros((len(PUBLIC_CLASSES), len(COLUMNS)))
+    shares[:, 0] = 1.0
+    parcel = box(2600000, 1200000, 2600020, 1200010)
+    e = estimate.Estimate(
+        summary={'parcel': {'area_m2': 200.0}},
+        parcel={'egrid': 'CH000000000001', 'number': '7', 'municipality': 'Bern', 'geometry': parcel},
+        ground=[
+            {'id': i, 'props': {}, 'inside': g, 'full': g, 'outline': True, 'group': group}
+            for i, (g, group) in enumerate(ground)
+        ],
+        woody=[],
+        shares=shares,
+        in_scope=maintained({'farmland': True}) if in_scope is None else in_scope,
+        farm=list(farm),
+        rights=[],
+    )
+    return estimate.draft_geojson(e)['features']
+
+
+def test_a_polygon_a_farm_declares_is_not_counted_in_the_draft_either():
+    field = box(2600000, 1200000, 2600010, 1200010)
+    meadow = box(2600010, 1200000, 2600020, 1200010)
+    declared = box(2600000, 1200000, 2600012, 1200010)  # all of the field, a fifth of the meadow
+    feats = _draft_of([(field, 'grassland'), (meadow, 'grassland')], farm=[declared])
+    of_field, of_meadow = (f['properties'] for f in feats if f['properties']['kind'] == 'ground')
+    assert (of_field['declared_by_a_farm_share'], of_field['counted_as_maintained']) == (1.0, False)
+    assert (of_meadow['declared_by_a_farm_share'], of_meadow['counted_as_maintained']) == (0.2, True)
+
+
+def test_every_polygon_of_the_draft_is_valid_and_a_sliver_below_a_centimetre_is_left_out():
+    from shapely.geometry import Polygon, shape
+
+    # a wedge 20 m long that is 3 mm wide at its open end: its corners round onto each other
+    wedge = Polygon([(2600000, 1200000), (2600020, 1200000.003), (2600020, 1200000)])
+    hair = Polygon([(2600005, 1200005), (2600005.0004, 1200005), (2600005, 1200005.0004)])  # under a square millimetre
+    lawn = box(2600000, 1200001, 2600020, 1200010)
+    feats = _draft_of([(wedge, 'garden'), (hair, 'garden'), (lawn, 'garden')])
+    shapes = [shape(f['geometry']) for f in feats]
+    assert all(s.is_valid and not s.is_empty for s in shapes)
+    assert sum(f['properties']['kind'] == 'ground' for f in feats) < 3  # the hair has no shape at this precision
+    assert all(f['geometry']['coordinates'][0][0] != f['geometry']['coordinates'][0][1] for f in feats)

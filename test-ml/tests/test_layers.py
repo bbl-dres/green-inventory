@@ -66,3 +66,25 @@ def test_a_tree_belongs_to_the_parcel_its_crown_centre_stands_on():
         _woody(box(4, 4, 5, 5), 'shrub'),
     )
     assert public_trees([inside, astride, shrub], parcel) == [inside]
+
+
+def test_where_ground_polygons_overlap_the_smaller_one_counts_whatever_their_order():
+    parcel = box(0, 0, 10, 10)
+    yard = {**_ground(box(0, 0, 10, 10), 'sealed'), 'id': 2}
+    bed = {**_ground(box(0, 0, 4, 5), 'garden'), 'id': 1}
+    for ground in ([yard, bed], [bed, yard]):  # the service does not return them in a stable order
+        a = class_areas(public_class_grid(parcel, ground, []).cls)
+        assert a[public_class('garden') - 1] == pytest.approx(20) and a[public_class('sealed') - 1] == pytest.approx(80)
+
+
+def test_a_building_right_is_not_a_right_on_top_of_itself(monkeypatch):
+    import layers
+
+    right = lambda egrid: {
+        'inside': box(0, 0, 5, 5),
+        'props': {'realestate_type': 'SelbstRecht.Baurecht', 'egris_egrid': egrid},
+    }
+    ground = {'inside': box(0, 0, 10, 10), 'props': {'realestate_type': 'Liegenschaft', 'egris_egrid': 'CH1'}}
+    monkeypatch.setattr(layers, 'features_in_parcel', lambda layer, geom: [ground, right('CH2'), right('CH3')])
+    assert len(layers.building_rights(box(0, 0, 10, 10))) == 2
+    assert len(layers.building_rights(box(0, 0, 10, 10), own_egrid='CH2')) == 1  # asked for the right itself

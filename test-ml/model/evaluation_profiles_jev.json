@@ -7,8 +7,10 @@
  "areas_answered": 3281,
  "surveyed_m2": 404930,
  "input_tokens": 10374312,
+ "output_tokens": 1702696,
  "tokens_per_area": 3162,
  "cost_usd": 0.4357,
+ "cost_is": "the input tokens at the list price; the answers written are not in it",
  "jev": {
   "profile": 0.2161,
   "without_variants": 0.2633,
@@ -16,16 +18,16 @@
   "profile_by_number_of_areas": 0.0802
  },
  "forest_on_the_same_areas": {
-  "profile": 0.3662,
-  "without_variants": 0.5139,
-  "category": 0.6381,
-  "profile_by_number_of_areas": 0.3337
+  "profile": 0.3404,
+  "without_variants": 0.4523,
+  "category": 0.5991,
+  "profile_by_number_of_areas": 0.2992
  },
  "table_on_the_same_areas": {
-  "profile": 0.3204,
-  "without_variants": 0.4585,
-  "category": 0.5751,
-  "profile_by_number_of_areas": 0.103
+  "profile": 0.3048,
+  "without_variants": 0.4408,
+  "category": 0.5769,
+  "profile_by_number_of_areas": 0.0969
  },
  "where_jev_is_sure": {
   "confidence_from": 0.5,

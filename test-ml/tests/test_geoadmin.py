@@ -121,7 +121,8 @@ def test_a_bow_tie_is_repaired_to_polygons():
     assert fixed.geom_type in ('Polygon', 'MultiPolygon')
 
 
-def test_tiles_cover_the_parcel_and_stay_within_the_tile_size():
+def test_tiles_cover_the_parcel_and_stay_within_the_tile_size(monkeypatch):
+    monkeypatch.setattr(geoadmin, 'TILE', 120.0)
     parcel = box(0, 0, 300, 130)
     tiles = list(geoadmin._tiles(parcel))
     assert len(tiles) == 3 * 2
@@ -130,7 +131,8 @@ def test_tiles_cover_the_parcel_and_stay_within_the_tile_size():
     assert covered == pytest.approx(parcel.area)
 
 
-def test_tiles_that_do_not_touch_the_parcel_are_left_out():
+def test_tiles_that_do_not_touch_the_parcel_are_left_out(monkeypatch):
+    monkeypatch.setattr(geoadmin, 'TILE', 120.0)
     l_shape = Polygon([(0, 0), (300, 0), (300, 100), (100, 100), (100, 300), (0, 300)])
     tiles = list(geoadmin._tiles(l_shape))
     assert len(tiles) < 9
@@ -275,3 +277,74 @@ def test_true_gaps_stay_gaps(monkeypatch):
     _service(monkeypatch, [_feature(1, box(0, 0, 70, 100), 'a')], point_results=[])
     feats = geoadmin.features_in_parcel('layer', box(0, 0, 100, 100), fill_gaps=True)
     assert len(feats) == 1
+
+
+# ── after the review of 30 November 2026 ────────────────────────────────────
+def test_a_cache_file_damaged_in_the_middle_is_fetched_again(offline, tmp_path):
+    session = offline(Answer({'results': [1]}))
+    geoadmin.get_json('https://x/y')
+    f = next((tmp_path / 'api').iterdir())
+    data = bytearray(gzip.compress(json.dumps({'results': list(range(4000))}).encode()))
+    data[len(data) // 2 : len(data) // 2 + 20] = bytes(20)  # zlib fails on this, not gzip
+    f.write_bytes(bytes(data))
+    assert geoadmin.get_json('https://x/y') == {'results': [1]} and session.calls == 2
+
+
+def test_a_kept_file_that_is_not_an_answer_is_fetched_again(offline, tmp_path):
+    session = offline(Answer({'results': [1]}))
+    geoadmin.get_json('https://x/y')
+    f = next((tmp_path / 'api').iterdir())
+    f.write_bytes(gzip.compress(json.dumps({'error': 'busy'}).encode()))
+    assert geoadmin.get_json('https://x/y') == {'results': [1]} and session.calls == 2
+
+
+def test_an_answer_is_returned_even_where_the_cache_cannot_be_written(offline, monkeypatch):
+    offline(Answer({'results': [1]}))
+
+    def locked(path, data):
+        raise PermissionError('another run holds the file')
+
+    monkeypatch.setattr(geoadmin, 'save_bytes', locked)
+    assert geoadmin.get_json('https://x/y') == {'results': [1]}
+
+
+def test_a_feature_without_an_id_on_the_seam_of_two_squares_is_listed_once(monkeypatch):
+    crown = _feature(None, box(10, 10, 20, 20), '6 Baum')
+    del crown['featureId']
+    other = {**_feature(None, box(30, 30, 40, 40), '6 Baum')}
+    del other['featureId']
+    _service(monkeypatch, [crown, dict(crown), other])
+    assert len(geoadmin.features_in_parcel('layer', box(0, 0, 100, 100))) == 2
+
+
+def test_a_parcel_says_what_kind_of_object_it_is(offline):
+    hit = {
+        'geometry': mapping(box(0, 0, 10, 10)),
+        'attributes': {'number': '586', 'realestate_type': 'SelbstRecht.Baurecht'},
+    }
+    offline(Answer({'results': [hit]}))
+    assert geoadmin.parcel_by_egrid('CH111111111111')['type'] == 'SelbstRecht.Baurecht'
+
+
+def test_a_parcel_whose_outline_is_nothing_is_refused(offline):
+    offline(Answer({'results': [{'geometry': mapping(box(0, 0, 0, 0)), 'attributes': {}}]}))
+    with pytest.raises(geoadmin.ParcelError, match='no usable outline'):
+        geoadmin.parcel_by_egrid('CH111111111111')
+
+
+def test_at_a_point_an_object_without_an_egrid_is_no_answer(monkeypatch):
+    nameless = {'attributes': {'realestate_type': 'Liegenschaft'}}
+    baurecht = {'attributes': {'egris_egrid': 'CH000000000002', 'realestate_type': 'SelbstRecht.Baurecht'}}
+    monkeypatch.setattr(geoadmin, '_identify_point', lambda layer, x, y: [nameless, baurecht])
+    assert geoadmin.egrid_at(0, 0) == 'CH000000000002'
+
+
+def test_a_large_invalid_polygon_is_cut_to_the_parcel_before_it_is_repaired(monkeypatch):
+    # a bow tie with many corners along one edge: invalid, and far larger than the parcel
+    ring = [(0, 0), *[(x, 1000) for x in range(1000, 0, -2)], (1000, 0), (0, 1000), (0, 0)]
+    big = {'featureId': 1, 'geometry': {'type': 'Polygon', 'coordinates': [ring]}, 'properties': {}}
+    _service(monkeypatch, [big])
+    parcel = box(100, 400, 110, 410)
+    (f,) = geoadmin.features_in_parcel('layer', parcel)
+    assert f['inside'].is_valid and f['inside'].area == pytest.approx(100)
+    assert f['full'].area < 200  # the part at the parcel, not the square kilometre

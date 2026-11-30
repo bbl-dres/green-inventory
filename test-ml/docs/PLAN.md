@@ -191,18 +191,24 @@ the description of the standard. It learns nothing from the survey, so every are
 test. Same measure and limit: at least 60 % of the area in its right profile, and more
 than by the table.
 
-**Outcome** ([RESULTS-3.md](RESULTS-3.md)): neither limit is met. With the outline given 37 %
-of the area gets its right profile (table 32 %), without it 43 % per parcel (table 42 %).
-Forest, green roofs and natural stone are recognised; the lawns and meadows of the garden
-are not told apart. The model named above did not fit the data and was replaced by a
-random forest. The addendum is not met either: Jev alone gives 22 % of the area its right
-profile; its answers given to the forest as further inputs lift that from 37 to 42 %.
+**Outcome** ([RESULTS-3.md](RESULTS-3.md)): neither limit is met. With the outline given 34 %
+of the area gets its right profile (table 30 %), without it 44 % per parcel (table 43 %).
+Forest and green roofs are recognised — by the table as well; the lawns and meadows of the
+garden are not told apart. The model named above did not fit the data and was replaced by
+a random forest. The addendum is not met either: Jev alone gives 22 % of the area its right
+profile; its answers given to the forest as further inputs lift that from 34 to 37 %.
+
+These are the figures after the [expert review](research/EXPERT-REVIEW.md#hypothesis-3-corrected).
+The first run gave 37, 43 and 42 %: it had split Standorte that share a parcel between
+learning and testing, grown every forest once, and left a fifth of the ground out of the
+second test. With the folds of hypotheses 1 and 2 and five seeds the verdict is the same
+and the lead over the table smaller.
 
 **Added after the first run**, at the owner's suggestion and outside the committed
 hypothesis, with the same measure: the polygons of two public layers in place of the
-surveyed outline, each given one profile by the same forest. Habitat map 30 % (a classifier
-without error would reach 73 % with these polygons), official land cover 32 % (58 %; it is
-missing under a fifth of the surveyed ground). And a picture per parcel that sets the
+surveyed outline, each given one profile by the same forest. Habitat map 28 % (the table on
+the same polygons 27 %; a classifier without error would reach 72 %), official land cover
+29 % (table 19 %, without error 58 %; it is missing under a fifth of the surveyed ground). And a picture per parcel that sets the
 survey — the benchmark — beside every method.
 
 ## How it works

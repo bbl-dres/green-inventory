@@ -345,7 +345,8 @@
     14.5,
     99.6
    ],
-   "reliable": false
+   "reliable": false,
+   "scope": "every public tree crown on the parcel, whatever ground is counted as maintained"
   },
   "if_maintained": {
    "green": {
@@ -444,7 +445,7 @@
      "typical_error": 0.0087,
      "range": null,
      "range_80": null,
-     "reliable": true
+     "reliable": false
     },
     "measured_on_parcels": 7,
     "categories_m2": {
@@ -485,7 +486,7 @@
  "warnings": [
   "forest: 31 125 m², more than on any surveyed parcel where it is maintained (9 584 m²). Where there is this much of it, often only a part is maintained; the figure counts all of it."
  ],
- "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md. The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md, and the parcel holds no more of the ground counted than the table has seen (see warnings). The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
  "model": {
   "learned_on": {
    "parcels": 79,

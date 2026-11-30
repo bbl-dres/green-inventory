@@ -17,12 +17,22 @@ from collections import Counter
 import numpy as np
 from shapely.geometry import Point
 
-from config import CELL, GROUND_LAYER, LEAVE_OUT_DECLARED_FARM_LAND, MODEL, PRIOR_M2, WOODY_LAYER, utf8_output
+from config import (
+    CELL,
+    GROUND_LAYER,
+    LEAVE_OUT_DECLARED_FARM_LAND,
+    MODEL,
+    PRIOR_M2,
+    WOODY_LAYER,
+    save_text,
+    utf8_output,
+)
 from geoadmin import ParcelError, parcel_by_egrid
 from layers import building_rights, declared_farm_land, on_grid, public_class_grid, public_layers, public_trees
 from survey import load_survey, surveyed_columns, surveyed_profiles
 from table import (
     ASKED,
+    CATEGORIES,
     COLUMNS,
     KINDS,
     PUBLIC_CLASSES,
@@ -30,11 +40,10 @@ from table import (
     class_areas,
     crosstab,
     kind_rows,
-    shares_from,
-    CATEGORIES,
     largest_maintained,
     profile_shares,
     profile_table,
+    shares_from,
     shares_where_maintained,
     sum_tables,
 )
@@ -211,7 +220,8 @@ def main() -> None:
     print(f'{len(unsurveyed)} federal parcels without any element described')
 
     MODEL.mkdir(parents=True, exist_ok=True)
-    (MODEL / 'crosstabs.json').write_text(
+    save_text(
+        MODEL / 'crosstabs.json',
         json.dumps(
             {
                 'public_classes': PUBLIC_CLASSES,
@@ -222,13 +232,9 @@ def main() -> None:
                 'parcels_without_elements': unsurveyed,
             }
         ),
-        encoding='utf-8',
-        newline='\n',
     )
     model = build_model(records, survey['profiles'])
-    (MODEL / 'translation.json').write_text(
-        json.dumps(model, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
-    )
+    save_text(MODEL / 'translation.json', json.dumps(model, ensure_ascii=False, indent=1))
 
     total = np.array(model['area_m2'])
     lo = model['learned_on']

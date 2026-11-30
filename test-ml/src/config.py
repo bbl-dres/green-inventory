@@ -1,12 +1,14 @@
 """Folders, addresses of the public services and the fixed sizes of the method: what a
-run depends on, in one place.  Standard library only.
+run depends on, in one place; and how every script writes a file.  Standard library only.
 
 Geometry in the code is LV95 (EPSG:2056): Swiss coordinates in metres, easting before
 northing.  The survey files and draft.geojson are WGS 84 and are transformed where they
 are read or written.
 """
 
+import os
 import sys
+import threading
 from pathlib import Path
 
 # ── Folders ─────────────────────────────────────────────────────────────────
@@ -43,15 +45,35 @@ PERIODS = [(2013, 2016), (2017, 2021), (2022, 2025)]  # years of survey reported
 
 # ── Requests ────────────────────────────────────────────────────────────────
 MAX_EXTENT = 2500.0  # m, longest side of a parcel the tool accepts
-TILE = 120.0  # m, edge of an identify request
+# Edge of an identify request, m.  No square of 120 m ever held more than 83 of the 200 features a request
+# may return, so squares four times as wide ask half as often; one that does come back full is split in four.
+TILE = 480.0
 PAGE = 200  # features per identify page (the service's maximum)
-MAX_SPLITS = 8  # times a square that comes back full is split into four; never reached in practice
+MAX_SPLITS = 8  # times a square that comes back full is split into four: down to 2 m, never reached
 TRIES = 5  # requests before a service counts as failing
 MAX_WAIT = 30.0  # s, longest wait between two tries
 LAND_COVER_PAGE = 1000  # features per page of the land-cover WFS
 MIN_PART_M2 = 0.01  # a smaller part of a feature on a parcel is a sliver of the clipping
 MIN_GAP_M2 = 1.0  # uncovered parts of a parcel smaller than this are ignored
 MAX_GAP_PARTS = 60  # uncovered parts of a parcel that are looked up, largest first
+
+
+def save_bytes(path: Path, data: bytes) -> None:
+    """Write a file whole or not at all: to a temporary name beside it, then renamed.
+    An interrupted run leaves the old file or none, never half of one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'{path.name}.{os.getpid()}.{threading.get_ident()}.tmp')
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)  # still there only where the writing failed
+
+
+def save_text(path: Path, text: str) -> None:
+    """The same for a generated text file: UTF-8, and the line ends as they are in
+    `text` — bytes are written, so no machine turns LF into CR LF."""
+    save_bytes(path, text.encode('utf-8'))
 
 
 def utf8_output() -> None:
