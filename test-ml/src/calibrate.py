@@ -17,11 +17,12 @@ from datetime import date
 import numpy as np
 from shapely.geometry import Point
 
-from config import CELL, GROUND_LAYER, MODEL, PRIOR_M2, WOODY_LAYER, utf8_output
+from config import CELL, GROUND_LAYER, LEAVE_OUT_DECLARED_FARM_LAND, MODEL, PRIOR_M2, WOODY_LAYER, utf8_output
 from geoadmin import ParcelError, parcel_by_egrid
-from layers import public_class_grid, public_layers, public_trees
+from layers import building_rights, declared_farm_land, on_grid, public_class_grid, public_layers, public_trees
 from survey import load_survey, surveyed_columns
-from table import COLUMNS, PUBLIC_CLASSES, crosstab, shares_from
+from table import (ASKED, COLUMNS, KINDS, PUBLIC_CLASSES, answers_from, class_areas, crosstab, kind_rows, shares_from,
+                   shares_where_maintained, sum_tables)
 
 
 def learning_parcels(survey: dict) -> tuple[list[dict], dict]:
@@ -50,14 +51,21 @@ def count_parcel(egrid: str, sites: Counter, survey: dict, trees: tuple) -> dict
     grid = public_class_grid(geom, ground, woody)
     surveyed = surveyed_columns(survey, geom, grid.transform, grid.shape)
 
+    def table(cells) -> list | None:
+        """The crosstab of a part of the parcel; None where the part is empty."""
+        return np.round(crosstab(grid.cls, surveyed, cells), 2).tolist() if cells.any() else None
+
+    main_site = sites.most_common(1)[0][0]             # the Standort with most elements here
+    surveyed_at = (survey['sites'].get(main_site) or {}).get('surveyed_at')
     tx, ty, tn = trees        # easting, northing and number of trees of every surveyed tree point
     minx, miny, maxx, maxy = geom.bounds
     in_bounds = np.flatnonzero((tx >= minx) & (tx <= maxx) & (ty >= miny) & (ty <= maxy))
     return {
         'egrid': egrid,
-        'site': sites.most_common(1)[0][0],            # the Standort with most elements here
+        'site': main_site,
         'sites': sorted(sites),                        # every Standort with elements here
         'municipality': parcel['municipality'],
+        'year': int(surveyed_at[:4]) if surveyed_at else None,          # of the survey of the main Standort
         'area_m2': round(float(grid.mask.sum()) * CELL * CELL, 1),
         'ground_coverage': round(grid.covered, 4),     # share of the parcel the ground layer covers
         # ground the service delivers without geometry, recovered as the uncovered rest
@@ -65,16 +73,39 @@ def count_parcel(egrid: str, sites: Counter, survey: dict, trees: tuple) -> dict
         'surveyed_trees': int(sum(tn[i] for i in in_bounds if geom.contains(Point(tx[i], ty[i])))),
         'public_trees': len(public_trees(woody, geom)),
         # m² of every public class (36 rows) recorded as every column of COLUMNS (10)
-        'crosstab': np.round(crosstab(grid.cls, surveyed, grid.mask), 2).tolist(),
+        'crosstab': table(grid.mask),
+        # the same table for two parts of the parcel that bear on who maintains it (hypothesis 2)
+        'farmed': table(on_grid(declared_farm_land(geom), grid)),           # declared by a farm
+        'building_right': table(on_grid(building_rights(geom), grid)),      # under a Baurecht
     }
+
+
+def describe_parcel(egrid: str) -> dict:
+    """A federal parcel without any surveyed element: what kinds of ground it holds, and
+    how much of it a farm declares or lies under a building right."""
+    parcel = parcel_by_egrid(egrid)
+    geom = parcel['geometry']
+    grid = public_class_grid(geom, *public_layers(geom))
+    areas = class_areas(grid.cls)
+    m2 = lambda cells: round(float(cells.sum()) * CELL * CELL, 1)
+    return {'egrid': egrid, 'municipality': parcel['municipality'], 'area_m2': m2(grid.mask),
+            'kinds_m2': {k: round(float(areas[kind_rows(k)].sum()), 1) for k in KINDS},
+            'farmed_m2': m2(on_grid(declared_farm_land(geom), grid)),
+            'building_right_m2': m2(on_grid(building_rights(geom), grid))}
 
 
 def build_model(records: list[dict]) -> dict:
     """The translation table learned on the given parcels (records of count_parcel) —
     what model/translation.json holds.  `area_m2` is the sum of their crosstabs,
-    `shares` the same as shares per public class (what estimate.py multiplies by),
-    `trees.ratio` the surveyed trees per tree crown of the public layer."""
+    `shares` the same as shares per public class, every kind of ground at its average
+    (hypothesis 1), `shares_where_maintained` the shares on ground someone maintains
+    (hypothesis 2; what estimate.py multiplies by), `trees.ratio` the surveyed trees
+    per tree crown of the public layer."""
     total = np.sum([r['crosstab'] for r in records], axis=0)
+    # Whether a kind of ground is maintained is read per parcel: the parcel is the unit of the tool.
+    tabs = [sum_tables([r]) for r in records]
+    if LEAVE_OUT_DECLARED_FARM_LAND:                # what a farm declares is nobody's to maintain: not counted at all
+        tabs = [t - sum_tables([r], 'farmed') for t, r in zip(tabs, records)]
     surveyed = sum(r['surveyed_trees'] for r in records)
     public = sum(r['public_trees'] for r in records)
     return {
@@ -86,6 +117,9 @@ def build_model(records: list[dict]) -> dict:
         'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS,
         'area_m2': np.round(total, 1).tolist(),
         'shares': np.round(shares_from(total, PRIOR_M2), 5).tolist(),
+        'shares_where_maintained': np.round(shares_where_maintained(tabs), 5).tolist(),
+        'declared_farm_land_left_out': LEAVE_OUT_DECLARED_FARM_LAND,
+        'parcels_where_maintained': {k: sum(answers_from(t)[k] for t in tabs) for k in ASKED},
         'trees': {'surveyed': surveyed, 'public': public, 'ratio': round(surveyed / public, 4) if public else None},
     }
 
@@ -111,9 +145,20 @@ def main() -> None:
               f'recorded {recorded:8.0f} m²  covered {100 * r["ground_coverage"]:5.1f} %  '
               f'without outline {r["without_outline_m2"]:7.0f} m²  trees {r["surveyed_trees"]}/{r["public_trees"]}', flush=True)
 
+    # Federal parcels of the data set that carry no element: not surveyed, as far as anyone knows.
+    unsurveyed = []
+    for p in sorted((p for p in survey['parcels'] if str(p.get('erp_ownership_type')) == '1' and p['fid'] not in sites),
+                    key=lambda p: p['egrid']):
+        try:
+            unsurveyed.append(describe_parcel(p['egrid']))
+        except ParcelError as e:
+            print(f'  skipped: {e}')
+    print(f'{len(unsurveyed)} federal parcels without any element described')
+
     MODEL.mkdir(parents=True, exist_ok=True)
     (MODEL / 'crosstabs.json').write_text(json.dumps({
-        'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS, 'cell_m': CELL, 'parcels': records}), encoding='utf-8')
+        'public_classes': PUBLIC_CLASSES, 'columns': COLUMNS, 'cell_m': CELL, 'parcels': records,
+        'parcels_without_elements': unsurveyed}), encoding='utf-8')
     model = build_model(records)
     (MODEL / 'translation.json').write_text(json.dumps(model, ensure_ascii=False, indent=1), encoding='utf-8')
 

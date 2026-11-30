@@ -27,6 +27,7 @@ def test_the_survey_is_read_in_lv95_with_its_categories_and_trees(tmp_path, monk
         {'geometry': here, 'properties': {'care_profile_fid': 3, 'site_fid': 5, 'parcel_fid': 9}},
         {'geometry': here, 'properties': {'care_profile_fid': None, 'species_text': 'Tilia', 'site_fid': 5, 'parcel_fid': 9}}]})
     write('land_parcels.geojson', {'features': [{'properties': {'fid': 9, 'egrid': 'CH000000000009'}}]})
+    write('sites.geojson', {'features': [{'properties': {'fid': 5, 'surveyed_at': '2024-05-01T00:00:00+00:00'}}]})
     monkeypatch.setattr(survey, 'DATA', tmp_path)
 
     s = survey.load_survey()

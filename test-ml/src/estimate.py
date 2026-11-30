@@ -1,14 +1,21 @@
 """Estimate what a field survey would record on a parcel, from public layers alone.
 See docs/PLAN.md.
 
-    python src/estimate.py CH838380456807
+    python src/estimate.py CH838380456807                             # green ground only
+    python src/estimate.py CH838380456807 --maintained paved roofs    # and what else is maintained
     python src/estimate.py CH838380456807 --no-preview
 
-Reads the table and its evaluation from model/ (written by calibrate.py and
-evaluate.py).  Needs the network for a parcel it has not seen before, and for the
-preview.  Writes to out/<EGRID>/:
+A survey records the ground someone is responsible for maintaining.  Green ground —
+garden, lawn — almost always is.  For paved ground, roofs and forest the tool has to be
+told (--maintained); untold, it leaves them out of the total and states what each would
+add.  Ground a farm declares it works is left out by itself; farmland nobody declares
+is asked like the rest.
+
+Reads the table and its evaluations from model/ (written by calibrate.py, evaluate.py
+and evaluate_responsibility.py).  Needs the network for a parcel it has not seen
+before, and for the preview.  Writes to out/<EGRID>/:
     estimate.json   m² per inventory category and number of trees, each with the error
-                    measured on the surveyed Standorte
+                    measured on the surveyed Standorte; the same per kind of ground
     draft.geojson   the parcel, its public polygons, shrubs and trees (WGS 84)
     preview.jpg     the same over the aerial image, with a legend
 """
@@ -33,12 +40,14 @@ from shapely.geometry.polygon import orient
 from shapely.ops import transform as shp_transform
 
 from calibrate import build_model
-from config import CELL, IMAGE_LAYER, IMAGE_WMS, MIN_COVERAGE, MODEL, OUT, utf8_output
-from evaluate import leave_out_units
+from config import (ANSWER_THRESHOLD, CELL, IMAGE_LAYER, IMAGE_WMS, LEAVE_OUT_DECLARED_FARM_LAND, MIN_COVERAGE, MODEL, OUT,
+                    utf8_output)
+from evaluate import LIMIT_SUM, LIMIT_TYPICAL, leave_out_units
 from geoadmin import ParcelError, ServiceError, parcel_by_egrid, parts_of
-from layers import public_class_grid, public_layers, public_trees
-from table import (CATEGORIES, COLUMNS, GROUND_GROUPS, NOT_RECORDED, WOODY_STATES, VocabularyError, check_vocabulary,
-                   class_areas, public_class)
+from layers import building_rights, declared_farm_land, on_grid, public_class_grid, public_layers, public_trees
+from table import (ASKED, CATEGORIES, COLUMNS, GROUND_GROUPS, KIND_OF_GROUP, KINDS, NOT_RECORDED, WOODY_STATES,
+                   VocabularyError, answers_from, check_vocabulary, class_areas, kind_rows, maintained, public_class,
+                   sum_tables)
 
 # The ground groups of table.py as they are named in the output, and drawn in the preview (RGB).
 GROUP_LABEL = {'building': 'Gebäude', 'green_roof': 'Gründach', 'sealed': 'Versiegelt / Verkehr', 'garden': 'Garten',
@@ -47,21 +56,30 @@ GROUP_LABEL = {'building': 'Gebäude', 'green_roof': 'Gründach', 'sealed': 'Ver
 GROUP_COLOUR = {'building': (150, 150, 150), 'green_roof': (255, 80, 80), 'sealed': (255, 255, 255), 'garden': (255, 235, 0),
                 'lawn': (120, 255, 0), 'grassland': (190, 255, 120), 'cropland': (240, 200, 120), 'forest': (0, 150, 60),
                 'shrub_herb': (170, 110, 60), 'water': (0, 140, 255), 'river': (0, 70, 200), 'other': (200, 200, 255)}
+# The kinds of ground (table.KINDS) the tool has to be told about, and their names in the output.
+TOOL_ASKS = ASKED
+KIND_LABEL = {'green': 'green ground', 'paved': 'paved ground', 'roofs': 'roofs', 'forest': 'forest',
+              'farmland': 'farmland no farm declares' if LEAVE_OUT_DECLARED_FARM_LAND else 'farmland'}
 SHRUB_COLOUR = (255, 140, 0)        # shrubs of the tree and shrub layer
 TREE_COLOUR = (0, 255, 220)
 PARCEL_COLOUR = (255, 0, 160)
+RIGHT_COLOUR = (255, 40, 40)        # outline of ground under a building right
+FARM_COLOUR = (150, 90, 20)         # outline of ground a farm declares
 FILL_OPACITY = 0.4                  # of the polygon fills in the preview
 PREVIEW = 'preview.jpg'
 PREVIEW_SIDE = 1400                 # pixels, longest side of the map in the preview …
 IMAGE_RESOLUTION = 0.1              # … but no finer than the aerial image: m per pixel
-SOURCES = ['Parcel: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)',
+SOURCES = ['Parcel and building rights: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)',
            'Habitats, trees and shrubs: Habitat Map of Switzerland v1.2, WSL / BAFU',
+           'Declared farm use: cantons / BLW (ch.blw.landwirtschaftliche-nutzungsflaechen)',
            'Aerial image: © swisstopo']
 # Written into every estimate.json: how to read the keys of a figure.
-READING = ('typical_error: sum of the absolute errors over the surveyed sum when each Standort is left out in turn '
-           '— an area-weighted mean, not a bound. range: in half of the left-out Standorte the surveyed value '
+READING = ('typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated '
+           'with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value '
            'lay in this range around such an estimate; range_80: in four fifths of them. '
-           'reliable: passed the limits of docs/PLAN.md.')
+           'reliable: passed the limits of docs/PLAN.md. The total and the categories carry these only where it '
+           'is known which kinds of ground are maintained; the test took that from the survey, so they are a best '
+           'case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.')
 
 _to_wgs84 = Transformer.from_crs(2056, 4326, always_xy=True).transform
 
@@ -78,7 +96,10 @@ class Estimate:
     parcel: dict            # as from geoadmin.parcel_by_egrid
     ground: list            # features of the ground layer on the parcel (layers.public_layers)
     woody: list             # features of the tree and shrub layer on the parcel
-    shares: np.ndarray      # the translation table: share of every column (10) per public class (36)
+    shares: np.ndarray      # the table where ground is maintained: share of every column (10) per public class (36)
+    in_scope: np.ndarray    # per public class (36), whether it counts as maintained in this estimate
+    farm: list              # the parts of the parcel a farm declares (geometries)
+    rights: list            # the parts of the parcel under a building right (geometries)
 
 
 def thousands(v: float) -> str:
@@ -86,31 +107,38 @@ def thousands(v: float) -> str:
     return f'{v:,.0f}'.replace(',', ' ')
 
 
-def load_model() -> tuple[dict, dict, dict]:
-    """The translation table (model/translation.json), its evaluation (evaluation.json)
-    and the records of the parcels it was learned on, by EGRID (crosstabs.json)."""
+def load_model() -> tuple[dict, dict, dict, dict]:
+    """The translation table (model/translation.json), the scores of the tree estimate
+    (evaluation.json), the scores of the estimate by kind of ground
+    (evaluation_responsibility.json) and the records of the parcels the table was
+    learned on, by EGRID (crosstabs.json)."""
     f = MODEL / 'translation.json'
     if not f.exists():
         raise MissingModel('model/translation.json is missing: run  python src/calibrate.py  first')
     model = json.loads(f.read_text(encoding='utf-8'))
     check_vocabulary(model, 'model/translation.json')
     ev = MODEL / 'evaluation.json'
-    evaluation = json.loads(ev.read_text(encoding='utf-8')) if ev.exists() else {'targets': {}, 'trees': {}}
+    trees = json.loads(ev.read_text(encoding='utf-8'))['trees'] if ev.exists() else {}
+    er = MODEL / 'evaluation_responsibility.json'
+    # the scores per parcel: the tool estimates parcels
+    measured = json.loads(er.read_text(encoding='utf-8'))['by_parcel'] if er.exists() else {'targets': {}, 'kinds': {}}
     ct = MODEL / 'crosstabs.json'
     learned = {r['egrid']: r for r in json.loads(ct.read_text(encoding='utf-8'))['parcels']} if ct.exists() else {}
-    return model, evaluation, learned
+    return model, trees, measured, learned
 
 
-def _figure(value: float, measured: dict | None, digits: int = 1) -> dict:
-    """An estimated figure with what the evaluation measured for it: `measured` is the
-    entry of its target in evaluation.json.  READING explains the keys."""
-    measured = measured or {}
-    public, rng = measured.get('public') or {}, measured.get('range')
-    return {'value': round(float(value), digits), 'typical_error': public.get('typical_error'),
+def _figure(value: float, scores: dict | None = None, digits: int = 1) -> dict:
+    """An estimated figure with what an evaluation measured for it.  `scores` holds
+    typical_error, sum_error and range (percentiles of surveyed / estimated) and may say
+    `passes`; without it the figure carries no error.  READING explains the keys."""
+    scores = scores or {}
+    rng, typical, total = scores.get('range'), scores.get('typical_error'), scores.get('sum_error')
+    within = typical is not None and typical <= LIMIT_TYPICAL and abs(total or 0) <= LIMIT_SUM
+    return {'value': round(float(value), digits), 'typical_error': typical,
             # where the surveyed value lay around such an estimate: middle half, and four fifths
             'range': [round(float(value) * rng['p25'], digits), round(float(value) * rng['p75'], digits)] if rng else None,
             'range_80': [round(float(value) * rng['p10'], digits), round(float(value) * rng['p90'], digits)] if rng else None,
-            'reliable': bool(measured.get('passes'))}
+            'reliable': bool(scores.get('passes', within))}
 
 
 def without_its_standort(egrid: str, learned: dict) -> dict:
@@ -122,43 +150,88 @@ def without_its_standort(egrid: str, learned: dict) -> dict:
     return build_model([r for r in learned.values() if r['egrid'] not in left_out])
 
 
-def estimate(egrid: str) -> Estimate:
-    """Estimate one parcel.  Raises ParcelError (no such EGRID, too large, no public
-    data), ServiceError (no usable answer), MissingModel or VocabularyError."""
-    model, evaluation, learned = load_model()
+def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
+    """Estimate one parcel.  `stated` lists the kinds of ground of TOOL_ASKS that are
+    maintained there; None means nobody said.  Then only what is always maintained goes
+    into the total — or, for a surveyed parcel, the answers are read from its survey.
+    Raises ParcelError (no such EGRID, too large, no public data), ServiceError (no usable
+    answer), MissingModel or VocabularyError."""
+    model, tree_scores, measured, learned = load_model()
+    answers, source = None, 'not stated'
     if egrid in learned:            # a surveyed parcel is estimated as if nobody had surveyed it
         model = {**without_its_standort(egrid, learned), 'created': model['created']}
-    shares = np.array(model['shares'])
+        own = sum_tables([learned[egrid]])                          # what its own survey says, as a person would
+        answers = answers_from(own - sum_tables([learned[egrid]], 'farmed') if LEAVE_OUT_DECLARED_FARM_LAND else own)
+        source = f'read from the survey of this parcel (yes from {100 * ANSWER_THRESHOLD:.0f} % recorded)'
+    if stated is not None:
+        answers, source = {k: k in stated for k in TOOL_ASKS}, 'stated'
+    known = answers is not None
+    answers = {k: bool((answers or {}).get(k)) for k in TOOL_ASKS}
+    in_scope = maintained(answers)
+    shares = np.array(model['shares_where_maintained'])
+
     parcel = parcel_by_egrid(egrid)
     geom = parcel['geometry']
     ground, woody = public_layers(geom)
     grid = public_class_grid(geom, ground, woody)
     if grid.covered < MIN_COVERAGE:
         raise ParcelError(f'the habitat map covers only {100 * grid.covered:.0f} % of parcel {egrid}: no estimate')
+    farm = declared_farm_land(geom) if LEAVE_OUT_DECLARED_FARM_LAND else []      # left out of the estimate below
+    rights = building_rights(geom)
+    farmed, under_right = on_grid(farm, grid), on_grid(rights, grid)
 
-    areas = class_areas(grid.cls)                               # m² per public class
-    est = areas @ shares                                        # m² per column of COLUMNS
-    by_group = areas.reshape(len(GROUND_GROUPS), len(WOODY_STATES))     # the same: ground group × (open, shrub, tree)
+    areas = class_areas(grid.cls)                               # m² per public class, all ground
+    workable = class_areas(np.where(farmed, 0, grid.cls))       # the same without what a farm declares
+    est = (workable * in_scope) @ shares                        # m² per column of COLUMNS
+    by_group = areas.reshape(len(GROUND_GROUPS), len(WOODY_STATES))     # ground group × (open, shrub, tree)
     trees = public_trees(woody, geom)
-    targets = evaluation['targets']                             # the measured errors, by category
+    targets = measured['targets']
 
+    def scored(name: str) -> dict | None:
+        """The scores measured for a target — which hold only where the answers are known."""
+        row = targets.get(name)
+        return {**row['answers'], 'range': row['range'], 'passes': row['passes']} if known and row else None
+
+    if_maintained = {}              # per kind of ground on the parcel: what a survey records there where it is maintained
+    for kind in KINDS[:-1]:
+        rows = kind_rows(kind)
+        if workable[rows].sum() < 0.5:
+            continue
+        cols = workable[rows] @ shares[rows]
+        if_maintained[kind] = {
+            'public_m2': round(float(workable[rows].sum()), 1),
+            'counted_as_maintained': bool(in_scope[rows].all()),
+            'inventory_m2': _figure(cols[1:].sum(), measured['kinds'].get(kind)),
+            'measured_on_parcels': (measured['kinds'].get(kind) or {}).get('parcels_maintained'),
+            'categories_m2': {c: round(float(cols[1 + i]), 1) for i, c in enumerate(CATEGORIES) if cols[1 + i] >= 0.5}}
+
+    m2 = lambda cells: round(float(cells.sum()) * CELL * CELL, 1)
     summary = {
         'egrid': egrid,
         'parcel': {'number': parcel['number'], 'municipality': parcel['municipality'], 'canton': parcel['canton'],
-                   'area_m2': round(float(grid.mask.sum()) * CELL * CELL, 1)},
-        'public_layers': {                                      # what the habitat map says about the parcel
+                   'area_m2': m2(grid.mask)},
+        'public_layers': {                                      # what the public layers say about the parcel
             'ground_m2': {GROUP_LABEL[g]: round(float(by_group[i].sum()), 1) for i, g in enumerate(GROUND_GROUPS) if by_group[i].sum() > 0},
             'under_shrubs_m2': round(float(by_group[:, WOODY_STATES.index('shrub')].sum()), 1),
             'under_tree_crowns_m2': round(float(by_group[:, WOODY_STATES.index('tree')].sum()), 1),
             'trees': len(trees),
             'ground_layer_coverage': round(grid.covered, 4),
             'without_outline_m2': round(sum(f['inside'].area for f in ground if not f['outline']), 1),
+            'declared_by_a_farm_m2': m2(farmed),                # left out of the estimate
+            'under_a_building_right_m2': m2(under_right),       # stated only: the estimate does not leave it out
         },
-        'estimate': {                                           # what a survey would record
-            'inventory_total_m2': _figure(est[1:].sum(), targets.get('Inventar gesamt')),
+        'responsibility': {                                     # which kinds of ground count as maintained, and who says so
+            'source': source,
+            'maintained': {k: answers[k] for k in TOOL_ASKS},
+            'always': ['green'],
+        },
+        'estimate': {                                           # what a survey would record on the ground counted as maintained
+            'inventory_total_m2': _figure(est[1:].sum(), scored('Inventar gesamt')),
             'not_recorded_m2': round(float(est[0]), 1),
-            'categories_m2': {c: _figure(est[1 + i], targets.get(c)) for i, c in enumerate(CATEGORIES)},
-            'trees': _figure(len(trees) * (model['trees']['ratio'] or 0.0), evaluation['trees']),
+            'categories_m2': {c: _figure(est[1 + i], scored(c)) for i, c in enumerate(CATEGORIES)},
+            'trees': _figure(len(trees) * (model['trees']['ratio'] or 0.0),
+                             {**tree_scores.get('public', {}), 'range': tree_scores.get('range'), 'passes': tree_scores.get('passes', False)}),
+            'if_maintained': if_maintained,
         },
         'reading': READING,
         'model': {'created': model['created'], 'learned_on': model['learned_on']},
@@ -172,7 +245,7 @@ def estimate(egrid: str) -> Estimate:
             'inventory_total_m2': round(float(tab[1:].sum()), 1),
             'categories_m2': {c: round(float(tab[1 + i]), 1) for i, c in enumerate(CATEGORIES)},
             'trees': learned[egrid]['surveyed_trees']}
-    return Estimate(summary, parcel, ground, woody, shares)
+    return Estimate(summary, parcel, ground, woody, shares, in_scope, farm, rights)
 
 
 # ── draft.geojson ───────────────────────────────────────────────────────────
@@ -190,13 +263,19 @@ def _geojson_geometry(geom) -> dict:
 
 def draft_geojson(e: Estimate) -> dict:
     """The parcel and its public features.  These are the outlines of the public layers
-    with the shares the survey records on such ground — not surveyed polygons."""
+    with the shares the survey records on such ground where it is maintained — not
+    surveyed polygons."""
     parcel, summary = e.parcel, e.summary
     feats = [{'type': 'Feature', 'geometry': _geojson_geometry(parcel['geometry']),
               'properties': {'kind': 'parcel', 'egrid': parcel['egrid'], 'number': parcel['number'],
                              'municipality': parcel['municipality'], 'area_m2': summary['parcel']['area_m2']}}]
+    for kind, geoms in (('declared_farm_land', e.farm), ('building_right', e.rights)):
+        for g in geoms:
+            feats.append({'type': 'Feature', 'geometry': _geojson_geometry(g),
+                          'properties': {'kind': kind, 'egrid': parcel['egrid'], 'area_m2': round(g.area, 1)}})
     for f in e.ground:
-        row = e.shares[public_class(f['group']) - 1]
+        c = public_class(f['group']) - 1
+        row = e.shares[c]
         top = int(row.argmax())
         feats.append({'type': 'Feature', 'geometry': _geojson_geometry(f['inside']), 'properties': {
             'kind': 'ground', 'egrid': parcel['egrid'], 'source_id': f['id'],
@@ -205,7 +284,10 @@ def draft_geojson(e: Estimate) -> dict:
             # False: the service delivered this feature without geometry; the shape is
             # the part of the parcel no other polygon covers.
             'outline_from_service': f['outline'],
-            # One category only where the survey records it on at least half of such ground.
+            # Who is responsible: the kind of ground, and whether this estimate counts it as maintained.
+            'responsibility': KIND_OF_GROUP[f['group']], 'counted_as_maintained': bool(e.in_scope[c]),
+            # What the survey records on such ground where it is maintained; one category
+            # only where that is at least half of it.
             'likely': COLUMNS[top] if row[top] >= 0.5 else 'gemischt', 'likely_share': round(float(row[top]), 2),
             'shares': {COLUMNS[i]: round(float(v), 2) for i, v in enumerate(row) if v >= 0.05}}})
     for f in e.woody:
@@ -293,6 +375,10 @@ def preview(e: Estimate) -> Image.Image:
         rad = max(3.0, math.sqrt(float(f['props'].get('crown_area') or 12) / math.pi) / res) * S
         d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(*TREE_COLOUR, alpha), outline=(0, 60, 50, 255), width=5)
         d.ellipse([x - rad, y - rad, x + rad, y + rad], outline=(*TREE_COLOUR, 255), width=3)
+    for g in e.farm:
+        outline(g, FARM_COLOUR, 5)
+    for g in e.rights:
+        outline(g, RIGHT_COLOUR, 5)
     outline(geom, (0, 0, 0), 10)
     outline(geom, PARCEL_COLOUR, 6)
 
@@ -301,6 +387,8 @@ def preview(e: Estimate) -> Image.Image:
     items = [('fill', GROUP_COLOUR[g], GROUP_LABEL[g]) for g in GROUND_GROUPS if g in present]
     items += [('fill', SHRUB_COLOUR, 'Gebüsch')] if shrubs else []
     items += [('tree', TREE_COLOUR, 'Baum')] if trees else []
+    items += [('line', FARM_COLOUR, 'von Betrieb deklariert')] if e.farm else []
+    items += [('line', RIGHT_COLOUR, 'Baurecht')] if e.rights else []
     items += [('line', PARCEL_COLOUR, 'Grundstück')]
     caption = (f'{e.parcel["egrid"]} · {e.parcel["municipality"]} {e.parcel["number"]} · {thousands(geom.area)} m² · '
                'Luftbild © swisstopo · Lebensraumkarte WSL / BAFU')
@@ -355,9 +443,10 @@ def write(e: Estimate, with_preview: bool = True) -> Path:
 
 
 def report(summary: dict) -> None:
-    """Print an estimate: the public layers of the parcel, then every figure with its
-    typical error, its range and — for a surveyed parcel — what the survey recorded."""
-    p, pl, est = summary['parcel'], summary['public_layers'], summary['estimate']
+    """Print an estimate: the public layers of the parcel, what each kind of ground would
+    add if it is maintained, then the figures with their typical error and range and —
+    for a surveyed parcel — what the survey recorded."""
+    p, pl, est, resp = summary['parcel'], summary['public_layers'], summary['estimate'], summary['responsibility']
     surveyed = summary.get('surveyed')
     m2 = thousands                  # a short name: it formats every figure below
 
@@ -381,14 +470,31 @@ def report(summary: dict) -> None:
           f'\n  {"Bäume":24s}{pl["trees"]:>10d}')
     if pl['ground_layer_coverage'] < 0.98:
         print(f'  (the habitat map covers {100 * pl["ground_layer_coverage"]:.0f} % of the parcel; the rest counts as «Übriges»)')
-    print('\nEstimate of what a survey would record')
+    if pl['declared_by_a_farm_m2'] >= 0.5:
+        print(f'  {m2(pl["declared_by_a_farm_m2"])} m² are declared by a farm: left out, a farmer works them')
+    if pl['under_a_building_right_m2'] >= 0.5:
+        print(f'  {m2(pl["under_a_building_right_m2"])} m² lie under a building right: on surveyed parcels such ground is hardly ever '
+              'in the survey. Not left out here.')
+
+    print('\nWhat a survey records on each kind of ground, where someone maintains it')
+    for kind, k in est['if_maintained'].items():
+        state = 'counted' if k['counted_as_maintained'] else 'NOT counted'
+        line(f'{KIND_LABEL[kind]} ({m2(k["public_m2"])} m²)', k['inventory_m2'], 'm²')
+        print(f'      {state}; error measured on {k["measured_on_parcels"]} parcels: ' + ', '.join(f'{c} {m2(v)}' for c, v in sorted(k['categories_m2'].items(), key=lambda cv: -cv[1])))
+
+    asked = ', '.join(KIND_LABEL[k] for k, yes in resp['maintained'].items() if yes) or 'none of them'
+    print(f'\nEstimate.  Maintained beside the green ground — {resp["source"]}: {asked}')
     for c, fig in est['categories_m2'].items():
         line(c, fig, 'm²', surveyed and surveyed['categories_m2'][c])
     line('Inventar gesamt', est['inventory_total_m2'], 'm²', surveyed and surveyed['inventory_total_m2'])
-    print(f'  {NOT_RECORDED:30s}{m2(est["not_recorded_m2"]):>9s} m²')
     line('Bäume', est['trees'], '', surveyed and surveyed['trees'])
-    if not est['inventory_total_m2']['reliable']:
-        print('\n  None of these figures passed the limits of docs/PLAN.md: a first indication, not a quantity.')
+    if resp['source'] == 'not stated':
+        left = [KIND_LABEL[k] for k, v in est['if_maintained'].items() if not v['counted_as_maintained']]
+        if left:
+            print(f'\n  Not in this total: {", ".join(left)}. Whether they are maintained has to be said: '
+                  f'--maintained {" ".join(k for k, v in est["if_maintained"].items() if not v["counted_as_maintained"])}')
+    else:
+        print('\n  The errors hold where the answers are right; the test took them from the survey itself.')
     if surveyed:
         print(f'  {surveyed["note"]}')
 
@@ -397,11 +503,15 @@ def main() -> None:
     utf8_output()
     ap = argparse.ArgumentParser(description='Estimate the green-space inventory of a parcel from public layers.')
     ap.add_argument('egrid', help='EGRID of the parcel, e.g. CH838380456807')
+    ap.add_argument('--maintained', nargs='*', choices=TOOL_ASKS, metavar='KIND',
+                    help=f'the kinds of ground that are maintained on this parcel beside the green ground: any of {", ".join(TOOL_ASKS)}; '
+                         'alone, for none of them. Without it only the green ground is counted — or, on a surveyed parcel, '
+                         'the answers are read from the survey')
     ap.add_argument('--no-preview', action='store_true', help=f'do not fetch the aerial image and draw {PREVIEW}')
     args = ap.parse_args()
     egrid = args.egrid.strip().upper()
     try:
-        e = estimate(egrid)
+        e = estimate(egrid, args.maintained)
     except (ParcelError, ServiceError, MissingModel, VocabularyError) as err:
         sys.exit(str(err))
 

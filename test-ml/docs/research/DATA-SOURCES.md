@@ -161,7 +161,8 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 | [SWISSIMAGE 10 cm](#swissimage-10-cm) | swisstopo | aerial images, RGB | raster, 0.1 m | download (STAC), WMS, WMTS | **used**: backdrop of the preview in stage 1; input of a later model |
 | [Amtliche Vermessung, parcels](#amtliche-vermessung-parcels) | cantons, swisstopo | parcel outline, EGRID | polygons | federal API | **used**: the frame of every estimate |
 | [Amtliche Vermessung, Bodenbedeckung](#amtliche-vermessung-land-cover-and-single-objects) | cantons | buildings, roads, paved, garden, forest, water | polygons | WFS (geodienste.ch) | **compared** as a base (`compare_bases.py`); in towns it reaches stage 1 through the habitat map |
-| Amtliche Vermessung, single objects and building rights | cantons | walls, stairs, narrow paths, underground buildings; Baurechte | polygons, lines | WFS (geodienste.ch) | not used yet |
+| Amtliche Vermessung, single objects | cantons | walls, stairs, narrow paths, underground buildings | polygons, lines | WFS (geodienste.ch) | not used yet |
+| Amtliche Vermessung, building rights (Baurecht) | cantons, swisstopo | ground under someone else's registered right to build | polygons | federal API, the parcel layer | **used**: stated by the tool; on surveyed parcels 2 % of such ground is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Habitat Map of Switzerland v1.2](#habitat-map-of-switzerland-v12), ground layer | WSL / BAFU | habitat type per area | polygons | download per canton, API | **used**: the base of stage 1 |
 | Habitat Map v1.2, trees and shrubs | WSL / BAFU | tree crowns and shrubs outside forest, with height | polygons | download, API | **used**: trees, and what stands above the ground, in stage 1 |
 | [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | not used yet |
@@ -171,7 +172,7 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 | [swissBUILDINGS3D 3.0 Beta](#swissbuildings3d) | swisstopo | buildings with roof shapes | 3D surfaces | download (STAC) | not used yet |
 | [Solar-roof data](#solar-roof-data-sonnendachch) | BFE | roof surfaces with slope and orientation | polygons | API, download | not used yet |
 | [GWR](#register-of-buildings-and-dwellings-gwr) | BFS | status, age and category of every building, EGID | points | API, download | not used yet |
-| [Nutzungsflächen](#agricultural-land-use-nutzungsflächen) | cantons, BLW | farmed ground with its use per year | polygons | API, WFS | not used yet |
+| [Nutzungsflächen](#agricultural-land-use-nutzungsflächen) | cantons, BLW | farmed ground with its use per year | polygons | API, WFS | **used**: declared ground is left out of the estimate; 1.3 % of it is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Nutzungsplanung, ÖREB-Kataster, Waldgrenzen](#planning-nutzungsplanung-öreb-cadastre-forest-boundaries) | municipalities, cantons | zones, restrictions, legal forest boundary | polygons, lines | WFS, one ÖREB service per canton | not used yet |
 | [Tree cadastres of the towns](#tree-cadastres-of-the-towns) | Bern, Zürich, Basel, Geneva and others | the towns' own trees with species | points | WFS and other services | **rejected** for trees on federal ground |
 | [Green-space registers of Zürich and Luzern](#green-space-registers-of-zürich-and-luzern) | Stadt Zürich, Stadt Luzern | what the city's parks department maintains, polygon by polygon, with a care profile | polygons | WFS, download | **candidate**: labels for a model on the aerial images; [mapped to the BBL standard](#city-registers-zürich-and-luzern) |
@@ -186,8 +187,10 @@ as they were read; opendata.swiss knows four terms: `terms_open` (free use), `te
 
 ### Open problems and what bears on them
 
-Left open by stage 1 ([RESULTS.md](../RESULTS.md#what-follows)). Of the candidates only the
-city registers have been set against the survey ([below](#city-registers-zürich-and-luzern)).
+Left open by stage 1 ([RESULTS.md](../RESULTS.md#what-follows)). Set against the survey
+since: the farm declarations and the building rights
+([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) and the city registers
+([below](#city-registers-zürich-and-luzern)).
 
 | Open problem | Candidates | What they would add |
 |---|---|---|

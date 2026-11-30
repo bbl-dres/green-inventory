@@ -4,9 +4,11 @@ of the data set (today the three in canton Vaud, where the main app has no parce
     python src/holdout.py
 
 For each such Standort the parcels under its elements are found through the official
-survey, estimated with the stored table (model/translation.json) and compared with the
-survey.  Nothing here was used for learning, and it is another region: the nearest thing
-to an unsurveyed parcel that can still be checked.  Writes model/holdout.json.
+survey, estimated by the tool (estimate.py) and compared with the survey.  Which kinds
+of ground are maintained is read from the survey of each parcel, as in the test of
+hypothesis 2.  Nothing here was used for learning, and it is another region: the
+nearest thing to an unsurveyed parcel that can still be checked.  Writes
+model/holdout.json.
 """
 from __future__ import annotations
 
@@ -17,11 +19,12 @@ import numpy as np
 from shapely.geometry import Point
 
 from config import CELL, DATA, MODEL, utf8_output
-from estimate import estimate, thousands
+from estimate import TOOL_ASKS, estimate, thousands
 from geoadmin import ParcelError, egrid_at, parcel_by_egrid
-from layers import public_class_grid
+from layers import declared_farm_land, on_grid, public_class_grid, public_layers
+from evaluate_responsibility import PAVED_AND_ROOFS, VEGETATION
 from survey import load_survey, surveyed_columns
-from table import CATEGORIES, COLUMNS
+from table import CATEGORIES, COLUMNS, answers_from, crosstab
 
 MIN_ELEMENTS = 3        # a parcel with fewer elements of the Standort is its neighbour's ground
 
@@ -65,18 +68,28 @@ def compare_standort(parcels: dict, survey: dict) -> tuple[dict, np.ndarray, np.
     """Survey against estimate, summed over the parcels of one Standort (EGRID →
     geometry).  Returns its figures for holdout.json and the unrounded m² per category,
     surveyed and estimated; None where no parcel could be estimated."""
+    # The table of every parcel, and what is maintained on it: read from its survey, on
+    # the ground no farm declares — as estimate.py does for a surveyed parcel.
+    tabs, stated = {}, {}
+    for egrid, geom in parcels.items():
+        grid = public_class_grid(geom, *public_layers(geom))
+        surveyed = surveyed_columns(survey, geom, grid.transform, grid.shape)
+        tabs[egrid] = crosstab(grid.cls, surveyed, grid.mask)
+        answers = answers_from(tabs[egrid] - crosstab(grid.cls, surveyed, on_grid(declared_farm_land(geom), grid)))
+        stated[egrid] = [k for k in TOOL_ASKS if answers[k]]
+
     true = np.zeros(len(COLUMNS))               # m² per column of COLUMNS, surveyed
-    est = np.zeros(len(CATEGORIES))             # m² per category, estimated
+    est = np.zeros(len(CATEGORIES))             # m² per category, estimated with the answers
+    untold = 0.0                                # m² of inventory estimated without them: the green ground only
     area, trees_true, trees_est, crowns = 0.0, 0, 0.0, 0
     for egrid, geom in parcels.items():
         try:
-            e = estimate(egrid)
+            e = estimate(egrid, stated[egrid])
+            untold += estimate(egrid).summary['estimate']['inventory_total_m2']['value']
         except ParcelError as err:
             print(f'  skipped {egrid}: {err}')
             continue
-        grid = public_class_grid(geom, e.ground, e.woody)
-        surveyed = surveyed_columns(survey, geom, grid.transform, grid.shape)
-        true += np.bincount(surveyed[grid.mask], minlength=len(COLUMNS)) * CELL * CELL
+        true += tabs[egrid].sum(axis=0)
         est += np.array([e.summary['estimate']['categories_m2'][c]['value'] for c in CATEGORIES])
         area += e.summary['parcel']['area_m2']
         trees_true += sum(p['count'] for p in survey['points'] if p['tree'] and geom.contains(Point(p['x'], p['y'])))
@@ -84,8 +97,9 @@ def compare_standort(parcels: dict, survey: dict) -> tuple[dict, np.ndarray, np.
         crowns += e.summary['public_layers']['trees']
     if not area:
         return None
-    row = {'parcels': sorted(parcels), 'parcel_area_m2': round(area),
+    row = {'parcels': sorted(parcels), 'parcel_area_m2': round(area), 'maintained': stated,       # per parcel
            'inventory_surveyed_m2': round(float(true[1:].sum())), 'inventory_estimated_m2': round(float(est.sum())),
+           'inventory_estimated_untold_m2': round(untold),
            'categories_surveyed_m2': {c: round(float(true[1 + i])) for i, c in enumerate(CATEGORIES)},
            'categories_estimated_m2': {c: round(float(est[i])) for i, c in enumerate(CATEGORIES)},
            'trees_surveyed': int(trees_true), 'trees_estimated': round(trees_est, 1), 'public_crowns': crowns}
@@ -133,10 +147,16 @@ def main() -> None:
         est_all.append(est)
 
     true, est = np.array(true_all), np.array(est_all)       # Standorte × categories, m²
-    grass = [CATEGORIES.index('Rasen'), CATEGORIES.index('Wiesen')]
+    cols = lambda cats: [CATEGORIES.index(c) for c in cats]
+    grass, veg, hard = cols(['Rasen', 'Wiesen']), cols(VEGETATION), cols(PAVED_AND_ROOFS)
+    untold = np.array([r['inventory_estimated_untold_m2'] for r in rows], float)
     summary = {'standorte': len(rows),
                'inventory_total': {'typical_error': typical_error(true.sum(axis=1), est.sum(axis=1)),
                                    'sum_error': round(float(est.sum() / true.sum() - 1), 4)},
+               'inventory_total_untold': {'typical_error': typical_error(true.sum(axis=1), untold),
+                                          'sum_error': round(float(untold.sum() / true.sum() - 1), 4)},
+               'vegetation': {'typical_error': typical_error(true[:, veg].sum(axis=1), est[:, veg].sum(axis=1))},
+               'paved_and_roofs': {'typical_error': typical_error(true[:, hard].sum(axis=1), est[:, hard].sum(axis=1))},
                'grass': {'typical_error': typical_error(true[:, grass].sum(axis=1), est[:, grass].sum(axis=1))},
                'trees': {'typical_error': typical_error(np.array([r['trees_surveyed'] for r in rows], float),
                                                         np.array([r['trees_estimated'] for r in rows]))}}

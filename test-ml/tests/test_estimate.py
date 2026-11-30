@@ -5,7 +5,7 @@ import pytest
 from shapely.geometry import box
 
 import estimate
-from table import COLUMNS, PUBLIC_CLASSES, public_class
+from table import COLUMNS, PUBLIC_CLASSES, maintained, public_class
 
 
 def test_a_surveyed_parcel_is_estimated_without_its_standort_and_those_sharing_a_parcel(record):
@@ -18,10 +18,16 @@ def test_a_surveyed_parcel_is_estimated_without_its_standort_and_those_sharing_a
 
 
 def test_a_figure_carries_the_error_and_the_ranges_measured_for_it():
-    measured = {'public': {'typical_error': 0.5}, 'passes': False,           # an entry of evaluation.json
-                'range': {'p10': 0.2, 'p25': 0.5, 'p50': 1.0, 'p75': 1.5, 'p90': 3.0}}
-    assert estimate._figure(200.04, measured) == {
+    scores = {'typical_error': 0.5, 'sum_error': 0.0, 'passes': False,       # as measured for a target
+              'range': {'p10': 0.2, 'p25': 0.5, 'p50': 1.0, 'p75': 1.5, 'p90': 3.0}}
+    assert estimate._figure(200.04, scores) == {
         'value': 200.0, 'typical_error': 0.5, 'range': [100.0, 300.1], 'range_80': [40.0, 600.1], 'reliable': False}
+
+
+def test_a_figure_without_a_verdict_is_reliable_where_its_scores_are_within_the_limits():
+    assert estimate._figure(100, {'typical_error': 0.14, 'sum_error': -0.01})['reliable']          # a kind of ground
+    assert not estimate._figure(100, {'typical_error': 0.44, 'sum_error': -0.03})['reliable']
+    assert not estimate._figure(100, {'typical_error': 0.30, 'sum_error': 0.25})['reliable']
 
 
 def test_a_figure_nothing_was_measured_for_has_no_range_and_is_not_reliable():
@@ -44,12 +50,15 @@ def test_the_draft_is_in_wgs84_and_names_a_category_only_from_a_share_of_one_hal
                 feature(box(2600010, 1200000, 2600020, 1200010), group='garden')],
         woody=[feature(box(2600001, 1200001, 2600003, 1200003), state='shrub'),
                feature(box(2600011, 1200001, 2600015, 1200005), state='tree')],
-        shares=shares)
+        shares=shares, in_scope=maintained({}),                             # nobody said the yard is maintained
+        farm=[], rights=[box(2600000, 1200000, 2600005, 1200005)])
     features = estimate.draft_geojson(e)['features']
-    assert [f['properties']['kind'] for f in features] == ['parcel', 'ground', 'ground', 'shrub', 'tree']
-    sealed, garden = features[1]['properties'], features[2]['properties']
+    assert [f['properties']['kind'] for f in features] == ['parcel', 'building_right', 'ground', 'ground', 'shrub', 'tree']
+    sealed, garden = features[2]['properties'], features[3]['properties']
+    assert (sealed['responsibility'], sealed['counted_as_maintained']) == ('paved', False)
+    assert (garden['responsibility'], garden['counted_as_maintained']) == ('green', True)
     assert (sealed['likely'], sealed['likely_share']) == ('Beläge', 0.6)
     assert garden['likely'] == 'gemischt' and garden['shares'] == {'nicht im Inventar': 0.2, 'Rasen': 0.4, 'Wiesen': 0.4}
     lon, lat = features[0]['geometry']['coordinates'][0][0]
     assert 7.43 < lon < 7.45 and 46.94 < lat < 46.96
-    assert features[4]['geometry']['type'] == 'Point'                        # a tree is the centre of its crown
+    assert features[5]['geometry']['type'] == 'Point'                        # a tree is the centre of its crown

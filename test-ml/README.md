@@ -1,10 +1,12 @@
 # Green Inventory — test: filling the unsurveyed parcels from public data
 
 > [!CAUTION]
-> **Experiment.** A first tool exists and has been tested against the survey. For a single
-> parcel its estimate of the inventory area has a typical error of about half, and about
-> half of the surveyed Standorte were further off than that ([results](docs/RESULTS.md)).
-> Not for tendering or budgeting. Part of the [`green-inventory`](../README.md) repo.
+> **Experiment.** A tool exists and has been tested against the survey. Without further
+> knowledge it estimates the green ground of a parcel — garden, lawn — typically to 14 %.
+> The whole inventory comes to within a fifth once someone says whether the paved areas,
+> the roofs, the forest and the farmland are maintained; that was tested with answers read
+> from the survey itself, a best case, and it did not hold on large parcels of which only
+> a part is maintained ([results](docs/RESULTS-2.md)). Not for tendering or budgeting. Part of the [`green-inventory`](../README.md) repo.
 
 ## Goal
 
@@ -32,14 +34,16 @@ surveyor to check — not a finished inventory.
 | Term | Meaning |
 |---|---|
 | BBL, Bundesgärtnerei | The Federal Office for Buildings and Logistics manages the federal real estate; its nursery service, the Bundesgärtnerei, looks after the green spaces. The inventory records what it maintains. |
-| Standort | A site: the unit of a maintenance tender, defined by the Bundesgärtnerei. It can span several parcels or parts of them. In the data and the code: `site`. |
-| Parcel, EGRID | A parcel (Grundstück) of the official survey (Amtliche Vermessung) and its nationwide identifier, `CH` and twelve digits. The tool's input. |
+| Parcel, EGRID | **The unit of this test.** A parcel (Grundstück) of the Swiss cadastre (Amtliche Vermessung), which is its master system: one identifier everywhere — the EGRID, `CH` and twelve digits — and one outline. The tool takes an EGRID and estimates that parcel; its table is learned, its answers are read and its errors are measured per parcel. |
+| Standort | The BBL's own grouping: the ground of one maintenance contract, defined by the Bundesgärtnerei. It can span several parcels or parts of them and has no identifier or outline outside the BBL. Here it has one role: the parcels of a Standort were surveyed together, so they are never split between learning and testing. In the data and the code: `site`. |
 | Inventory, survey, element | The inventory holds what was surveyed in the field: areas (polygons) and points (trees, planters …). Each is an element; it belongs to a Standort and lies on a parcel. |
 | Care profile (Pflegeprofil), category | Every surveyed area carries one of 44 care profiles; the BBL standard says how each is maintained. They fall in nine categories: Rasen, Wiesen, Rabatten, Hecken, Gehölzflächen, Beläge, Spezielle Bepflanzungsformen (roofs), Wasserflächen, Anderes. Stage 1 estimates categories ([taxonomy](docs/BBL-TARGET-TAXONOMY.md)). |
 | Habitat map | The Habitat Map of Switzerland (Lebensraumkarte, WSL / BAFU), the public base. Two layers: the ground layer, one habitat type per polygon, and trees and shrubs (`woody` in the code). |
 | Public class | What the two layers say about a spot: one of twelve ground groups (building, sealed, garden …) under open sky, a shrub or a tree crown. 36 classes. |
 | Translation table | For every public class, the share of its ground the survey records as each category, or not at all. Learned on the surveyed parcels. |
-| Leave-out test, unit | Each Standort is left out in turn, the table learned on the others, and the left-out one estimated and compared with its survey. Standorte that share a parcel are left out together, as one unit. |
+| Kind of ground, answers | The survey covers the ground someone is responsible for maintaining. So every ground group has a kind: green (garden, lawn …) is always maintained, a river never; for paved ground, roofs, forest and farmland it differs from parcel to parcel and has to be said — a yes or no each, the answers. In the test they are read from the survey; the tool takes them on the command line, per EGRID. |
+| Declared farm land, building right | Two public layers that bear on who maintains ground: what a farm declares it works (left out of the estimate; the farmland nobody declares is asked), and a registered right of someone else to build on a parcel (Baurecht; stated). |
+| Leave-out test, unit | The parcels of each Standort are left out in turn, the table learned on the others, and the left-out ones estimated and compared with their survey. Standorte that share a parcel are left out together, as one unit: 79 parcels in 54 units. Hypothesis 1 is scored per unit, hypothesis 2 per unit and per parcel. |
 | Naive estimate | What an estimate has to beat: no public layer, every parcel gets the same m² per category per m² of parcel. |
 | Typical error | The sum of the absolute errors per unit over the surveyed sum: an area-weighted mean, not a bound. |
 | LV95 | The Swiss coordinate system (EPSG:2056), in metres. All geometry in the code; the survey files and `draft.geojson` are WGS 84. |
@@ -85,19 +89,24 @@ Run everything from this folder, with Python 3 (developed with 3.14):
 
 ```bash
 pip install -r requirements.txt
-python src/estimate.py CH838380456807                 # any EGRID; this one: Château de Prangins
-python src/estimate.py CH838380456807 --no-preview    # without the aerial image
+python src/estimate.py CH838380456807                            # any EGRID; this one: Château de Prangins
+python src/estimate.py CH838380456807 --maintained paved roofs   # … where paved areas and roofs are maintained too
+python src/estimate.py CH838380456807 --no-preview               # without the aerial image
 ```
 
 The tool looks the parcel up in the official survey, reads the habitat map's two layers
-on it, and translates them into the inventory's categories. It needs the network for a
-parcel it has not seen and for the aerial image. It prints the estimate and writes three
-files to `out/<EGRID>/`:
+on it, and translates them into the inventory's categories. A survey records the ground
+someone maintains: the green ground is counted in any case, ground a farm declares is
+left out, and paved ground, roofs, forest and the farmland no farm declares are counted
+where `--maintained` names them (any of `paved`, `roofs`, `forest`, `farmland`). Untold,
+the tool leaves them out of the total and states what each would add. One EGRID in, the
+estimate of that parcel out. It needs the network for a parcel it has not seen and for
+the aerial image. It prints the estimate and writes three files to `out/<EGRID>/`:
 
 | File | Content |
 |---|---|
-| `estimate.json` | m² per category and number of trees; with each the typical error measured on the surveyed Standorte, the range the surveyed value lay in, and whether it passed the limits. For a surveyed parcel also what the survey recorded; its estimate is then made with a table learned without its Standort |
-| `draft.geojson` | the parcel, its public polygons with the shares the survey records on such ground (one category is named only from a share of one half), shrubs, trees — WGS 84 |
+| `estimate.json` | m² per category and number of trees for the ground counted as maintained; per kind of ground what a survey records on it where it is maintained; with each the typical error measured on the surveyed Standorte, the range the surveyed value lay in, and whether it passed the limits. For a surveyed parcel also what the survey recorded; its estimate is then made with a table learned without its Standort, the answers read from its survey |
+| `draft.geojson` | the parcel, its public polygons with the shares the survey records on such ground where it is maintained (one category is named only from a share of one half) and whether the estimate counts them, declared farm land, building rights, shrubs, trees — WGS 84 |
 | `preview.jpg` | the same, filled, over the aerial image, with a legend |
 
 **Examples.** [`out/`](out/README.md) holds the results for eleven real sites of the BBL —
@@ -110,6 +119,7 @@ The other scripts repeat the learning and the tests, in this order:
 ```bash
 python src/calibrate.py        # surveyed parcels × public layers  → model/crosstabs.json, translation.json
 python src/evaluate.py         # each Standort left out in turn    → model/evaluation.json
+python src/evaluate_responsibility.py   # the same, told what is maintained → model/evaluation_responsibility.json
 python src/compare_bases.py    # habitat map against land cover    → model/base_comparison.json
 python src/holdout.py          # Standorte never seen (Vaud)       → model/holdout.json
 python src/examples.py         # the example sites, by address     → out/
@@ -118,15 +128,16 @@ python -m pytest tests         # the tests: offline, about a second
 
 | Generated file | Content |
 |---|---|
-| `model/crosstabs.json` | for each learning parcel — a surveyed federal parcel the table is learned on — the m² of every public class recorded as every category, its Standorte, its trees. The input of `evaluate.py` |
-| `model/translation.json` | the translation table: those counts summed, as m² and as shares, and the surveyed trees per public tree crown. What `estimate.py` multiplies by |
-| `model/evaluation.json` | the leave-out test: errors per category and for trees, the figures per unit, how firm the scores are. `estimate.py` copies the errors into every estimate |
+| `model/crosstabs.json` | for each learning parcel — a surveyed federal parcel the table is learned on — the m² of every public class recorded as every category, its Standorte, its trees, the year of its survey; the same counts for the part a farm declares and the part under a building right. Also the federal parcels without any element. The input of both evaluations |
+| `model/translation.json` | the translation table: those counts summed, as m² and as shares — every kind of ground at its average (hypothesis 1), and where it is maintained (hypothesis 2: what `estimate.py` multiplies by) — and the surveyed trees per public tree crown |
+| `model/evaluation.json` | the leave-out test of hypothesis 1: errors per category and for trees, the figures per unit, how firm the scores are. `estimate.py` takes the errors of the tree count from it |
+| `model/evaluation_responsibility.json` | the leave-out test of hypothesis 2: the errors with and without the answers, per kind of ground, by region and period, declared farm use, building rights. `estimate.py` copies its errors into every estimate |
 | `model/base_comparison.json`, `model/holdout.json` | the two side analyses |
 | `out/` | the examples; `examples.py` also writes `out/README.md` |
 
 Never edit a generated file: change the script and run it again.
 
-`evaluate.py` and the tests need neither network nor survey. `calibrate.py`,
+The two evaluations and the tests need neither network nor survey. `calibrate.py`,
 `compare_bases.py` and `holdout.py` read the survey from `../prototype-main/data` and the
 public services. Their answers are kept in `cache/` and never expire: with a filled cache
 `calibrate.py` runs in under a minute, from nothing it takes a few minutes. Delete the
@@ -140,12 +151,13 @@ The aerial images are not cached.
 | Investigation: labels, public data, earlier projects | done, 30 November 2026 |
 | Stage 1: estimate from public layers, from an EGRID | built, tested, reviewed. The hypothesis does not hold for a single Standort: typical error 52 % for the inventory area, 54 % for trees ([results](docs/RESULTS.md)) |
 | Stage 1b: which public base | habitat map in groups (53 %) before official land cover (67 %); neither divides the garden ([results](docs/RESULTS.md#which-public-base)) |
-| Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected, the other findings open — above all that scope has to be settled before stage 2 ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
+| Stage 1d: hypothesis 2 — what the ground is, and who is responsible for it | built and tested. Told whether paved areas, roofs, forest and farmland are maintained, the inventory area comes to 20 % and the vegetated ground to 30 %, both within the limits; paved ground and roofs miss theirs at 45 % (per parcel: 21 %, 28 %, 50 %). The green ground alone, without any answer: 14 %. Ground a farm declares or under a building right is almost never in the survey. On three Standorte never used the result did not hold: 55 %, from large parcels of which a part is maintained ([results](docs/RESULTS-2.md)) |
+| Reviews | code: findings fixed or listed as open ([review](docs/reviews/2026-11-30-code-review.md)); method: the main result confirmed, two statements corrected; its main point — scope before stage 2 — taken up by hypothesis 2, other findings open ([review](docs/reviews/2026-11-30-method-review.md), [summary](docs/RESULTS.md#after-the-method-review)) |
 | More labels: green-space registers of Zürich and Luzern | investigated, not used: 1 086 ha in care profiles of the same family, 97 % and 99.5 % of it within the BBL categories, outlines that fit the aerial image ([data sources](docs/research/DATA-SOURCES.md#city-registers-zürich-and-luzern)) |
 | Stage 1c: how exact the edges of the public base are | not started |
-| Stage 2: model on the aerial images, inside the frame of the public layers | not started |
+| Stage 2: model on the aerial images, for the mix inside the green ground | not started |
 | Stage 3: draft polygons in the schema of the main app | not started |
-| Decisions: scope per parcel, classes, estimate or polygons | open, see [results](docs/RESULTS.md#what-follows) |
+| Decisions: how to get the answers per EGRID, what to do about large parcels (a perimeter), a blind test, building rights left out | open, see [results](docs/RESULTS-2.md#what-follows) |
 
 What each stage is: [plan](docs/PLAN.md#stages).
 
@@ -155,12 +167,13 @@ What each stage is: [plan](docs/PLAN.md#stages).
 test-ml/
 ├── src/
 │   ├── config.py          # folders, addresses of the public services, sizes of the method
-│   ├── table.py           # the vocabulary: categories, public classes; the arithmetic of the table (numpy only)
+│   ├── table.py           # the vocabulary: categories, public classes, kinds of ground; the arithmetic of the table (numpy only)
 │   ├── geoadmin.py        # federal API: parcel by EGRID or at an address, features of a layer on a parcel; the cache
-│   ├── layers.py          # the two habitat layers of a parcel, on the grid
+│   ├── layers.py          # the public layers of a parcel on the grid: habitat map, declared farm land, building rights
 │   ├── survey.py          # the surveyed inventory, in Swiss coordinates and on the grid
 │   ├── calibrate.py       # 1. learns the translation table on the surveyed parcels
-│   ├── evaluate.py        # 2. tests it: each Standort left out in turn
+│   ├── evaluate.py        # 2. tests it: each Standort left out in turn (hypothesis 1)
+│   ├── evaluate_responsibility.py   # 2. the same, told which kinds of ground are maintained (hypothesis 2)
 │   ├── estimate.py        # 3. the tool: EGRID → estimate, draft polygons, preview
 │   ├── examples.py        # the examples in out/: real BBL sites, located by address
 │   ├── compare_bases.py   # side analysis: the same test with other public classes
@@ -180,22 +193,25 @@ scripts. Where to change what:
 |---|---|
 | a size of the method (grid cell, weight of the average), a limit of the requests, a service or layer | `src/config.py` |
 | how the habitat types are grouped | `ground_group` in `src/table.py`, and the list of labels in `tests/test_table.py`; then run `calibrate.py` and `evaluate.py` again. A stored table whose classes differ from the code is refused |
-| the limits of the hypothesis | `LIMIT_SUM`, `LIMIT_TYPICAL` in `src/evaluate.py`; they are set in [PLAN.md](docs/PLAN.md#hypothesis) |
+| the limits of the hypotheses | `LIMIT_SUM`, `LIMIT_TYPICAL` in `src/evaluate.py`; they are set in [PLAN.md](docs/PLAN.md#hypothesis) |
+| which ground group is which kind of ground; from what share recorded a kind counts as maintained | `KIND_OF_GROUP` in `src/table.py`; `ANSWER_THRESHOLD` in `src/config.py`; then run `calibrate.py` and both evaluations again |
 | what `estimate.json`, `draft.geojson` or the preview hold | `src/estimate.py`; then `examples.py` |
 | the example sites, the text of `out/README.md` | `SITES`, `INTRO` in `src/examples.py` |
 
 After a change that is not meant to alter the method, `python -m pytest tests` must pass
-— it also checks every link between the documents — and `python src/evaluate.py` must
-write the same `model/evaluation.json` as before (`git diff model`).
+— it also checks every link between the documents — and `python src/evaluate.py` and
+`python src/evaluate_responsibility.py` must write the same files as before
+(`git diff model`).
 
 ## Documentation
 
 In reading order:
 
-1. [docs/PLAN.md](docs/PLAN.md) — the hypothesis and its limits, how the tool works (flow
-   chart), the stages.
-2. [docs/RESULTS.md](docs/RESULTS.md) — the tests against the survey, which public base,
-   what follows.
+1. [docs/PLAN.md](docs/PLAN.md) — the two hypotheses and their limits, how the tool works
+   (flow chart), the stages.
+2. [docs/RESULTS.md](docs/RESULTS.md) — hypothesis 1: the tests against the survey, which
+   public base, what follows. [docs/RESULTS-2.md](docs/RESULTS-2.md) — hypothesis 2: the
+   same test, told which kinds of ground are maintained.
 3. [docs/reviews/](docs/reviews/) — the
    [code review](docs/reviews/2026-11-30-code-review.md): findings, fixed and open; the
    [method review](docs/reviews/2026-11-30-method-review.md): what the results allow to

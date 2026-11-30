@@ -5,6 +5,9 @@ numpy only: no network, no geometry, so it can be tested on its own.  See docs/P
     column        = "not in the inventory" or one of the inventory's nine categories
     table         = m² of every public class (row) recorded as every column: 36 × 10
     shares        = the table's rows as shares; what estimate.py multiplies by
+    kind          = who is responsible for a ground group: green ground is always maintained,
+                    a river never, the rest has to be asked (hypothesis 2)
+    answers       = per asked kind, whether it is maintained on a parcel: {'paved': True, …}
 
 On a grid, a public class is its number 1 … 36 (0: outside the parcel) and a column its
 index in COLUMNS (0: not in the inventory).
@@ -15,7 +18,7 @@ import re
 
 import numpy as np
 
-from config import CELL, PRIOR_M2
+from config import ANSWER_THRESHOLD, CELL, PRIOR_M2
 
 # The inventory's categories for areas (docs/BBL-TARGET-TAXONOMY.md).  Column 0 of every table
 # is "not in the inventory".
@@ -31,6 +34,16 @@ GROUND_GROUPS = ['building', 'green_roof', 'sealed', 'garden', 'lawn', 'grasslan
                  'cropland', 'forest', 'shrub_herb', 'water', 'river', 'other']
 WOODY_STATES = ['open', 'shrub', 'tree']
 PUBLIC_CLASSES = [f'{g}/{w}' for g in GROUND_GROUPS for w in WOODY_STATES]
+
+# Kinds of ground by who is responsible for them (docs/PLAN.md, hypothesis 2).  The survey
+# covers the ground someone maintains: green ground almost always, a river never, and for
+# the four ASKED kinds it differs from parcel to parcel.
+KIND_OF_GROUP = {'garden': 'green', 'lawn': 'green', 'shrub_herb': 'green', 'water': 'green', 'other': 'green',
+                 'sealed': 'paved', 'building': 'roofs', 'green_roof': 'roofs', 'forest': 'forest',
+                 'cropland': 'farmland', 'grassland': 'farmland', 'river': 'river'}
+KINDS = ['green', 'paved', 'roofs', 'forest', 'farmland', 'river']
+ASKED = ['paved', 'roofs', 'forest', 'farmland']
+_KIND_OF_CLASS = np.array([KIND_OF_GROUP[g] for g in GROUND_GROUPS for _ in WOODY_STATES])
 
 _CODE = re.compile(r'[\d.]+')
 
@@ -117,6 +130,65 @@ def shares_from(tab: np.ndarray, prior_m2: float = PRIOR_M2) -> np.ndarray:
         return group_shares
     parent = np.repeat(group_shares, len(WOODY_STATES), axis=0)   # for every class, the shares of its group
     return (tab + prior_m2 * parent) / (tab.sum(axis=1, keepdims=True) + prior_m2)
+
+
+def sum_tables(records: list[dict], key: str = 'crosstab') -> np.ndarray:
+    """The tables of several parcels added up (records of model/crosstabs.json).  `key`
+    names the table: 'crosstab' for all ground, 'farmed' or 'building_right' for a part
+    of the parcel, which is None where the parcel has no such part."""
+    empty = np.zeros((len(PUBLIC_CLASSES), len(COLUMNS)))
+    return np.sum([np.asarray(r[key], float) if r.get(key) else empty for r in records], axis=0)
+
+
+def kind_rows(kind: str) -> np.ndarray:
+    """Which of the 36 public classes belong to a kind of ground: a boolean mask."""
+    return _KIND_OF_CLASS == kind
+
+
+def answers_from(tab: np.ndarray, threshold: float = ANSWER_THRESHOLD) -> dict:
+    """Whether each asked kind is maintained, read from the table of surveyed ground — of a
+    parcel, or of the parcels of a Standort together:
+    yes where at least `threshold` of the public ground of that kind is recorded.  In the
+    test this stands in for the answer a person would give."""
+    tab = np.asarray(tab, float)
+    out = {}
+    for kind in ASKED:
+        rows = tab[kind_rows(kind)]
+        out[kind] = bool(rows.sum() > 0 and rows[:, 1:].sum() >= threshold * rows.sum())
+    return out
+
+
+def maintained(answers: dict) -> np.ndarray:
+    """Which of the 36 public classes are maintained under the given answers: green
+    ground always, a river never, an asked kind where its answer is yes."""
+    mask = kind_rows('green')
+    for kind in ASKED:
+        if answers.get(kind):
+            mask = mask | kind_rows(kind)
+    return mask
+
+
+def table_where_maintained(tabs: list, answers: list[dict]) -> np.ndarray:
+    """The sum of several tables (one per parcel, or per Standort), with every asked kind
+    counted only where it is maintained.  Its shares say what the survey records on
+    a kind of ground where someone is responsible for it."""
+    total = np.zeros((len(PUBLIC_CLASSES), len(COLUMNS)))
+    for tab, a in zip(tabs, answers):
+        rows = maintained(a)
+        total[rows] += np.asarray(tab, float)[rows]
+    return total
+
+
+def shares_where_maintained(tabs: list, always: tuple = (), threshold: float = ANSWER_THRESHOLD,
+                            prior_m2: float = PRIOR_M2) -> np.ndarray:
+    """The shares of the table learned on several tables (one per parcel, or per Standort), every asked
+    kind only where it is maintained — by the answers read from each table.  A kind named
+    in `always` counts as maintained everywhere, whatever its table says.
+
+    To leave out the ground a farm declares, pass the tables without it.
+    """
+    answers = [{**answers_from(t, threshold), **{k: True for k in always}} for t in tabs]
+    return shares_from(table_where_maintained(tabs, answers), prior_m2)
 
 
 class VocabularyError(RuntimeError):

@@ -10,7 +10,7 @@ import numpy as np
 from rasterio import features
 from rasterio.transform import from_origin
 
-from config import CELL, GROUND_LAYER, WOODY_LAYER
+from config import CELL, FARM_LAYER, GROUND_LAYER, PARCEL_LAYER, WOODY_LAYER
 from geoadmin import features_in_parcel
 from table import GROUND_GROUPS, WOODY_STATES, ground_group, woody_state
 
@@ -30,6 +30,20 @@ def public_layers(parcel_geom) -> tuple[list[dict], list[dict]]:
 def public_trees(woody: list[dict], parcel_geom) -> list[dict]:
     """Tree crowns of the public layer that stand on the parcel: crown centre inside."""
     return [f for f in woody if f['state'] == 'tree' and parcel_geom.contains(f['full'].representative_point())]
+
+
+def declared_farm_land(parcel_geom) -> list:
+    """The parts of the parcel a farm declares it works (one geometry per declared
+    area, clipped to the parcel): ground a farmer looks after, not a gardener."""
+    return [f['inside'] for f in features_in_parcel(FARM_LAYER, parcel_geom)]
+
+
+def building_rights(parcel_geom) -> list:
+    """The parts of the parcel under a registered building right (Baurecht): someone
+    else's right to build there.  They are objects of the parcel layer with an EGRID of
+    their own, lying on top of the parcel."""
+    return [f['inside'] for f in features_in_parcel(PARCEL_LAYER, parcel_geom)
+            if str(f['props'].get('realestate_type')).startswith('SelbstRecht.Baurecht')]
 
 
 class Grid(NamedTuple):
@@ -56,6 +70,11 @@ def burn(shapes, transform, shape) -> np.ndarray:
     if not shapes:
         return np.zeros(shape, 'uint8')
     return features.rasterize(shapes, out_shape=shape, transform=transform, fill=0, dtype='uint8')
+
+
+def on_grid(geoms: list, grid: 'Grid') -> np.ndarray:
+    """True in the cells of the parcel that lie in any of the geometries."""
+    return burn([(g, 1) for g in geoms], grid.transform, grid.shape).astype(bool) & grid.mask
 
 
 def public_class_grid(parcel_geom, ground: list[dict], woody: list[dict]) -> Grid:

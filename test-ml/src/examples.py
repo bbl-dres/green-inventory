@@ -10,7 +10,8 @@ out/<EGRID>/ for each site and the overview out/README.md.
 
 A site often lies on several parcels: only the one under the address is shown.  Where a
 parcel is surveyed, the tool estimates it with a table learned without its Standort, so
-estimate and survey can be compared.
+estimate and survey can be compared: which kinds of ground are maintained is then read
+from the survey.
 """
 from __future__ import annotations
 
@@ -48,13 +49,20 @@ Vaud and Ticino. Each was located by its address through the federal search serv
 parcel under that point is the one shown. A site often lies on several parcels, and
 whether the whole parcel is federal ground was not checked.
 
-**How to read it.** «Estimated» is what the tool expects a field survey to record;
-«surveyed» is what the survey did record, where there is one. A surveyed parcel is
-estimated with a table learned without its own Standort, so the two columns are a fair
-comparison. No figure passed the limits of [PLAN.md](../docs/PLAN.md): for a single
-parcel the typical error is about half ([RESULTS.md](../docs/RESULTS.md)). The gaps
-below show why — the public layers do not know how much of a parcel the Bundesgärtnerei
-looks after.
+**How to read it.** A survey records the ground someone is responsible for maintaining.
+The **green ground** — garden, lawn — almost always is, so its column needs no further
+knowledge: it is what a survey would record there, typically within 14 %. For **paved
+ground, roofs, forest and the farmland no farm declares** it differs from parcel to
+parcel, and nobody has said for these; the columns «+ if maintained» give what each would
+add. Ground a farm declares it works is left out by itself, and the area under a building
+right is stated: on surveyed parcels such ground is almost never in the survey.
+
+Six of the parcels are surveyed. For those the tool reads from the survey of the parcel
+which kinds are maintained — as a person would say it — and estimates with a table that
+has not seen their Standort; «estimated» then stands beside «surveyed». For the others
+«estimated» is the green ground alone. On a large parcel of which only a part is
+maintained no estimate here is to be trusted. The measured errors:
+[RESULTS-2.md](../docs/RESULTS-2.md).
 
 Each folder holds `estimate.json`, `draft.geojson` and `{PREVIEW}`; the
 [README](../README.md#use) says what is in them.
@@ -64,13 +72,18 @@ Each folder holds `estimate.json`, `draft.geojson` and `{PREVIEW}`; the
 def row(site: str, kind: str, s: dict) -> str:
     """The line of a site in the table of out/README.md, from its estimate.json (`s`)."""
     p, pl, est, sv = s['parcel'], s['public_layers'], s['estimate'], s.get('surveyed')
-    ground = sorted(pl['ground_m2'].items(), key=lambda kv: -kv[1])
-    total = sum(v for _, v in ground) or 1.0
-    mix = ', '.join(f'{k} {100 * v / total:.0f} %' for k, v in ground[:3] if v / total >= 0.05)
+    kinds = est['if_maintained']
+    adds = lambda k: m2(kinds[k]['inventory_m2']['value']) if k in kinds else '–'
+    stated = s['responsibility']['source'] != 'not stated'
+    yes = ', '.join(k for k, v in s['responsibility']['maintained'].items() if v) or 'none'
+    aside = '<br>'.join(f'{m2(pl[key])} m² {what}' for key, what in (('declared_by_a_farm_m2', 'declared by a farm'),
+                                                                     ('under_a_building_right_m2', 'under a building right'))
+                        if pl[key] >= 0.5) or '–'
     e = s['egrid']
-    return (f'| [{site}]({e}/{PREVIEW}) | {kind} | {p["municipality"]} {p["number"]}, {p["canton"]}<br>[`{e}`]({e}/) '
-            f'| {m2(p["area_m2"])} | {mix} | {m2(est["inventory_total_m2"]["value"])} '
-            f'| {m2(sv["inventory_total_m2"]) if sv else "—"} | {est["trees"]["value"]:.0f} | {sv["trees"] if sv else "—"} |')
+    return (f'| [{site}]({e}/{PREVIEW})<br>{kind} | {p["municipality"]} {p["number"]}, {p["canton"]}<br>[`{e}`]({e}/) '
+            f'| {m2(p["area_m2"])} | {adds("green")} | {adds("paved")} | {adds("roofs")} | {adds("forest")} | {adds("farmland")} | {aside} '
+            f'| {yes if stated else "not stated"} | {m2(est["inventory_total_m2"]["value"])} '
+            f'| {m2(sv["inventory_total_m2"]) if sv else "–"} |')
 
 
 def main() -> None:
@@ -95,11 +108,12 @@ def main() -> None:
               f'estimated {m2(s["estimate"]["inventory_total_m2"]["value"]):>7s}  '
               f'surveyed {m2(sv["inventory_total_m2"]) if sv else "—":>7s}')
 
-    head = ('| Site | Ground | Parcel | Area m² | Public layers | Inventory m², estimated | surveyed '
-            '| Trees, estimated | surveyed |\n|---|---|---|---:|---|---:|---:|---:|---:|')
-    (OUT / 'README.md').write_text(INTRO + '\n' + head + '\n' + '\n'.join(rows) +
-                                   '\n\nAerial images © swisstopo. Habitat map: WSL / BAFU. Parcels: Amtliche Vermessung.\n',
-                                   encoding='utf-8', newline='\n')
+    head = ('| Site | Parcel | Area m² | Green ground: inventory m² | + if paved ground is maintained | + if roofs are '
+            '| + if forest is | + if farmland no farm declares is | Left out or noted | Maintained beside the green ground | Estimated m² | Surveyed m² |\n'
+            '|---|---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|')
+    credits = ('Aerial images © swisstopo. Habitat map: WSL / BAFU. Parcels and building rights: Amtliche Vermessung. '
+               'Farm use: cantons / BLW.')
+    (OUT / 'README.md').write_text(f'{INTRO}\n{head}\n' + '\n'.join(rows) + f'\n\n{credits}\n', encoding='utf-8', newline='\n')
     print(f'\n{len(rows)} sites written to {OUT}')
     if failed:
         sys.exit(f'failed: {", ".join(failed)}')

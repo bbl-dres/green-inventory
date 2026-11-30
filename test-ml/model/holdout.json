@@ -2,11 +2,21 @@
  "summary": {
   "standorte": 3,
   "inventory_total": {
-   "typical_error": 0.3811,
-   "sum_error": 0.2919
+   "typical_error": 0.5498,
+   "sum_error": 0.5466
+  },
+  "inventory_total_untold": {
+   "typical_error": 0.6384,
+   "sum_error": -0.617
+  },
+  "vegetation": {
+   "typical_error": 0.5087
+  },
+  "paved_and_roofs": {
+   "typical_error": 0.5701
   },
   "grass": {
-   "typical_error": 0.4525
+   "typical_error": 0.5553
   },
   "trees": {
    "typical_error": 0.28
@@ -23,8 +33,21 @@
     "CH374581728395"
    ],
    "parcel_area_m2": 512385,
+   "maintained": {
+    "CH308145728314": [
+     "farmland"
+    ],
+    "CH268183457288": [
+     "forest"
+    ],
+    "CH374581728395": [
+     "forest",
+     "farmland"
+    ]
+   },
    "inventory_surveyed_m2": 46680,
-   "inventory_estimated_m2": 65231,
+   "inventory_estimated_m2": 80752,
+   "inventory_estimated_untold_m2": 2025,
    "categories_surveyed_m2": {
     "Rasen": 12648,
     "Wiesen": 10815,
@@ -37,15 +60,15 @@
     "Anderes": 46
    },
    "categories_estimated_m2": {
-    "Rasen": 2092,
-    "Wiesen": 11342,
-    "Rabatten": 684,
-    "Hecken": 2892,
-    "Gehölzflächen": 37273,
-    "Beläge": 6884,
-    "Spezielle Bepflanzungsformen": 2858,
-    "Wasserflächen": 11,
-    "Anderes": 1195
+    "Rasen": 6364,
+    "Wiesen": 33305,
+    "Rabatten": 916,
+    "Hecken": 2064,
+    "Gehölzflächen": 22880,
+    "Beläge": 7703,
+    "Spezielle Bepflanzungsformen": 1036,
+    "Wasserflächen": 56,
+    "Anderes": 6429
    },
    "trees_surveyed": 188,
    "trees_estimated": 215.1,
@@ -60,8 +83,20 @@
     "CH598390854518"
    ],
    "parcel_area_m2": 11076,
+   "maintained": {
+    "CH356083714569": [
+     "paved",
+     "roofs",
+     "forest"
+    ],
+    "CH598390854518": [
+     "paved",
+     "farmland"
+    ]
+   },
    "inventory_surveyed_m2": 9019,
-   "inventory_estimated_m2": 5575,
+   "inventory_estimated_m2": 8894,
+   "inventory_estimated_untold_m2": 5225,
    "categories_surveyed_m2": {
     "Rasen": 475,
     "Wiesen": 5527,
@@ -74,15 +109,15 @@
     "Anderes": 0
    },
    "categories_estimated_m2": {
-    "Rasen": 300,
-    "Wiesen": 2933,
-    "Rabatten": 150,
-    "Hecken": 176,
-    "Gehölzflächen": 473,
-    "Beläge": 547,
-    "Spezielle Bepflanzungsformen": 376,
+    "Rasen": 327,
+    "Wiesen": 3677,
+    "Rabatten": 147,
+    "Hecken": 220,
+    "Gehölzflächen": 835,
+    "Beläge": 1402,
+    "Spezielle Bepflanzungsformen": 1491,
     "Wasserflächen": 1,
-    "Anderes": 621
+    "Anderes": 794
    },
    "trees_surveyed": 14,
    "trees_estimated": 2.8,
@@ -96,8 +131,16 @@
     "CH614515839855"
    ],
    "parcel_area_m2": 132203,
+   "maintained": {
+    "CH614515839855": [
+     "paved",
+     "roofs",
+     "farmland"
+    ]
+   },
    "inventory_surveyed_m2": 21484,
-   "inventory_estimated_m2": 28905,
+   "inventory_estimated_m2": 29724,
+   "inventory_estimated_untold_m2": 22308,
    "categories_surveyed_m2": {
     "Rasen": 10697,
     "Wiesen": 2480,
@@ -110,15 +153,15 @@
     "Anderes": 0
    },
    "categories_estimated_m2": {
-    "Rasen": 3010,
-    "Wiesen": 16665,
-    "Rabatten": 1138,
-    "Hecken": 971,
-    "Gehölzflächen": 1531,
-    "Beläge": 2304,
-    "Spezielle Bepflanzungsformen": 346,
-    "Wasserflächen": 121,
-    "Anderes": 2819
+    "Rasen": 3076,
+    "Wiesen": 15576,
+    "Rabatten": 1132,
+    "Hecken": 913,
+    "Gehölzflächen": 1547,
+    "Beläge": 3379,
+    "Spezielle Bepflanzungsformen": 1413,
+    "Wasserflächen": 123,
+    "Anderes": 2565
    },
    "trees_surveyed": 33,
    "trees_estimated": 60.5,

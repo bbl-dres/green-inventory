@@ -31,6 +31,7 @@ def load_survey() -> dict:
         polys       surveyed areas: geom, cat (a category), site, parcel
         points      every point element: x, y, tree (bool), count (pieces it stands for), site, parcel
         parcels     attributes of the parcels of the data set
+        sites       attributes of the Standorte, by their id
         poly_index  spatial index over `polys`
     `site` is the id of the Standort an element belongs to, `parcel` the id of the parcel
     it lies on; either can be None.
@@ -57,6 +58,7 @@ def load_survey() -> dict:
                        'site': p.get('site_fid'), 'parcel': p.get('parcel_fid')})
     return {'polys': polys, 'points': points,
             'parcels': [f['properties'] for f in _read('land_parcels.geojson')['features']],
+            'sites': {f['properties']['fid']: f['properties'] for f in _read('sites.geojson')['features']},
             'poly_index': STRtree([q['geom'] for q in polys])}
 
 
