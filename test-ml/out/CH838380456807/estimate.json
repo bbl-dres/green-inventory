@@ -7,6 +7,7 @@
   "area_m2": 24517.2
  },
  "public_layers": {
+  "vocabulary": "The input of the estimate, in the words of the Habitat Map of Switzerland: «Garten», «Versiegelt / Verkehr» … are groups of its habitat types, not classes of the BBL standard. The BBL classes are under estimate.",
   "ground_m2": {
    "Gebäude": 1575.2,
    "Versiegelt / Verkehr": 3300.8,
@@ -19,140 +20,352 @@
   "under_tree_crowns_m2": 7784.2,
   "trees": 91,
   "ground_layer_coverage": 0.9999,
-  "without_outline_m2": 1594.4
+  "without_outline_m2": 1594.4,
+  "declared_by_a_farm_m2": 0.0,
+  "under_a_building_right_m2": 0.0
+ },
+ "responsibility": {
+  "source": "not stated",
+  "maintained": {
+   "paved": false,
+   "roofs": false,
+   "forest": false,
+   "farmland": false
+  },
+  "always": [
+   "green"
+  ]
  },
  "estimate": {
   "inventory_total_m2": {
-   "value": 17536.9,
-   "typical_error": 0.5234,
-   "range": [
-    9873.3,
-    24551.6
-   ],
-   "range_80": [
-    5208.5,
-    40738.2
-   ],
+   "value": 15856.4,
+   "typical_error": null,
+   "range": null,
+   "range_80": null,
    "reliable": false
   },
-  "not_recorded_m2": 6980.2,
+  "not_recorded_m2": 2859.2,
   "categories_m2": {
    "Rasen": {
-    "value": 3304.7,
-    "typical_error": 0.9028,
-    "range": [
-     0.0,
-     3149.4
-    ],
-    "range_80": [
-     0.0,
-     10760.2
-    ],
+    "value": 3278.3,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Wiesen": {
-    "value": 6740.8,
-    "typical_error": 0.7385,
-    "range": [
-     0.0,
-     7239.6
-    ],
-    "range_80": [
-     0.0,
-     11344.7
-    ],
+    "value": 6649.8,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Rabatten": {
-    "value": 1179.9,
-    "typical_error": 0.8587,
-    "range": [
-     51.9,
-     2481.4
-    ],
-    "range_80": [
-     0.0,
-     6811.7
-    ],
+    "value": 1121.0,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Hecken": {
-    "value": 978.6,
-    "typical_error": 0.8024,
-    "range": [
-     0.0,
-     1031.5
-    ],
-    "range_80": [
-     0.0,
-     3036.6
-    ],
+    "value": 915.6,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Gehölzflächen": {
-    "value": 2568.5,
-    "typical_error": 1.0402,
-    "range": [
-     272.3,
-     6218.3
-    ],
-    "range_80": [
-     0.0,
-     9665.2
-    ],
+    "value": 2129.5,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Beläge": {
-    "value": 2442.1,
-    "typical_error": 0.9974,
-    "range": [
-     593.4,
-     5318.8
-    ],
-    "range_80": [
-     34.2,
-     6427.5
-    ],
+    "value": 1641.3,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Spezielle Bepflanzungsformen": {
-    "value": 216.5,
-    "typical_error": 1.5786,
-    "range": [
-     0.0,
-     69.7
-    ],
-    "range_80": [
-     0.0,
-     798.9
-    ],
+    "value": 16.5,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Wasserflächen": {
-    "value": 63.5,
-    "typical_error": 0.9674,
-    "range": [
-     0.0,
-     0.0
-    ],
-    "range_80": [
-     0.0,
-     81.0
-    ],
+    "value": 63.1,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
    },
    "Anderes": {
-    "value": 42.2,
-    "typical_error": 2.2122,
-    "range": [
-     0.0,
-     0.0
-    ],
-    "range_80": [
-     0.0,
-     2.1
-    ],
+    "value": 41.4,
+    "typical_error": null,
+    "range": null,
+    "range_80": null,
     "reliable": false
+   }
+  },
+  "profiles_m2": {
+   "Rasen": {
+    "Gebrauchsrasen kleinflächig": {
+     "value": 2056.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Gebrauchsrasen grossflächig": {
+     "value": 390.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Blumenrasen": {
+     "value": 831.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Wiesen": {
+    "Blumenwiese kleinflächig": {
+     "value": 3989.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Blumenwiese grossflächig": {
+     "value": 2631.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Feuchtwiese": {
+     "value": 1.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Saumvegetation / Säume von Hecken": {
+     "value": 28.5,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Rabatten": {
+    "Wechselflor": {
+     "value": 29.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Beetrosen": {
+     "value": 8.5,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Moorbeet": {
+     "value": 26.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Staudenmischpflanzung, extensiv": {
+     "value": 452.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Staudenmischpflanzung, intensiv": {
+     "value": 599.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Ruderalfläche": {
+     "value": 5.2,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Hecken": {
+    "Formhecke, Höhe unter 1.5 m": {
+     "value": 180.6,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Formhecke, Höhe über 1.5 m": {
+     "value": 107.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Wildhecke": {
+     "value": 627.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Gehölzflächen": {
+    "Gehölzrabatte": {
+     "value": 341.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Bodendecker": {
+     "value": 190.6,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Gehölzrabatte mit Bodendecker": {
+     "value": 1313.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Parkwald": {
+     "value": 273.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Wald": {
+     "value": 10.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Beläge": {
+    "Asphaltbelag": {
+     "value": 113.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Betonplatten, Verbund-, Natursteine": {
+     "value": 515.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Chaussierung": {
+     "value": 753.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Rasengittersteine": {
+     "value": 74.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Holzhäckselbelag": {
+     "value": 10.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Geröllstreifen und Bollensteine": {
+     "value": 173.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Naturstein-Pflästerung": {
+     "value": 1.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Spezielle Bepflanzungsformen": {
+    "Dachbegrünung, extensive Staudenmischsaat": {
+     "value": 12.5,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Flachdach ohne Bewuchs": {
+     "value": 0.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Steildach": {
+     "value": 2.7,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Wasserflächen": {
+    "Gewässer, ruhend, naturnah": {
+     "value": 53.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Brunnen": {
+     "value": 9.2,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Anderes": {
+    "Anderes": {
+     "value": 41.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
    }
   },
   "trees": {
@@ -166,12 +379,121 @@
     42.5,
     292.4
    ],
-   "reliable": false
+   "reliable": false,
+   "scope": "every public tree crown on the parcel, whatever ground is counted as maintained"
+  },
+  "if_maintained": {
+   "green": {
+    "public_m2": 18715.8,
+    "counted_as_maintained": true,
+    "beyond_what_the_table_has_seen": false,
+    "inventory_m2": {
+     "value": 15856.4,
+     "typical_error": 0.1449,
+     "range": [
+      12098.4,
+      17505.5
+     ],
+     "range_80": [
+      4376.4,
+      18092.2
+     ],
+     "reliable": true
+    },
+    "measured_on_parcels": 68,
+    "categories_m2": {
+     "Rasen": 3278.3,
+     "Wiesen": 6649.8,
+     "Rabatten": 1121.0,
+     "Hecken": 915.6,
+     "Gehölzflächen": 2129.5,
+     "Beläge": 1641.3,
+     "Spezielle Bepflanzungsformen": 16.5,
+     "Wasserflächen": 63.1,
+     "Anderes": 41.4
+    }
+   },
+   "paved": {
+    "public_m2": 3300.8,
+    "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": false,
+    "inventory_m2": {
+     "value": 2263.6,
+     "typical_error": 0.392,
+     "range": [
+      1847.1,
+      3433.9
+     ],
+     "range_80": [
+      1136.3,
+      3501.8
+     ],
+     "reliable": true
+    },
+    "measured_on_parcels": 32,
+    "categories_m2": {
+     "Rasen": 29.2,
+     "Wiesen": 84.3,
+     "Rabatten": 45.9,
+     "Hecken": 41.4,
+     "Gehölzflächen": 43.0,
+     "Beläge": 1993.1,
+     "Spezielle Bepflanzungsformen": 22.6,
+     "Wasserflächen": 1.3,
+     "Anderes": 2.9
+    }
+   },
+   "roofs": {
+    "public_m2": 1575.2,
+    "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": false,
+    "inventory_m2": {
+     "value": 998.4,
+     "typical_error": 0.4994,
+     "range": [
+      643.0,
+      1428.8
+     ],
+     "range_80": [
+      458.3,
+      1889.0
+     ],
+     "reliable": false
+    },
+    "measured_on_parcels": 16,
+    "categories_m2": {
+     "Wiesen": 32.6,
+     "Rabatten": 6.7,
+     "Gehölzflächen": 43.9,
+     "Beläge": 122.3,
+     "Spezielle Bepflanzungsformen": 792.4
+    }
+   },
+   "forest": {
+    "public_m2": 925.4,
+    "counted_as_maintained": false,
+    "beyond_what_the_table_has_seen": false,
+    "inventory_m2": {
+     "value": 913.8,
+     "typical_error": 0.0087,
+     "range": null,
+     "range_80": null,
+     "reliable": true
+    },
+    "measured_on_parcels": 7,
+    "categories_m2": {
+     "Rasen": 8.2,
+     "Wiesen": 73.6,
+     "Hecken": 52.9,
+     "Gehölzflächen": 762.7,
+     "Beläge": 16.3
+    }
+   }
   }
  },
- "reading": "typical_error: sum of the absolute errors over the surveyed sum when each Standort is left out in turn — an area-weighted mean, not a bound. range: in half of the left-out Standorte the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md.",
+ "warnings": [],
+ "reading": "typical_error: sum of the absolute errors over the surveyed sum when every surveyed parcel is estimated with a table that has not seen it — an area-weighted mean, not a bound. range: for half of those parcels the surveyed value lay in this range around such an estimate; range_80: in four fifths of them. reliable: passed the limits of docs/PLAN.md, and the parcel holds no more of the ground counted than the table has seen (see warnings). The total and the categories carry these only where it is known which kinds of ground are maintained; the test took that from the survey, so they are a best case. if_maintained: per kind of ground, what a survey records on it where someone maintains it.",
  "model": {
-  "created": "2026-11-30",
   "learned_on": {
    "parcels": 79,
    "standorte": 60,
@@ -180,8 +502,9 @@
   }
  },
  "sources": [
-  "Parcel: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)",
+  "Parcel and building rights: Amtliche Vermessung (api3.geo.admin.ch, ch.swisstopo-vd.stand-oerebkataster)",
   "Habitats, trees and shrubs: Habitat Map of Switzerland v1.2, WSL / BAFU",
+  "Declared farm use: cantons / BLW (ch.blw.landwirtschaftliche-nutzungsflaechen)",
   "Aerial image: © swisstopo"
  ]
 }

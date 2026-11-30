@@ -263,7 +263,10 @@ separate code, from `model/crosstabs.json`, the survey files and the cache.
 | 12 | reproduces: 96 % and + 29 % with the tool's table |
 
 Since corrected in [RESULTS.md](../RESULTS.md): the figure of finding 12 and the explanation
-of finding 2. The other findings are open.
+of finding 2. Findings 1, 3 and 5 were taken up by a second hypothesis, written and
+committed before its test: what the ground is, and who is responsible for it
+([RESULTS-2.md](../RESULTS-2.md)). It reports by region and by period of survey (findings
+3 and 4). The other findings are open.
 
 ## Not verified
 

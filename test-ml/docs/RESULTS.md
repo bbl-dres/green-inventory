@@ -5,8 +5,9 @@ a parcel from two public layers and a translation table learned on the surveyed 
 The figures are those after the [code review](reviews/2026-11-30-code-review.md), which
 corrected the retrieval of the public layers and made the test stricter. A
 [method review](reviews/2026-11-30-method-review.md) has examined them since: what it
-corrected here and what it leaves open is [at the end](#after-the-method-review). Terms:
-[README](../README.md#terms).
+corrected here and what it leaves open is [at the end](#after-the-method-review). What
+this test showed to be missing — who maintains which ground — is the subject of a second
+hypothesis: [RESULTS-2.md](RESULTS-2.md). Terms: [README](../README.md#terms).
 
 **In short.** The hypothesis does not hold for a single Standort: the estimate of the
 inventory area is typically off by half. Two things cause it. No public layer says which
@@ -26,7 +27,7 @@ them unreliable.
   Switzerland v1.2, ground layer and trees and shrubs.
 - **Test:** each Standort left out in turn, the table learned on the others, the left-out
   one estimated and compared with its survey. Standorte that share a parcel are left out
-  together, which gives 54 units (`python src/evaluate.py`, stored in
+  together, which gives 54 units (`python -m greeninv.evaluate.leave_out`, stored in
   `model/evaluation.json`).
 
 ## Against the limits of the plan
@@ -148,9 +149,13 @@ The same per habitat type of the map: [DATA-SOURCES.md](research/DATA-SOURCES.md
 
 ## Standorte the table has never seen
 
+> The figures of this section are those of the tool of hypothesis 1. `evaluate/holdout.py` now
+> runs the tool as it stands; its present result is in
+> [RESULTS-2.md](RESULTS-2.md#standorte-the-table-has-never-seen).
+
 The three Standorte in canton Vaud were not used for learning: the data set holds no
 parcels for them. Their parcels were found through the official survey
-(`python src/holdout.py`) and estimated with the stored table. Another region, never
+(`python -m greeninv.evaluate.holdout`) and estimated with the stored table. Another region, never
 seen: the nearest thing to an unsurveyed parcel that can still be checked.
 
 | Standort | Parcels | Inventory surveyed | Estimated | | Trees surveyed | Estimated |
@@ -168,7 +173,7 @@ estimate of 3 010 m², with Wiesen the other way round.
 ## Which public base
 
 The same leave-out test with other public classes on the same 79 parcels
-(`python src/compare_bases.py`; the shares lean on the average at one level here, so the
+(`python -m greeninv.evaluate.compare_bases`; the shares lean on the average at one level here, so the
 figures differ by a point from the table above).
 
 | Typical error | Classes met | Inventory total | Grass | Woody | Beläge | Rabatten | Roofs |
@@ -200,7 +205,7 @@ What the survey records on each value of the land cover:
 ## What the tool delivers today
 
 ```
-python src/estimate.py CH838380456807
+python -m greeninv CH838380456807
 ```
 
 For the parcel of the Château de Prangins (24 517 m², not surveyed) it reports 18 635 m²
@@ -288,13 +293,18 @@ more with separate code.
 **Corrected in this document.** The explanation of the tree count; the figure for «learned
 in Bern, applied elsewhere» (96 % and + 29 %, not 99 % and + 31 %); what stage 2 can reach.
 
+**Taken up by hypothesis 2** ([RESULTS-2.md](RESULTS-2.md)):
+
+| Finding | What it says | Now |
+|---|---|---|
+| Scope before stage 2 | the total fails on what is recorded, not on what the ground is; no image shows that | told what is maintained, the total is at 20 % |
+| Two targets in one total | vegetation alone is at 42 %, paved ground and roofs at 111 %: the hypothesis would be better stated in two parts | judged apart: 30 % and 45 % |
+| Region | 40 % in the Bern agglomeration, 123 % on six units elsewhere; the tool prints one error for any parcel | with the answers 22 % and 14 % |
+
 **Open** — findings that change how the result should be read, not yet worked in:
 
 | Finding | What it says |
 |---|---|
-| Scope before stage 2 | the total fails on what is recorded, not on what the ground is; no image shows that |
-| Two targets in one total | vegetation alone is at 42 %, paved ground and roofs at 111 %: the hypothesis would be better stated in two parts |
-| Region | 40 % in the Bern agglomeration, 123 % on six units elsewhere; the tool prints one error for any parcel |
 | Year of survey | the older surveys record far more of the paved ground and roofs (about half to two thirds in 2013–2016, a sixth in 2022–2025): a change of rule or another kind of site, the data cannot tell |
 | Evidence for the «frame» | fields rest on two Standorte, and half of the public forest is in the inventory |
 | Public base | on 54 units no base is distinguishable from another beyond chance |

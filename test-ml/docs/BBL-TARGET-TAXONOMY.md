@@ -156,7 +156,7 @@ Two polygons carry no profile.
 
 | Used | Classes | Built from |
 |---|---|---|
-| Stage 1 ([RESULTS.md](RESULTS.md)) | the nine categories as they are | – |
+| Stage 1 ([RESULTS.md](RESULTS.md), [RESULTS-2.md](RESULTS-2.md)) | the nine categories as they are; the profiles within them by the average mix, which per parcel is no estimate ([measured](RESULTS-2.md#per-care-profile)) | – |
 | Proposed for a model on the aerial images | grass (18.79 ha, 46.4 %), paved (8.00 ha), woody (6.18 ha), roofs (3.12 ha), beds (1.98 ha), hedges (1.50 ha) | Rasen + Wiesen; Beläge; Gehölzflächen; Spezielle Bepflanzungsformen; Rabatten; Hecken |
 | Afterwards, by rule or by a person | profile within the class | height for Formhecken; size and mower access, planting and regime for the rest |
 

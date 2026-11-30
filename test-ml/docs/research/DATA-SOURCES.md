@@ -87,8 +87,7 @@ centimetre.
 | Gartenanlage | the land cover's one kind for gardens, parks, lawns and shrubs around buildings |
 | Einzelobjekt | single object of the survey: wall, stairs, fountain, narrow path, underground building |
 | Lebensraumkarte | the Habitat Map of Switzerland; TypoCH is its classification; Gehölze, Einzelbaum, Gebüsch are woody plants, single tree, shrub |
-| Standort | a site of the inventory: the unit of a maintenance tender. It has no legal boundary and may span several parcels and parts of parcels |
-| Pflegeprofil, Kategorie | care profile and its category in the BBL *Standard Grünflächenunterhalt*: the target classes |
+| Standort, Pflegeprofil, Kategorie | terms of the inventory, not of the public data: defined in the [README](../../README.md#terms) |
 | Nutzungsfläche, Nutzungsplanung | an area a farm declares with its use; land-use planning, whose Grundnutzung is the zone of a parcel |
 | ÖREB-Kataster | cadastre of the public-law restrictions on landownership |
 | Gemeinde, Kanton, Bund | municipality, canton, Confederation |
@@ -96,9 +95,9 @@ centimetre.
 
 ## Recipes and pitfalls
 
-The working code is the reference: [`src/geoadmin.py`](../../src/geoadmin.py) (parcel,
+The working code is the reference: [`src/greeninv/data/geoadmin.py`](../../src/greeninv/data/geoadmin.py) (parcel,
 `identify` in tiles and pages, cache, recovery of missing geometries) and
-[`src/landcover.py`](../../src/landcover.py) (WFS). The recipes are the same requests
+[`src/greeninv/data/landcover.py`](../../src/greeninv/data/landcover.py) (WFS). The recipes are the same requests
 without the safety net. **Test box** throughout: the bounding box of parcel
 `CH509835704608`, a federal parcel in Köniz —
 `2598608,1197396,2598808,1197565` in LV95, about `7.420,46.927,7.424,46.930` in WGS 84.
@@ -139,7 +138,7 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 | Where | Pitfall | What to do |
 |---|---|---|
 | `identify` | The largest polygons — the road surface of a whole town, a river — come back with `"geometry": null` (one of the 46 ground features in the test box). A tool that skips them leaves holes: 1.7 % of the learning area, up to 19 % of a parcel ([review, finding 1](../reviews/2026-11-30-code-review.md#1-polygons-without-geometry)) | In a layer that tiles the ground they cover what no other polygon covers: `geoadmin.features_in_parcel(…, fill_gaps=True)` asks at a point inside each uncovered part |
-| `identify` | About 200 features per request at most, whatever `limit` asks for (a request for 500 returned 201) | Small boxes (the tool uses tiles of 120 m); page with `limit` and `offset` until a page is short; drop ids seen before |
+| `identify` | About 200 features per request at most, whatever `limit` asks for (a request for 500 returned 201). Paging on with `offset` is not reliable: the order is not stable, so pages overlap and leave features out (475 of 556 in one case of the sister project landcover-survey) | Small boxes (the tool uses tiles of 120 m), and split a box that comes back full into four until every request is a single page: `geoadmin._identify_tile` |
 | `identify` | `mapExtent` and `imageDisplay` are required even with `tolerance=0`. Attributes arrive as `attributes`, or as `properties` with `geometryFormat=geojson` | Send both; read both keys |
 | `identify`, `find` | An error message can arrive with HTTP 200 ([review, finding 4](../reviews/2026-11-30-code-review.md#4-cache)) | Use or cache an answer only if it carries `results` |
 | Parcels | A point can lie in two objects, the Liegenschaft and a Baurecht on it: both parcel layers return two at the centre of the test parcel. A parcel can come in several parts | Filter on `realestate_type`; unite the parts |
@@ -160,18 +159,19 @@ height = (window(tile_url('ch.swisstopo.swisssurface3d-raster', 0.5))
 |---|---|---|---|---|---|
 | [SWISSIMAGE 10 cm](#swissimage-10-cm) | swisstopo | aerial images, RGB | raster, 0.1 m | download (STAC), WMS, WMTS | **used**: backdrop of the preview in stage 1; input of a later model |
 | [Amtliche Vermessung, parcels](#amtliche-vermessung-parcels) | cantons, swisstopo | parcel outline, EGRID | polygons | federal API | **used**: the frame of every estimate |
-| [Amtliche Vermessung, Bodenbedeckung](#amtliche-vermessung-land-cover-and-single-objects) | cantons | buildings, roads, paved, garden, forest, water | polygons | WFS (geodienste.ch) | **compared** as a base (`compare_bases.py`); in towns it reaches stage 1 through the habitat map |
-| Amtliche Vermessung, single objects and building rights | cantons | walls, stairs, narrow paths, underground buildings; Baurechte | polygons, lines | WFS (geodienste.ch) | not used yet |
+| [Amtliche Vermessung, Bodenbedeckung](#amtliche-vermessung-land-cover-and-single-objects) | cantons | buildings, roads, paved, garden, forest, water | polygons | WFS (geodienste.ch) | **compared** as a base (`evaluate/compare_bases.py`); in towns it reaches stage 1 through the habitat map |
+| Amtliche Vermessung, single objects | cantons | walls, stairs, narrow paths, underground buildings | polygons, lines | WFS (geodienste.ch) | not used yet |
+| Amtliche Vermessung, building rights (Baurecht) | cantons, swisstopo | ground under someone else's registered right to build | polygons | federal API, the parcel layer | **used**: stated by the tool; on surveyed parcels 2 % of such ground is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Habitat Map of Switzerland v1.2](#habitat-map-of-switzerland-v12), ground layer | WSL / BAFU | habitat type per area | polygons | download per canton, API | **used**: the base of stage 1 |
 | Habitat Map v1.2, trees and shrubs | WSL / BAFU | tree crowns and shrubs outside forest, with height | polygons | download, API | **used**: trees, and what stands above the ground, in stage 1 |
-| [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | not used yet |
+| [swissSURFACE3D Raster, swissALTI3D](#heights-swisssurface3d-swisssurface3d-raster-swissalti3d) | swisstopo | surface and terrain height | raster, 0.5 m | download (STAC) | **used** in hypothesis 3: the height above ground |
 | swissSURFACE3D | swisstopo | classified laser points | about 12 points per m² | download (STAC) | not used yet |
-| [Vegetation height model NFI](#vegetation-height-model-nfi) | WSL / BAFU | height of the vegetation | raster, 0.5 m and 1 m | download (STAC) | not used yet |
+| [Vegetation height model NFI](#vegetation-height-model-nfi), two series | WSL / BAFU | height of the vegetation: from laser scanning (0.5 m) and from stereo images (1 m) | raster | download (STAC), federal map | not used yet: the base for tree polygons and hedge heights |
 | [swissTLM3D](#swisstlm3d) | swisstopo | roads and paths with their surface, single trees, footprints, areas of use | 3D vectors | download (whole country); roads by API | not used yet |
 | [swissBUILDINGS3D 3.0 Beta](#swissbuildings3d) | swisstopo | buildings with roof shapes | 3D surfaces | download (STAC) | not used yet |
 | [Solar-roof data](#solar-roof-data-sonnendachch) | BFE | roof surfaces with slope and orientation | polygons | API, download | not used yet |
 | [GWR](#register-of-buildings-and-dwellings-gwr) | BFS | status, age and category of every building, EGID | points | API, download | not used yet |
-| [Nutzungsflächen](#agricultural-land-use-nutzungsflächen) | cantons, BLW | farmed ground with its use per year | polygons | API, WFS | not used yet |
+| [Nutzungsflächen](#agricultural-land-use-nutzungsflächen) | cantons, BLW | farmed ground with its use per year | polygons | API, WFS | **used**: declared ground is left out of the estimate; 1.3 % of it is in the survey ([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) |
 | [Nutzungsplanung, ÖREB-Kataster, Waldgrenzen](#planning-nutzungsplanung-öreb-cadastre-forest-boundaries) | municipalities, cantons | zones, restrictions, legal forest boundary | polygons, lines | WFS, one ÖREB service per canton | not used yet |
 | [Tree cadastres of the towns](#tree-cadastres-of-the-towns) | Bern, Zürich, Basel, Geneva and others | the towns' own trees with species | points | WFS and other services | **rejected** for trees on federal ground |
 | [Green-space registers of Zürich and Luzern](#green-space-registers-of-zürich-and-luzern) | Stadt Zürich, Stadt Luzern | what the city's parks department maintains, polygon by polygon, with a care profile | polygons | WFS, download | **candidate**: labels for a model on the aerial images; [mapped to the BBL standard](#city-registers-zürich-and-luzern) |
@@ -186,8 +186,10 @@ as they were read; opendata.swiss knows four terms: `terms_open` (free use), `te
 
 ### Open problems and what bears on them
 
-Left open by stage 1 ([RESULTS.md](../RESULTS.md#what-follows)). Of the candidates only the
-city registers have been set against the survey ([below](#city-registers-zürich-and-luzern)).
+Left open by stage 1 ([RESULTS.md](../RESULTS.md#what-follows)). Set against the survey
+since: the farm declarations and the building rights
+([RESULTS-2.md](../RESULTS-2.md#public-data-in-place-of-an-answer)) and the city registers
+([below](#city-registers-zürich-and-luzern)).
 
 | Open problem | Candidates | What they would add |
 |---|---|---|
@@ -276,7 +278,7 @@ agree everywhere was not checked beyond these five points.
 - **Access:** WFS `https://geodienste.ch/db/av_0/deu`, feature type `ms:LCSF`, with the attributes `Art`, `Qualitaet`, `BFSNr`, `GWR_EGID`, `Kanton`; it also delivers GeoJSON (recipe 3: 67 polygons in the test box). Who publishes: `https://www.geodienste.ch/info/services.json?base_topics=av&language=de`. Whole canton as INTERLIS: `https://www.geodienste.ch/downloads/interlis/av/BE/av_BE_lv95.zip` (518 MB).
 - **Licence:** set by each canton. The list of services gives «Freie Nutzung. Quellenangabe ist Pflicht.» for 14 of its 27 entries, «Freie Nutzung» for 5 and nothing for 8; the WFS itself says that fees may apply and points to `https://geodienste.ch/terms-of-use`.
 - **Pitfalls:** no feature ids; an empty answer where a canton withholds the data; values in ASCII (`Gebaeude`, `uebrige_befestigte`); the garden is one undivided kind.
-- **Role here:** **compared** as a base ([`src/landcover.py`](../../src/landcover.py), `src/compare_bases.py`); in towns it reaches stage 1 through the habitat map. Single objects, projected buildings and building rights: not used yet.
+- **Role here:** **compared** as a base ([`src/greeninv/data/landcover.py`](../../src/greeninv/data/landcover.py), `src/greeninv/evaluate/compare_bases.py`); in towns it reaches stage 1 through the habitat map. Single objects, projected buildings and building rights: not used yet.
 
 A window of 150 m × 150 m in central Bern returned 47 polygons without a login:
 
@@ -319,7 +321,7 @@ The other feature types of the same WFS, counted in a window of 3 km south-west 
 - **Access:** API: both layers answer `identify` (recipe 2: 46 ground polygons, 109 crowns and shrubs in the test box). Download: `https://data.geo.admin.ch/api/stac/v1/collections/ch.bafu.lebensraumkarte-schweiz`, one file geodatabase per canton (Bern 1.3 GB, Basel-Stadt 20 MB). Whole country, data description and class tables on EnviDat (7.2 GB and 2.5 GB).
 - **Licence:** the federal catalogue links to opendata.swiss `terms_open`; the EnviDat entry says CC BY 4.0. Citation: Price, B., Kolecka, N., Ginzler, C., Rüetschi, M., Allemann, R., Bubula, E., Joseph, C. (2025). The Habitat Map of Switzerland v1_2 2025. EnviDat. doi:10.16904/envidat.723.
 - **Pitfalls:** the largest polygons — the road surface of a whole town as one feature, a river — come back *without geometry* (see [Pitfalls](#pitfalls)); names mislead in settlements («8.2.3 Hackfruchtacker (Sommerkultur), Garten» is the garden); one crown often stands for several trees.
-- **Role here:** **used**: the base of stage 1, both data sets ([`src/layers.py`](../../src/layers.py)).
+- **Role here:** **used**: the base of stage 1, both data sets ([`src/greeninv/data/layers.py`](../../src/greeninv/data/layers.py)).
 
 | | Ground layer | Trees and shrubs outside forest (v1.0) |
 |---|---|---|
@@ -370,7 +372,7 @@ adds classes of its own:
 | 4.0.0.0.1 to 3 «Rasen, dynamisch / mittel dynamisch / nicht dynamisch» | green ground, by how much the greenness changes between April, July and October (satellite images at 3 m, 2021) |
 | 9221 «Gründach» | a roof segment with more than 20 flat pixels and a mean vegetation index above 0.2 |
 | «6000 Einzelbaum» (second data set) | vegetation of 3 m or more in the laser data |
-| «5.3 Gebüsche» (second data set) | vegetation between 0.5 m and 3 m |
+| «5.3 Gebüsche» (second data set) | woody patches that are mostly below 3 m — not a height class: of the 4 642 polygons on the surveyed sites 73 % reach 3 m or more (median highest point 3.7 m, up to 22.6 m) |
 
 ## Sources not used yet
 
@@ -397,7 +399,23 @@ with the survey.
 - **Access:** STAC collections `ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar` (nine files, 2017 to 2025) and `ch.bafu.landesforstinventar-vegetationshoehenmodell` (19 files, 2007 to 2025). A window by range requests: `https://data.geo.admin.ch/ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar/landesforstinventar-vegetationshoehenmodell_lidar_2023/landesforstinventar-vegetationshoehenmodell_lidar_2023_2056.tif` with `window()` of recipe 4. Also on EnviDat.
 - **Licence:** federal catalogue: opendata.swiss `terms_by`; the EnviDat entry of the stereo series says ODbL.
 - **Pitfalls:** the wrong year reads as no-data; leaf-off flights; the files are compressed with LERC and ZSTD (rasterio 1.5 read them).
-- **Role here:** **not used yet**. The direct source for the 1.5 m line of Formhecken and for woody ground inside the garden. Test box, laser file of 2023: 93 % of the cells below 0.5 m, 3 % between 0.5 and 3 m, 4 % above, highest 29.8 m.
+- **Role here:** **not used yet** as such. Hypothesis 3 took the height above ground from swissSURFACE3D Raster minus swissALTI3D — laser data too, but with buildings, walls and cars in it, and the newest file of each, which are not always of the same flight: at two of the surveyed Standorte (Penthaz, Giffers) the surface lies 0.1 to 0.2 m below the terrain on open paved ground ([RESULTS-3.md](../RESULTS-3.md), [review](EXPERT-REVIEW.md#geodata-and-domain)). Where only vegetation counts the laser series is the better base:
+  - **tree polygons.** A crown is a hump in this raster. The habitat map's tree layer is cut from the same laser data and delivered ready-made; cutting the crowns anew from the height model is the way to test the tree count, which stage 1 left weak — 45 % of the habitat map's crowns hold no surveyed tree ([method review, finding 2](../reviews/2026-11-30-method-review.md#2-trees));
+  - **hedges:** the 1.5 m line of Formhecken, and woody ground inside the garden.
+  Test box, laser file of 2023: 93 % of the cells below 0.5 m, 3 % between 0.5 and 3 m, 4 % above, highest 29.8 m.
+
+The two series are two layers on the federal map, easily taken for one:
+
+| | From laser scanning | From stereo aerial images |
+|---|---|---|
+| Layer and STAC collection | `ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar` | `ch.bafu.landesforstinventar-vegetationshoehenmodell` |
+| On the map | [open](https://map.geo.admin.ch/#/map?lang=de&topic=ech&layers=ch.bafu.landesforstinventar-vegetationshoehenmodell_lidar@year=current&bgLayer=void) | [open](https://map.geo.admin.ch/#/map?lang=de&topic=ech&layers=ch.bafu.landesforstinventar-vegetationshoehenmodell@year=current&bgLayer=void) |
+| Made from | the laser points of swissSURFACE3D classified as vegetation | matching of swisstopo's stereo aerial images |
+| Cell | 0.5 m | 1 m |
+| Season | flown without leaves | in leaf |
+| What is not vegetation | 0: only vegetation points are kept | buildings masked |
+| Files | one a year, 2017 to 2025; a sixth of the country renewed each year | one a year, 2007 to 2025 |
+| Good for | outlines and heights of single trees, hedges and shrubs, also in towns | crowns of deciduous trees in leaf; coarser |
 
 ### swissTLM3D
 
@@ -460,7 +478,7 @@ with the survey.
 - **Access:** API: `identify` on `ch.blw.landwirtschaftliche-nutzungsflaechen` (recipe 2 with the box `2597200,1193200,2597800,1193800` south of Köniz: 63 areas). WFS: `https://geodienste.ch/db/lwb_nutzungsflaechen_v3_0_0/deu`, feature type `ms:nutzungsflaechen` (recipe 3), with further attributes (`programm`, `beitragsberechtigt`, `schnittzeitpunkt`). Sister topics there, not requested: `lwb_bewirtschaftungseinheit`, `lwb_perimeter_ln_sf`.
 - **Licence:** «Die Verfügbarkeit der Daten beruht auf den kantonalen Nutzungsbedingungen» (layer description).
 - **Pitfalls:** declared for one year; holds farmed ground only, so its absence says nothing about a garden; not in the federal download catalogue.
-- **Role here:** **not used yet**. The most direct public statement on scope: stage 1 found fields and farm grassland almost never in the inventory (36.0 ha of «Acker, Wiese, Weide», 9 % recorded) and had to take that from habitat classes; this layer says who farms, per area and year.
+- **Role here:** **used** since hypothesis 2: ground a farm declares is left out of every estimate (33.2 ha on the surveyed parcels, 1.3 % of it recorded; [RESULTS-2.md](../RESULTS-2.md)). The most direct public statement on scope: stage 1 found fields and farm grassland almost never in the inventory (36.0 ha of «Acker, Wiese, Weide», 9 % recorded) and had to take that from habitat classes; this layer says who farms, per area and year. Not tested: its codes from 900 on («Flächen ohne landwirtschaftliche Hauptzweckbestimmung»), which the tool leaves out like the rest.
 
 ### Planning: Nutzungsplanung, ÖREB cadastre, forest boundaries
 
@@ -543,7 +561,7 @@ The target of the test is the BBL standard: its categories and profiles
 ([BBL-TARGET-TAXONOMY.md](../BBL-TARGET-TAXONOMY.md)). The tables below take every class of the two public
 layers and say what it is in the other layer, what the survey records on it, and how it
 maps to the standard. The measured columns are counted cell by cell on the 79 learning
-parcels (101.9 ha; `python src/compare_bases.py`, stored in `model/base_comparison.json`).
+parcels (101.9 ha; `python -m greeninv.evaluate.compare_bases`, stored in `model/base_comparison.json`).
 
 The columns are the same in all three tables:
 
@@ -621,7 +639,7 @@ The land cover has no counterpart: it does not record single trees or shrubs as 
 | Class | In the other layer | Area | In the inventory | BBL standard | Mapping | Comment |
 |---|---|---|---|---|---|---|
 | **6000 Einzelbaum** | – | 7.6 ha of crown, 1 125 crowns | 72 % of the ground below | the tree profiles (points); below the crown Wiesen 22 %, Gehölzflächen 16 %, Rasen 13 % | n : 1 | 1 582 trees are surveyed against 1 125 crowns, but they are largely not the same trees: 45 % of the crowns hold no surveyed tree, about half of the surveyed trees stand in no crown, and only 116 crowns hold two or more ([method review, finding 2](../reviews/2026-11-30-method-review.md#2-trees)). Crown area, height and evergreen or not are given; species and profile (large or small crown, fruit) are not. A crown hides the ground below it. **The only public source for trees, and a weak one**: the count is right in sum by two errors that cancel. |
-| 5.3 Gebüsche | – | 1.5 ha | 77 % of the ground below | Wiesen 20 %, Hecken 14 %, Gehölzflächen 14 %, Rabatten 10 % | 1 : n | Vegetation between 0.5 and 3 m, so it misses tall hedges; outlined on a 1 m grid. **A hint for woody ground, not an outline.** |
+| 5.3 Gebüsche | – | 1.5 ha | 77 % of the ground below | Wiesen 20 %, Hecken 14 %, Gehölzflächen 14 %, Rabatten 10 % | 1 : n | Woody patches mostly below 3 m, outlined on a 1 m grid — but 73 % of them reach 3 m or more, and 12 % of the surveyed trees stand in one and not in a tree crown. **A hint for woody ground, not an outline — and not free of trees.** |
 
 A point inside each surveyed element was also looked up in this data set (a sample, taken
 before stage 1):

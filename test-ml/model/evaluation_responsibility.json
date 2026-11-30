@@ -1,0 +1,3121 @@
+{
+ "hypothesis": 2,
+ "limits": {
+  "sum_error": 0.2,
+  "typical_error": 0.4
+ },
+ "answer_threshold": 0.25,
+ "left_out_units": 54,
+ "tool_estimate": "declared left out",
+ "units_answering_yes": {
+  "paved": 19,
+  "roofs": 12,
+  "forest": 7,
+  "farmland": 3
+ },
+ "units_with_the_kind": {
+  "paved": 51,
+  "roofs": 54,
+  "forest": 10,
+  "farmland": 6
+ },
+ "targets": {
+  "Inventar gesamt": {
+   "surveyed_m2": 306093,
+   "no answers": {
+    "typical_error": 0.5234,
+    "sum_error": 0.0284,
+    "median_unit": 0.4411
+   },
+   "answers": {
+    "typical_error": 0.2041,
+    "sum_error": -0.0822,
+    "median_unit": 0.2483
+   },
+   "farm use declared": {
+    "typical_error": 0.1983,
+    "sum_error": -0.0882,
+    "median_unit": 0.2344
+   },
+   "declared left out": {
+    "typical_error": 0.1961,
+    "sum_error": -0.0861,
+    "median_unit": 0.2508,
+    "typical_error_95": [
+     0.146,
+     0.26
+    ]
+   },
+   "range": {
+    "p10": 0.587,
+    "p25": 0.812,
+    "p50": 1.112,
+    "p75": 1.31,
+    "p90": 2.052
+   },
+   "passes": true,
+   "tool_passes": true
+  },
+  "Vegetation": {
+   "surveyed_m2": 205207,
+   "no answers": {
+    "typical_error": 0.4209,
+    "sum_error": 0.0207,
+    "median_unit": 0.2784
+   },
+   "answers": {
+    "typical_error": 0.2958,
+    "sum_error": -0.0891,
+    "median_unit": 0.265
+   },
+   "farm use declared": {
+    "typical_error": 0.2754,
+    "sum_error": -0.0807,
+    "median_unit": 0.2636
+   },
+   "declared left out": {
+    "typical_error": 0.2779,
+    "sum_error": -0.0829,
+    "median_unit": 0.2636,
+    "typical_error_95": [
+     0.215,
+     0.355
+    ]
+   },
+   "range": {
+    "p10": 0.298,
+    "p25": 0.76,
+    "p50": 1.093,
+    "p75": 1.31,
+    "p90": 2.709
+   },
+   "passes": true,
+   "tool_passes": true
+  },
+  "Beläge und Dächer": {
+   "surveyed_m2": 91964,
+   "no answers": {
+    "typical_error": 1.0421,
+    "sum_error": 0.0303,
+    "median_unit": 0.7838
+   },
+   "answers": {
+    "typical_error": 0.4513,
+    "sum_error": -0.1427,
+    "median_unit": 0.5715
+   },
+   "farm use declared": {
+    "typical_error": 0.4489,
+    "sum_error": -0.1386,
+    "median_unit": 0.5587
+   },
+   "declared left out": {
+    "typical_error": 0.4498,
+    "sum_error": -0.1394,
+    "median_unit": 0.5713,
+    "typical_error_95": [
+     0.288,
+     0.727
+    ]
+   },
+   "range": {
+    "p10": 0.136,
+    "p25": 0.623,
+    "p50": 1.248,
+    "p75": 2.341,
+    "p90": 3.851
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Rasen": {
+   "surveyed_m2": 34051,
+   "no answers": {
+    "typical_error": 0.9028,
+    "sum_error": 0.0102,
+    "median_unit": 0.7748
+   },
+   "answers": {
+    "typical_error": 0.9043,
+    "sum_error": -0.0475,
+    "median_unit": 0.7685
+   },
+   "farm use declared": {
+    "typical_error": 0.9104,
+    "sum_error": -0.0367,
+    "median_unit": 0.7499
+   },
+   "declared left out": {
+    "typical_error": 0.9235,
+    "sum_error": -0.0496,
+    "median_unit": 0.7685,
+    "typical_error_95": [
+     0.692,
+     1.388
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.168,
+    "p75": 0.97,
+    "p90": 3.491
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Wiesen": {
+   "surveyed_m2": 100602,
+   "no answers": {
+    "typical_error": 0.7385,
+    "sum_error": 0.0195,
+    "median_unit": 0.5168
+   },
+   "answers": {
+    "typical_error": 0.6728,
+    "sum_error": -0.1023,
+    "median_unit": 0.458
+   },
+   "farm use declared": {
+    "typical_error": 0.6167,
+    "sum_error": -0.0633,
+    "median_unit": 0.4384
+   },
+   "declared left out": {
+    "typical_error": 0.6213,
+    "sum_error": -0.0631,
+    "median_unit": 0.4336,
+    "typical_error_95": [
+     0.454,
+     0.934
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.191,
+    "p75": 0.983,
+    "p90": 1.451
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Rabatten": {
+   "surveyed_m2": 16667,
+   "no answers": {
+    "typical_error": 0.8587,
+    "sum_error": 0.0055,
+    "median_unit": 0.6578
+   },
+   "answers": {
+    "typical_error": 0.857,
+    "sum_error": -0.1918,
+    "median_unit": 0.8689
+   },
+   "farm use declared": {
+    "typical_error": 0.8476,
+    "sum_error": -0.1924,
+    "median_unit": 0.8689
+   },
+   "declared left out": {
+    "typical_error": 0.8464,
+    "sum_error": -0.1925,
+    "median_unit": 0.8689,
+    "typical_error_95": [
+     0.624,
+     1.199
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.049,
+    "p50": 1.081,
+    "p75": 3.261,
+    "p90": 12.675
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Hecken": {
+   "surveyed_m2": 13125,
+   "no answers": {
+    "typical_error": 0.8024,
+    "sum_error": 0.016,
+    "median_unit": 0.794
+   },
+   "answers": {
+    "typical_error": 0.7677,
+    "sum_error": -0.062,
+    "median_unit": 0.7358
+   },
+   "farm use declared": {
+    "typical_error": 0.7754,
+    "sum_error": -0.0506,
+    "median_unit": 0.7493
+   },
+   "declared left out": {
+    "typical_error": 0.7743,
+    "sum_error": -0.0499,
+    "median_unit": 0.7493,
+    "typical_error_95": [
+     0.634,
+     0.98
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.527,
+    "p75": 1.148,
+    "p90": 3.694
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Gehölzflächen": {
+   "surveyed_m2": 40762,
+   "no answers": {
+    "typical_error": 1.0402,
+    "sum_error": 0.0402,
+    "median_unit": 0.714
+   },
+   "answers": {
+    "typical_error": 0.5236,
+    "sum_error": -0.058,
+    "median_unit": 0.6539
+   },
+   "farm use declared": {
+    "typical_error": 0.5961,
+    "sum_error": -0.1246,
+    "median_unit": 0.6911
+   },
+   "declared left out": {
+    "typical_error": 0.5938,
+    "sum_error": -0.1253,
+    "median_unit": 0.6911,
+    "typical_error_95": [
+     0.452,
+     0.917
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.15,
+    "p50": 0.947,
+    "p75": 2.247,
+    "p90": 4.163
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Beläge": {
+   "surveyed_m2": 66210,
+   "no answers": {
+    "typical_error": 0.9974,
+    "sum_error": 0.0369,
+    "median_unit": 0.7643
+   },
+   "answers": {
+    "typical_error": 0.4787,
+    "sum_error": -0.1629,
+    "median_unit": 0.5764
+   },
+   "farm use declared": {
+    "typical_error": 0.4766,
+    "sum_error": -0.156,
+    "median_unit": 0.5703
+   },
+   "declared left out": {
+    "typical_error": 0.4785,
+    "sum_error": -0.1573,
+    "median_unit": 0.5763,
+    "typical_error_95": [
+     0.37,
+     0.657
+    ]
+   },
+   "range": {
+    "p10": 0.088,
+    "p25": 0.581,
+    "p50": 1.107,
+    "p75": 2.365,
+    "p90": 3.891
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Spezielle Bepflanzungsformen": {
+   "surveyed_m2": 25753,
+   "no answers": {
+    "typical_error": 1.5786,
+    "sum_error": 0.0134,
+    "median_unit": 0.8303
+   },
+   "answers": {
+    "typical_error": 0.7129,
+    "sum_error": -0.0906,
+    "median_unit": 0.5244
+   },
+   "farm use declared": {
+    "typical_error": 0.7093,
+    "sum_error": -0.0937,
+    "median_unit": 0.5244
+   },
+   "declared left out": {
+    "typical_error": 0.7098,
+    "sum_error": -0.0932,
+    "median_unit": 0.5244,
+    "typical_error_95": [
+     0.403,
+     1.756
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.874,
+    "p90": 10.199
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Wasserflächen": {
+   "surveyed_m2": 1145,
+   "no answers": {
+    "typical_error": 0.9674,
+    "sum_error": -0.1519,
+    "median_unit": 0.687
+   },
+   "answers": {
+    "typical_error": 0.9642,
+    "sum_error": -0.1522,
+    "median_unit": 0.6871
+   },
+   "farm use declared": {
+    "typical_error": 0.9608,
+    "sum_error": -0.1555,
+    "median_unit": 0.687
+   },
+   "declared left out": {
+    "typical_error": 0.9613,
+    "sum_error": -0.155,
+    "median_unit": 0.687,
+    "typical_error_95": [
+     0.598,
+     4.34
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 1.322
+   },
+   "passes": false,
+   "tool_passes": false
+  },
+  "Anderes": {
+   "surveyed_m2": 7777,
+   "no answers": {
+    "typical_error": 2.2122,
+    "sum_error": 0.2349,
+    "median_unit": 0.9839
+   },
+   "answers": {
+    "typical_error": 2.8009,
+    "sum_error": 0.825,
+    "median_unit": 0.9841
+   },
+   "farm use declared": {
+    "typical_error": 2.2954,
+    "sum_error": 0.3195,
+    "median_unit": 0.9841
+   },
+   "declared left out": {
+    "typical_error": 2.4462,
+    "sum_error": 0.4703,
+    "median_unit": 0.9841,
+    "typical_error_95": [
+     1.164,
+     98.515
+    ]
+   },
+   "range": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.0,
+    "p75": 0.0,
+    "p90": 0.145
+   },
+   "passes": false,
+   "tool_passes": false
+  }
+ },
+ "kinds": {
+  "green": {
+   "units_maintained": 52,
+   "surveyed_m2": 185358,
+   "typical_error": 0.1398,
+   "sum_error": -0.0004,
+   "median_unit": 0.1062,
+   "range": {
+    "p10": 0.573,
+    "p25": 0.758,
+    "p50": 0.995,
+    "p75": 1.097,
+    "p90": 1.151
+   }
+  },
+  "paved": {
+   "units_maintained": 19,
+   "surveyed_m2": 37796,
+   "typical_error": 0.3216,
+   "sum_error": -0.0198,
+   "median_unit": 0.2877,
+   "range": {
+    "p10": 0.402,
+    "p25": 0.634,
+    "p50": 0.848,
+    "p75": 1.272,
+    "p90": 1.406
+   }
+  },
+  "roofs": {
+   "units_maintained": 12,
+   "surveyed_m2": 29902,
+   "typical_error": 0.4449,
+   "sum_error": -0.0256,
+   "median_unit": 0.3081,
+   "range": {
+    "p10": 0.615,
+    "p25": 0.742,
+    "p50": 0.875,
+    "p75": 1.3,
+    "p90": 1.596
+   }
+  },
+  "forest": {
+   "units_maintained": 7,
+   "surveyed_m2": 17801,
+   "typical_error": 0.0087,
+   "sum_error": 0.0021,
+   "median_unit": 0.0093,
+   "range": null
+  },
+  "farmland": {
+   "units_maintained": 5,
+   "surveyed_m2": 11080,
+   "typical_error": 0.125,
+   "sum_error": -0.0573,
+   "median_unit": 0.116,
+   "range": null
+  }
+ },
+ "by_region": {
+  "agglomeration of Bern": {
+   "units": 48,
+   "Inventar gesamt": {
+    "no answers": {
+     "typical_error": 0.4026,
+     "sum_error": -0.0528,
+     "median_unit": 0.3823
+    },
+    "answers": {
+     "typical_error": 0.2156,
+     "sum_error": -0.0887,
+     "median_unit": 0.2623
+    },
+    "farm use declared": {
+     "typical_error": 0.1852,
+     "sum_error": -0.0562,
+     "median_unit": 0.2344
+    },
+    "declared left out": {
+     "typical_error": 0.1821,
+     "sum_error": -0.0531,
+     "median_unit": 0.2344
+    }
+   },
+   "Vegetation": {
+    "no answers": {
+     "typical_error": 0.2979,
+     "sum_error": -0.0645,
+     "median_unit": 0.2694
+    },
+    "answers": {
+     "typical_error": 0.2826,
+     "sum_error": -0.0849,
+     "median_unit": 0.265
+    },
+    "farm use declared": {
+     "typical_error": 0.2683,
+     "sum_error": -0.0521,
+     "median_unit": 0.2636
+    },
+    "declared left out": {
+     "typical_error": 0.2684,
+     "sum_error": -0.0486,
+     "median_unit": 0.2636
+    }
+   },
+   "Beläge und Dächer": {
+    "no answers": {
+     "typical_error": 1.0043,
+     "sum_error": -0.0082,
+     "median_unit": 0.7838
+    },
+    "answers": {
+     "typical_error": 0.4473,
+     "sum_error": -0.0759,
+     "median_unit": 0.573
+    },
+    "farm use declared": {
+     "typical_error": 0.4465,
+     "sum_error": -0.0729,
+     "median_unit": 0.5729
+    },
+    "declared left out": {
+     "typical_error": 0.4451,
+     "sum_error": -0.0714,
+     "median_unit": 0.5729
+    }
+   }
+  },
+  "elsewhere": {
+   "units": 6,
+   "Inventar gesamt": {
+    "no answers": {
+     "typical_error": 1.2273,
+     "sum_error": 0.5016,
+     "median_unit": 0.6695
+    },
+    "answers": {
+     "typical_error": 0.1373,
+     "sum_error": -0.0444,
+     "median_unit": 0.173
+    },
+    "farm use declared": {
+     "typical_error": 0.2746,
+     "sum_error": -0.2746,
+     "median_unit": 0.2496
+    },
+    "declared left out": {
+     "typical_error": 0.2779,
+     "sum_error": -0.2779,
+     "median_unit": 0.2866
+    }
+   },
+   "Vegetation": {
+    "no answers": {
+     "typical_error": 1.1601,
+     "sum_error": 0.533,
+     "median_unit": 0.4589
+    },
+    "answers": {
+     "typical_error": 0.3752,
+     "sum_error": -0.1143,
+     "median_unit": 0.2695
+    },
+    "farm use declared": {
+     "typical_error": 0.3185,
+     "sum_error": -0.2528,
+     "median_unit": 0.2339
+    },
+    "declared left out": {
+     "typical_error": 0.3352,
+     "sum_error": -0.2887,
+     "median_unit": 0.2339
+    }
+   },
+   "Beläge und Dächer": {
+    "no answers": {
+     "typical_error": 1.2274,
+     "sum_error": 0.2194,
+     "median_unit": 0.7923
+    },
+    "answers": {
+     "typical_error": 0.4704,
+     "sum_error": -0.4704,
+     "median_unit": 0.491
+    },
+    "farm use declared": {
+     "typical_error": 0.4605,
+     "sum_error": -0.4605,
+     "median_unit": 0.4777
+    },
+    "declared left out": {
+     "typical_error": 0.4728,
+     "sum_error": -0.4728,
+     "median_unit": 0.491
+    }
+   }
+  }
+ },
+ "by_period": {
+  "2013–2016": {
+   "units": 15,
+   "Inventar gesamt": {
+    "no answers": {
+     "typical_error": 0.6696,
+     "sum_error": -0.4499,
+     "median_unit": 0.566
+    },
+    "answers": {
+     "typical_error": 0.3024,
+     "sum_error": -0.1913,
+     "median_unit": 0.3163
+    },
+    "farm use declared": {
+     "typical_error": 0.3024,
+     "sum_error": -0.1913,
+     "median_unit": 0.3163
+    },
+    "declared left out": {
+     "typical_error": 0.3024,
+     "sum_error": -0.1913,
+     "median_unit": 0.3163
+    }
+   },
+   "Vegetation": {
+    "no answers": {
+     "typical_error": 0.2313,
+     "sum_error": 0.0797,
+     "median_unit": 0.1894
+    },
+    "answers": {
+     "typical_error": 0.3407,
+     "sum_error": 0.1828,
+     "median_unit": 0.4343
+    },
+    "farm use declared": {
+     "typical_error": 0.3412,
+     "sum_error": 0.1826,
+     "median_unit": 0.4343
+    },
+    "declared left out": {
+     "typical_error": 0.3412,
+     "sum_error": 0.1826,
+     "median_unit": 0.4343
+    }
+   },
+   "Beläge und Dächer": {
+    "no answers": {
+     "typical_error": 0.8877,
+     "sum_error": -0.6306,
+     "median_unit": 0.5947
+    },
+    "answers": {
+     "typical_error": 0.4137,
+     "sum_error": -0.3144,
+     "median_unit": 0.3917
+    },
+    "farm use declared": {
+     "typical_error": 0.4136,
+     "sum_error": -0.3143,
+     "median_unit": 0.3667
+    },
+    "declared left out": {
+     "typical_error": 0.4136,
+     "sum_error": -0.3143,
+     "median_unit": 0.3667
+    }
+   }
+  },
+  "2017–2021": {
+   "units": 17,
+   "Inventar gesamt": {
+    "no answers": {
+     "typical_error": 0.6354,
+     "sum_error": -0.1957,
+     "median_unit": 0.6451
+    },
+    "answers": {
+     "typical_error": 0.2993,
+     "sum_error": 0.0448,
+     "median_unit": 0.3247
+    },
+    "farm use declared": {
+     "typical_error": 0.4456,
+     "sum_error": -0.1014,
+     "median_unit": 0.4453
+    },
+    "declared left out": {
+     "typical_error": 0.3828,
+     "sum_error": -0.0386,
+     "median_unit": 0.324
+    }
+   },
+   "Vegetation": {
+    "no answers": {
+     "typical_error": 0.6094,
+     "sum_error": -0.1417,
+     "median_unit": 0.3774
+    },
+    "answers": {
+     "typical_error": 0.5314,
+     "sum_error": -0.0871,
+     "median_unit": 0.6047
+    },
+    "farm use declared": {
+     "typical_error": 0.5716,
+     "sum_error": -0.127,
+     "median_unit": 0.624
+    },
+    "declared left out": {
+     "typical_error": 0.5288,
+     "sum_error": -0.0842,
+     "median_unit": 0.598
+    }
+   },
+   "Beläge und Dächer": {
+    "no answers": {
+     "typical_error": 0.8258,
+     "sum_error": -0.2937,
+     "median_unit": 0.6554
+    },
+    "answers": {
+     "typical_error": 0.55,
+     "sum_error": -0.1477,
+     "median_unit": 0.6236
+    },
+    "farm use declared": {
+     "typical_error": 0.5553,
+     "sum_error": -0.1531,
+     "median_unit": 0.6234
+    },
+    "declared left out": {
+     "typical_error": 0.5457,
+     "sum_error": -0.1435,
+     "median_unit": 0.6234
+    }
+   }
+  },
+  "2022–2025": {
+   "units": 22,
+   "Inventar gesamt": {
+    "no answers": {
+     "typical_error": 0.4699,
+     "sum_error": 0.1718,
+     "median_unit": 0.283
+    },
+    "answers": {
+     "typical_error": 0.1637,
+     "sum_error": -0.0893,
+     "median_unit": 0.1517
+    },
+    "farm use declared": {
+     "typical_error": 0.1226,
+     "sum_error": -0.0652,
+     "median_unit": 0.1253
+    },
+    "declared left out": {
+     "typical_error": 0.1337,
+     "sum_error": -0.0762,
+     "median_unit": 0.1263
+    }
+   },
+   "Vegetation": {
+    "no answers": {
+     "typical_error": 0.3992,
+     "sum_error": 0.0462,
+     "median_unit": 0.2563
+    },
+    "answers": {
+     "typical_error": 0.2503,
+     "sum_error": -0.1072,
+     "median_unit": 0.2449
+    },
+    "farm use declared": {
+     "typical_error": 0.2176,
+     "sum_error": -0.0896,
+     "median_unit": 0.1914
+    },
+    "declared left out": {
+     "typical_error": 0.2285,
+     "sum_error": -0.1,
+     "median_unit": 0.1913
+    }
+   },
+   "Beläge und Dächer": {
+    "no answers": {
+     "typical_error": 1.248,
+     "sum_error": 0.6506,
+     "median_unit": 1.3234
+    },
+    "answers": {
+     "typical_error": 0.4356,
+     "sum_error": -0.016,
+     "median_unit": 0.5195
+    },
+    "farm use declared": {
+     "typical_error": 0.4282,
+     "sum_error": -0.0048,
+     "median_unit": 0.4996
+    },
+    "declared left out": {
+     "typical_error": 0.4343,
+     "sum_error": -0.0108,
+     "median_unit": 0.5193
+    }
+   }
+  }
+ },
+ "other_thresholds": {
+  "0.10": {
+   "Inventar gesamt": {
+    "typical_error": 0.2884,
+    "sum_error": -0.0381,
+    "median_unit": 0.2441
+   },
+   "Vegetation": {
+    "typical_error": 0.2929,
+    "sum_error": -0.0754,
+    "median_unit": 0.2732
+   },
+   "Beläge und Dächer": {
+    "typical_error": 0.7456,
+    "sum_error": -0.0265,
+    "median_unit": 0.586
+   }
+  },
+  "0.50": {
+   "Inventar gesamt": {
+    "typical_error": 0.1935,
+    "sum_error": -0.1123,
+    "median_unit": 0.2727
+   },
+   "Vegetation": {
+    "typical_error": 0.2976,
+    "sum_error": -0.0995,
+    "median_unit": 0.2663
+   },
+   "Beläge und Dächer": {
+    "typical_error": 0.371,
+    "sum_error": -0.2201,
+    "median_unit": 0.5859
+   }
+  }
+ },
+ "farm_use": {
+  "parcels_with_declared_land": 7,
+  "declared_m2": 332495,
+  "declared_recorded_m2": 4416,
+  "farmland_m2": 332555,
+  "farmland_declared_m2": 317679,
+  "farmland_not_declared_m2": 14875,
+  "farmland_not_declared_recorded_m2": 11371,
+  "rule_adopts": true,
+  "declared_left_out_by_the_tool": true
+ },
+ "building_rights": {
+  "surveyed_parcels": {
+   "parcels": 4,
+   "under_a_right_m2": 8833,
+   "under_a_right_recorded_m2": 203,
+   "rest_of_these_parcels_m2": 106266,
+   "rest_of_these_parcels_recorded_m2": 27122
+  },
+  "parcels_without_elements": {
+   "parcels": 17,
+   "area_m2": 118863,
+   "under_a_right_m2": 20688,
+   "declared_by_a_farm_m2": 66443,
+   "mostly_under_a_right": {
+    "parcels": 3,
+    "area_m2": 20695
+   },
+   "mostly_declared_by_a_farm": {
+    "parcels": 1,
+    "area_m2": 73072
+   },
+   "others": {
+    "parcels": 13,
+    "area_m2": 25096,
+    "kinds_m2": {
+     "green": 6540,
+     "paved": 3557,
+     "roofs": 9237,
+     "forest": 5762,
+     "farmland": 0,
+     "river": 0
+    }
+   }
+  }
+ },
+ "by_parcel": {
+  "parcels": 79,
+  "parcels_answering_yes": {
+   "paved": 32,
+   "roofs": 16,
+   "forest": 7,
+   "farmland": 6
+  },
+  "targets": {
+   "Inventar gesamt": {
+    "surveyed_m2": 306093,
+    "no answers": {
+     "typical_error": 0.5303,
+     "sum_error": 0.0284,
+     "median_unit": 0.5484
+    },
+    "answers": {
+     "typical_error": 0.2117,
+     "sum_error": -0.0716,
+     "median_unit": 0.2856,
+     "typical_error_95": [
+      0.166,
+      0.276
+     ]
+    },
+    "range": {
+     "p10": 0.632,
+     "p25": 0.853,
+     "p50": 1.135,
+     "p75": 1.44,
+     "p90": 2.173
+    },
+    "passes": true
+   },
+   "Vegetation": {
+    "surveyed_m2": 205207,
+    "no answers": {
+     "typical_error": 0.4281,
+     "sum_error": 0.0207,
+     "median_unit": 0.3453
+    },
+    "answers": {
+     "typical_error": 0.2818,
+     "sum_error": -0.0798,
+     "median_unit": 0.2845,
+     "typical_error_95": [
+      0.22,
+      0.368
+     ]
+    },
+    "range": {
+     "p10": 0.123,
+     "p25": 0.533,
+     "p50": 1.102,
+     "p75": 1.31,
+     "p90": 2.662
+    },
+    "passes": true
+   },
+   "Beläge und Dächer": {
+    "surveyed_m2": 91964,
+    "no answers": {
+     "typical_error": 1.0509,
+     "sum_error": 0.0303,
+     "median_unit": 0.7479
+    },
+    "answers": {
+     "typical_error": 0.503,
+     "sum_error": -0.096,
+     "median_unit": 0.4834,
+     "typical_error_95": [
+      0.331,
+      0.732
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.564,
+     "p50": 1.142,
+     "p75": 2.01,
+     "p90": 3.961
+    },
+    "passes": false
+   },
+   "Rasen": {
+    "surveyed_m2": 34051,
+    "no answers": {
+     "typical_error": 0.9338,
+     "sum_error": 0.0102,
+     "median_unit": 0.737
+    },
+    "answers": {
+     "typical_error": 0.9157,
+     "sum_error": -0.0285,
+     "median_unit": 0.7361,
+     "typical_error_95": [
+      0.697,
+      1.379
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.006,
+     "p90": 2.791
+    },
+    "passes": false
+   },
+   "Wiesen": {
+    "surveyed_m2": 100602,
+    "no answers": {
+     "typical_error": 0.7529,
+     "sum_error": 0.0195,
+     "median_unit": 0.5393
+    },
+    "answers": {
+     "typical_error": 0.6575,
+     "sum_error": -0.0641,
+     "median_unit": 0.4839,
+     "typical_error_95": [
+      0.499,
+      0.987
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.017,
+     "p75": 0.913,
+     "p90": 1.559
+    },
+    "passes": false
+   },
+   "Rabatten": {
+    "surveyed_m2": 16667,
+    "no answers": {
+     "typical_error": 0.9024,
+     "sum_error": 0.0055,
+     "median_unit": 0.7246
+    },
+    "answers": {
+     "typical_error": 0.8704,
+     "sum_error": -0.1941,
+     "median_unit": 0.8289,
+     "typical_error_95": [
+      0.647,
+      1.25
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.637,
+     "p75": 2.26,
+     "p90": 14.587
+    },
+    "passes": false
+   },
+   "Hecken": {
+    "surveyed_m2": 13125,
+    "no answers": {
+     "typical_error": 0.8397,
+     "sum_error": 0.016,
+     "median_unit": 0.8078
+    },
+    "answers": {
+     "typical_error": 0.8333,
+     "sum_error": -0.0504,
+     "median_unit": 0.742,
+     "typical_error_95": [
+      0.677,
+      1.098
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.44,
+     "p75": 1.68,
+     "p90": 5.453
+    },
+    "passes": false
+   },
+   "Gehölzflächen": {
+    "surveyed_m2": 40762,
+    "no answers": {
+     "typical_error": 1.0513,
+     "sum_error": 0.0402,
+     "median_unit": 0.725
+    },
+    "answers": {
+     "typical_error": 0.6094,
+     "sum_error": -0.124,
+     "median_unit": 0.7201,
+     "typical_error_95": [
+      0.459,
+      0.927
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.558,
+     "p75": 1.635,
+     "p90": 4.008
+    },
+    "passes": false
+   },
+   "Beläge": {
+    "surveyed_m2": 66210,
+    "no answers": {
+     "typical_error": 1.0065,
+     "sum_error": 0.0369,
+     "median_unit": 0.7415
+    },
+    "answers": {
+     "typical_error": 0.5162,
+     "sum_error": -0.0986,
+     "median_unit": 0.5021,
+     "typical_error_95": [
+      0.387,
+      0.689
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.529,
+     "p50": 1.148,
+     "p75": 2.1,
+     "p90": 4.002
+    },
+    "passes": false
+   },
+   "Spezielle Bepflanzungsformen": {
+    "surveyed_m2": 25753,
+    "no answers": {
+     "typical_error": 1.5889,
+     "sum_error": 0.0134,
+     "median_unit": 0.8723
+    },
+    "answers": {
+     "typical_error": 0.772,
+     "sum_error": -0.0891,
+     "median_unit": 0.6411,
+     "typical_error_95": [
+      0.466,
+      1.451
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.674,
+     "p90": 2.772
+    },
+    "passes": false
+   },
+   "Wasserflächen": {
+    "surveyed_m2": 1145,
+    "no answers": {
+     "typical_error": 0.9766,
+     "sum_error": -0.1519,
+     "median_unit": 0.687
+    },
+    "answers": {
+     "typical_error": 0.9738,
+     "sum_error": -0.1536,
+     "median_unit": 0.6871,
+     "typical_error_95": [
+      0.609,
+      4.276
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.027
+    },
+    "passes": false
+   },
+   "Anderes": {
+    "surveyed_m2": 7777,
+    "no answers": {
+     "typical_error": 2.2124,
+     "sum_error": 0.2349,
+     "median_unit": 0.9591
+    },
+    "answers": {
+     "typical_error": 2.4218,
+     "sum_error": 0.4452,
+     "median_unit": 0.9563,
+     "typical_error_95": [
+      1.241,
+      84.809
+     ]
+    },
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 3.031
+    },
+    "passes": false
+   }
+  },
+  "kinds": {
+   "green": {
+    "parcels_maintained": 68,
+    "surveyed_m2": 185358,
+    "typical_error": 0.1449,
+    "sum_error": -0.0004,
+    "median_unit": 0.1044,
+    "range": {
+     "p10": 0.276,
+     "p25": 0.763,
+     "p50": 1.019,
+     "p75": 1.104,
+     "p90": 1.141
+    }
+   },
+   "paved": {
+    "parcels_maintained": 32,
+    "surveyed_m2": 41608,
+    "typical_error": 0.392,
+    "sum_error": -0.0123,
+    "median_unit": 0.3399,
+    "range": {
+     "p10": 0.502,
+     "p25": 0.816,
+     "p50": 1.301,
+     "p75": 1.517,
+     "p90": 1.547
+    }
+   },
+   "roofs": {
+    "parcels_maintained": 16,
+    "surveyed_m2": 30064,
+    "typical_error": 0.4994,
+    "sum_error": -0.026,
+    "median_unit": 0.4146,
+    "range": {
+     "p10": 0.459,
+     "p25": 0.644,
+     "p50": 0.849,
+     "p75": 1.431,
+     "p90": 1.892
+    }
+   },
+   "forest": {
+    "parcels_maintained": 7,
+    "surveyed_m2": 17801,
+    "typical_error": 0.0087,
+    "sum_error": 0.0021,
+    "median_unit": 0.0093,
+    "range": null
+   },
+   "farmland": {
+    "parcels_maintained": 6,
+    "surveyed_m2": 11311,
+    "typical_error": 0.1235,
+    "sum_error": -0.0548,
+    "median_unit": 0.0974,
+    "range": null
+   }
+  },
+  "profiles": {
+   "Gebrauchsrasen kleinflächig": {
+    "category": "Rasen",
+    "parcels": 16,
+    "surveyed_m2": 19374,
+    "typical_error": 1.3739,
+    "sum_error": -0.0045,
+    "median_unit": 0.7725,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.763
+    }
+   },
+   "Gebrauchsrasen grossflächig": {
+    "category": "Rasen",
+    "parcels": 2,
+    "surveyed_m2": 4033,
+    "typical_error": 1.9338,
+    "sum_error": 0.0241,
+    "median_unit": 0.9478,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Blumenrasen": {
+    "category": "Rasen",
+    "parcels": 26,
+    "surveyed_m2": 10643,
+    "typical_error": 1.186,
+    "sum_error": -0.0921,
+    "median_unit": 0.7946,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.005,
+     "p90": 3.778
+    }
+   },
+   "Blumenwiese kleinflächig": {
+    "category": "Wiesen",
+    "parcels": 36,
+    "surveyed_m2": 48226,
+    "typical_error": 0.7731,
+    "sum_error": 0.0172,
+    "median_unit": 0.5413,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.987,
+     "p90": 1.933
+    }
+   },
+   "Blumenwiese grossflächig": {
+    "category": "Wiesen",
+    "parcels": 12,
+    "surveyed_m2": 50592,
+    "typical_error": 1.2015,
+    "sum_error": -0.1368,
+    "median_unit": 0.7815,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.693
+    }
+   },
+   "Feuchtwiese": {
+    "category": "Wiesen",
+    "parcels": 2,
+    "surveyed_m2": 42,
+    "typical_error": 1.5939,
+    "sum_error": -0.4059,
+    "median_unit": 0.9999,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Saumvegetation / Säume von Hecken": {
+    "category": "Wiesen",
+    "parcels": 4,
+    "surveyed_m2": 619,
+    "typical_error": 1.4007,
+    "sum_error": 0.1084,
+    "median_unit": 0.9357,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Magerrasen": {
+    "category": "Wiesen",
+    "parcels": 1,
+    "surveyed_m2": 1123,
+    "typical_error": 1.6371,
+    "sum_error": -0.3629,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Wechselflor": {
+    "category": "Rabatten",
+    "parcels": 3,
+    "surveyed_m2": 294,
+    "typical_error": 1.9472,
+    "sum_error": 0.0221,
+    "median_unit": 0.5572,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Beetrosen": {
+    "category": "Rabatten",
+    "parcels": 4,
+    "surveyed_m2": 79,
+    "typical_error": 1.89,
+    "sum_error": 0.0029,
+    "median_unit": 0.9394,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Moorbeet": {
+    "category": "Rabatten",
+    "parcels": 2,
+    "surveyed_m2": 472,
+    "typical_error": 1.6773,
+    "sum_error": -0.1748,
+    "median_unit": 0.8342,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Staudenmischpflanzung, extensiv": {
+    "category": "Rabatten",
+    "parcels": 47,
+    "surveyed_m2": 7046,
+    "typical_error": 1.121,
+    "sum_error": -0.244,
+    "median_unit": 0.8488,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.195,
+     "p75": 3.28,
+     "p90": 7.923
+    }
+   },
+   "Staudenmischpflanzung, intensiv": {
+    "category": "Rabatten",
+    "parcels": 29,
+    "surveyed_m2": 8176,
+    "typical_error": 1.2462,
+    "sum_error": -0.1353,
+    "median_unit": 0.8945,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.247,
+     "p90": 20.181
+    }
+   },
+   "Ruderalfläche": {
+    "category": "Rabatten",
+    "parcels": 3,
+    "surveyed_m2": 600,
+    "typical_error": 1.3082,
+    "sum_error": -0.5566,
+    "median_unit": 0.9928,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Formhecke, Höhe unter 1.5 m": {
+    "category": "Hecken",
+    "parcels": 32,
+    "surveyed_m2": 2593,
+    "typical_error": 1.2144,
+    "sum_error": -0.0866,
+    "median_unit": 0.777,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.027,
+     "p90": 5.743
+    }
+   },
+   "Formhecke, Höhe über 1.5 m": {
+    "category": "Hecken",
+    "parcels": 19,
+    "surveyed_m2": 1622,
+    "typical_error": 1.006,
+    "sum_error": -0.0821,
+    "median_unit": 0.7379,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.022,
+     "p90": 2.726
+    }
+   },
+   "Wildhecke": {
+    "category": "Hecken",
+    "parcels": 18,
+    "surveyed_m2": 8910,
+    "typical_error": 1.167,
+    "sum_error": -0.0341,
+    "median_unit": 0.777,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 3.014
+    }
+   },
+   "Gehölzrabatte": {
+    "category": "Gehölzflächen",
+    "parcels": 44,
+    "surveyed_m2": 5332,
+    "typical_error": 1.1312,
+    "sum_error": -0.0388,
+    "median_unit": 0.8158,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.128,
+     "p75": 1.628,
+     "p90": 3.969
+    }
+   },
+   "Bodendecker": {
+    "category": "Gehölzflächen",
+    "parcels": 19,
+    "surveyed_m2": 2100,
+    "typical_error": 1.1942,
+    "sum_error": -0.1035,
+    "median_unit": 0.8271,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.01,
+     "p90": 2.701
+    }
+   },
+   "Gehölzrabatte mit Bodendecker": {
+    "category": "Gehölzflächen",
+    "parcels": 34,
+    "surveyed_m2": 13536,
+    "typical_error": 1.2838,
+    "sum_error": -0.0541,
+    "median_unit": 0.8088,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.554,
+     "p90": 5.52
+    }
+   },
+   "Parkwald": {
+    "category": "Gehölzflächen",
+    "parcels": 2,
+    "surveyed_m2": 3313,
+    "typical_error": 1.6494,
+    "sum_error": -0.1863,
+    "median_unit": 0.9186,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Wald": {
+    "category": "Gehölzflächen",
+    "parcels": 5,
+    "surveyed_m2": 16481,
+    "typical_error": 0.4192,
+    "sum_error": -0.1989,
+    "median_unit": 0.2598,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Asphaltbelag": {
+    "category": "Beläge",
+    "parcels": 12,
+    "surveyed_m2": 17580,
+    "typical_error": 1.1663,
+    "sum_error": -0.179,
+    "median_unit": 0.6761,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.07
+    }
+   },
+   "Betonplatten, Verbund-, Natursteine": {
+    "category": "Beläge",
+    "parcels": 46,
+    "surveyed_m2": 21553,
+    "typical_error": 0.8901,
+    "sum_error": -0.1,
+    "median_unit": 0.7371,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.355,
+     "p75": 2.225,
+     "p90": 5.359
+    }
+   },
+   "Chaussierung": {
+    "category": "Beläge",
+    "parcels": 34,
+    "surveyed_m2": 15974,
+    "typical_error": 1.2132,
+    "sum_error": -0.0067,
+    "median_unit": 0.7193,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.323,
+     "p90": 5.734
+    }
+   },
+   "Sand": {
+    "category": "Beläge",
+    "parcels": 2,
+    "surveyed_m2": 31,
+    "typical_error": 1.6365,
+    "sum_error": -0.3341,
+    "median_unit": 0.9842,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Rasengittersteine": {
+    "category": "Beläge",
+    "parcels": 12,
+    "surveyed_m2": 4056,
+    "typical_error": 1.4492,
+    "sum_error": -0.0411,
+    "median_unit": 0.8827,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.031
+    }
+   },
+   "Holzhäckselbelag": {
+    "category": "Beläge",
+    "parcels": 1,
+    "surveyed_m2": 116,
+    "typical_error": 2.0158,
+    "sum_error": 0.0158,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Fallschutzplatten / -beläge": {
+    "category": "Beläge",
+    "parcels": 1,
+    "surveyed_m2": 196,
+    "typical_error": 1.8903,
+    "sum_error": -0.1097,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Geröllstreifen und Bollensteine": {
+    "category": "Beläge",
+    "parcels": 33,
+    "surveyed_m2": 4491,
+    "typical_error": 1.258,
+    "sum_error": -0.0847,
+    "median_unit": 0.6695,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.596,
+     "p90": 5.215
+    }
+   },
+   "Naturstein-Pflästerung": {
+    "category": "Beläge",
+    "parcels": 2,
+    "surveyed_m2": 2212,
+    "typical_error": 1.7539,
+    "sum_error": -0.2461,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Dachbegrünung, extensive Staudenmischsaat": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 25,
+    "surveyed_m2": 15564,
+    "typical_error": 0.9536,
+    "sum_error": -0.0151,
+    "median_unit": 0.9157,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.405,
+     "p90": 3.32
+    }
+   },
+   "Dach, intensiv begrünt": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 2,
+    "surveyed_m2": 293,
+    "typical_error": 1.6225,
+    "sum_error": -0.3775,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Flachdach ohne Bewuchs": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 2292,
+    "typical_error": 1.8108,
+    "sum_error": -0.1892,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Steildach": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 6955,
+    "typical_error": 1.8009,
+    "sum_error": -0.1991,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Dachterrasse": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 649,
+    "typical_error": 1.7996,
+    "sum_error": -0.2004,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Gewässer, ruhend, naturnah": {
+    "category": "Wasserflächen",
+    "parcels": 3,
+    "surveyed_m2": 970,
+    "typical_error": 1.3055,
+    "sum_error": -0.2399,
+    "median_unit": 0.7893,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Brunnen": {
+    "category": "Wasserflächen",
+    "parcels": 5,
+    "surveyed_m2": 176,
+    "typical_error": 2.1656,
+    "sum_error": 0.3234,
+    "median_unit": 0.9657,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Anderes": {
+    "category": "Anderes",
+    "parcels": 10,
+    "surveyed_m2": 7777,
+    "typical_error": 2.4218,
+    "sum_error": 0.4452,
+    "median_unit": 0.9563,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 3.031
+    }
+   }
+  },
+  "by_size": {
+   "under 0.5 ha": {
+    "parcels": 43,
+    "typical_error": 0.3264,
+    "sum_error": -0.002,
+    "median_unit": 0.3408
+   },
+   "0.5 to 2 ha": {
+    "parcels": 23,
+    "typical_error": 0.2893,
+    "sum_error": -0.104,
+    "median_unit": 0.3027
+   },
+   "2 ha and more": {
+    "parcels": 13,
+    "typical_error": 0.138,
+    "sum_error": -0.0605,
+    "median_unit": 0.1282
+   }
+  }
+ },
+ "per_unit": [
+  {
+   "standorte": [
+    32
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1223,
+   "inventory_surveyed_m2": 7,
+   "inventory_estimated_m2": {
+    "no answers": 223,
+    "answers": 0,
+    "farm use declared": 0,
+    "declared left out": 0
+   }
+  },
+  {
+   "standorte": [
+    48,
+    49,
+    50,
+    51,
+    53,
+    88
+   ],
+   "parcels": 5,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 34000,
+   "inventory_surveyed_m2": 30270,
+   "inventory_estimated_m2": {
+    "no answers": 9476,
+    "answers": 21108,
+    "farm use declared": 21109,
+    "declared left out": 21109
+   }
+  },
+  {
+   "standorte": [
+    263
+   ],
+   "parcels": 3,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 62274,
+   "inventory_surveyed_m2": 33400,
+   "inventory_estimated_m2": {
+    "no answers": 30908,
+    "answers": 24725,
+    "farm use declared": 30024,
+    "declared left out": 30024
+   }
+  },
+  {
+   "standorte": [
+    63
+   ],
+   "parcels": 2,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 4251,
+   "inventory_surveyed_m2": 1022,
+   "inventory_estimated_m2": {
+    "no answers": 987,
+    "answers": 312,
+    "farm use declared": 317,
+    "declared left out": 317
+   }
+  },
+  {
+   "standorte": [
+    42,
+    67
+   ],
+   "parcels": 2,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 16805,
+   "inventory_surveyed_m2": 1423,
+   "inventory_estimated_m2": {
+    "no answers": 4050,
+    "answers": 673,
+    "farm use declared": 673,
+    "declared left out": 673
+   }
+  },
+  {
+   "standorte": [
+    161
+   ],
+   "parcels": 2,
+   "year": 2023,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": true
+   },
+   "parcel_area_m2": 9673,
+   "inventory_surveyed_m2": 1239,
+   "inventory_estimated_m2": {
+    "no answers": 4236,
+    "answers": 2905,
+    "farm use declared": 2927,
+    "declared left out": 2930
+   }
+  },
+  {
+   "standorte": [
+    112
+   ],
+   "parcels": 1,
+   "year": 2023,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 41424,
+   "inventory_surveyed_m2": 2468,
+   "inventory_estimated_m2": {
+    "no answers": 10587,
+    "answers": 1883,
+    "farm use declared": 1884,
+    "declared left out": 1884
+   }
+  },
+  {
+   "standorte": [
+    75
+   ],
+   "parcels": 5,
+   "year": 2019,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 4091,
+   "inventory_surveyed_m2": 2412,
+   "inventory_estimated_m2": {
+    "no answers": 856,
+    "answers": 1338,
+    "farm use declared": 1338,
+    "declared left out": 1338
+   }
+  },
+  {
+   "standorte": [
+    45
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 3995,
+   "inventory_surveyed_m2": 1304,
+   "inventory_estimated_m2": {
+    "no answers": 834,
+    "answers": 1607,
+    "farm use declared": 1607,
+    "declared left out": 1607
+   }
+  },
+  {
+   "standorte": [
+    4
+   ],
+   "parcels": 1,
+   "year": 2016,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 2593,
+   "inventory_surveyed_m2": 1410,
+   "inventory_estimated_m2": {
+    "no answers": 1004,
+    "answers": 1280,
+    "farm use declared": 1278,
+    "declared left out": 1278
+   }
+  },
+  {
+   "standorte": [
+    54
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1037,
+   "inventory_surveyed_m2": 34,
+   "inventory_estimated_m2": {
+    "no answers": 174,
+    "answers": 0,
+    "farm use declared": 0,
+    "declared left out": 0
+   }
+  },
+  {
+   "standorte": [
+    39
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2189,
+   "inventory_surveyed_m2": 46,
+   "inventory_estimated_m2": {
+    "no answers": 426,
+    "answers": 7,
+    "farm use declared": 7,
+    "declared left out": 7
+   }
+  },
+  {
+   "standorte": [
+    85
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2498,
+   "inventory_surveyed_m2": 540,
+   "inventory_estimated_m2": {
+    "no answers": 541,
+    "answers": 110,
+    "farm use declared": 125,
+    "declared left out": 125
+   }
+  },
+  {
+   "standorte": [
+    46
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2026,
+   "inventory_surveyed_m2": 350,
+   "inventory_estimated_m2": {
+    "no answers": 630,
+    "answers": 250,
+    "farm use declared": 250,
+    "declared left out": 250
+   }
+  },
+  {
+   "standorte": [
+    18
+   ],
+   "parcels": 1,
+   "year": 2015,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 3802,
+   "inventory_surveyed_m2": 1870,
+   "inventory_estimated_m2": {
+    "no answers": 802,
+    "answers": 2461,
+    "farm use declared": 2461,
+    "declared left out": 2461
+   }
+  },
+  {
+   "standorte": [
+    142
+   ],
+   "parcels": 2,
+   "year": 2023,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 13722,
+   "inventory_surveyed_m2": 7008,
+   "inventory_estimated_m2": {
+    "no answers": 6163,
+    "answers": 6116,
+    "farm use declared": 6150,
+    "declared left out": 6150
+   }
+  },
+  {
+   "standorte": [
+    86
+   ],
+   "parcels": 1,
+   "year": 2017,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": true,
+    "farmland": true
+   },
+   "parcel_area_m2": 16112,
+   "inventory_surveyed_m2": 14918,
+   "inventory_estimated_m2": {
+    "no answers": 2723,
+    "answers": 14395,
+    "farm use declared": 7327,
+    "declared left out": 10359
+   }
+  },
+  {
+   "standorte": [
+    110
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 18938,
+   "inventory_surveyed_m2": 3449,
+   "inventory_estimated_m2": {
+    "no answers": 5843,
+    "answers": 2329,
+    "farm use declared": 2332,
+    "declared left out": 2332
+   }
+  },
+  {
+   "standorte": [
+    5
+   ],
+   "parcels": 1,
+   "year": 2015,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 8332,
+   "inventory_surveyed_m2": 2635,
+   "inventory_estimated_m2": {
+    "no answers": 3206,
+    "answers": 3629,
+    "farm use declared": 3629,
+    "declared left out": 3629
+   }
+  },
+  {
+   "standorte": [
+    44
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 9627,
+   "inventory_surveyed_m2": 1440,
+   "inventory_estimated_m2": {
+    "no answers": 6068,
+    "answers": 5242,
+    "farm use declared": 5243,
+    "declared left out": 5243
+   }
+  },
+  {
+   "standorte": [
+    118
+   ],
+   "parcels": 5,
+   "year": 2020,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 3926,
+   "inventory_surveyed_m2": 1890,
+   "inventory_estimated_m2": {
+    "no answers": 1676,
+    "answers": 1567,
+    "farm use declared": 1568,
+    "declared left out": 1568
+   }
+  },
+  {
+   "standorte": [
+    11
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2353,
+   "inventory_surveyed_m2": 661,
+   "inventory_estimated_m2": {
+    "no answers": 1317,
+    "answers": 1154,
+    "farm use declared": 1154,
+    "declared left out": 1154
+   }
+  },
+  {
+   "standorte": [
+    138
+   ],
+   "parcels": 4,
+   "year": 2023,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 313330,
+   "inventory_surveyed_m2": 16273,
+   "inventory_estimated_m2": {
+    "no answers": 52641,
+    "answers": 18356,
+    "farm use declared": 15097,
+    "declared left out": 11918
+   }
+  },
+  {
+   "standorte": [
+    111
+   ],
+   "parcels": 1,
+   "year": 2022,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 114752,
+   "inventory_surveyed_m2": 21063,
+   "inventory_estimated_m2": {
+    "no answers": 28314,
+    "answers": 16674,
+    "farm use declared": 16824,
+    "declared left out": 16950
+   }
+  },
+  {
+   "standorte": [
+    26
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 6905,
+   "inventory_surveyed_m2": 1758,
+   "inventory_estimated_m2": {
+    "no answers": 2612,
+    "answers": 1721,
+    "farm use declared": 1721,
+    "declared left out": 1721
+   }
+  },
+  {
+   "standorte": [
+    74
+   ],
+   "parcels": 1,
+   "year": 2020,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2508,
+   "inventory_surveyed_m2": 1170,
+   "inventory_estimated_m2": {
+    "no answers": 1637,
+    "answers": 1525,
+    "farm use declared": 1525,
+    "declared left out": 1525
+   }
+  },
+  {
+   "standorte": [
+    35
+   ],
+   "parcels": 1,
+   "year": 2022,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 57543,
+   "inventory_surveyed_m2": 16196,
+   "inventory_estimated_m2": {
+    "no answers": 20457,
+    "answers": 13787,
+    "farm use declared": 13880,
+    "declared left out": 14182
+   }
+  },
+  {
+   "standorte": [
+    14
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 23608,
+   "inventory_surveyed_m2": 10657,
+   "inventory_estimated_m2": {
+    "no answers": 9901,
+    "answers": 9283,
+    "farm use declared": 9291,
+    "declared left out": 9291
+   }
+  },
+  {
+   "standorte": [
+    38
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2548,
+   "inventory_surveyed_m2": 1581,
+   "inventory_estimated_m2": {
+    "no answers": 567,
+    "answers": 1664,
+    "farm use declared": 1665,
+    "declared left out": 1665
+   }
+  },
+  {
+   "standorte": [
+    68
+   ],
+   "parcels": 1,
+   "year": 2020,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 5157,
+   "inventory_surveyed_m2": 4071,
+   "inventory_estimated_m2": {
+    "no answers": 3463,
+    "answers": 3528,
+    "farm use declared": 3528,
+    "declared left out": 3528
+   }
+  },
+  {
+   "standorte": [
+    73
+   ],
+   "parcels": 1,
+   "year": 2023,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 6965,
+   "inventory_surveyed_m2": 3138,
+   "inventory_estimated_m2": {
+    "no answers": 3103,
+    "answers": 2187,
+    "farm use declared": 2188,
+    "declared left out": 2188
+   }
+  },
+  {
+   "standorte": [
+    97
+   ],
+   "parcels": 1,
+   "year": 2017,
+   "in_agglomeration": false,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 6491,
+   "inventory_surveyed_m2": 5898,
+   "inventory_estimated_m2": {
+    "no answers": 3591,
+    "answers": 4864,
+    "farm use declared": 4864,
+    "declared left out": 4864
+   }
+  },
+  {
+   "standorte": [
+    22
+   ],
+   "parcels": 1,
+   "year": 2020,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 6052,
+   "inventory_surveyed_m2": 1927,
+   "inventory_estimated_m2": {
+    "no answers": 1362,
+    "answers": 4247,
+    "farm use declared": 4247,
+    "declared left out": 4247
+   }
+  },
+  {
+   "standorte": [
+    47
+   ],
+   "parcels": 1,
+   "year": 2024,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 11976,
+   "inventory_surveyed_m2": 5131,
+   "inventory_estimated_m2": {
+    "no answers": 4527,
+    "answers": 5700,
+    "farm use declared": 5701,
+    "declared left out": 5701
+   }
+  },
+  {
+   "standorte": [
+    3
+   ],
+   "parcels": 1,
+   "year": 2023,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 4669,
+   "inventory_surveyed_m2": 1089,
+   "inventory_estimated_m2": {
+    "no answers": 1773,
+    "answers": 1171,
+    "farm use declared": 1171,
+    "declared left out": 1171
+   }
+  },
+  {
+   "standorte": [
+    20
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1243,
+   "inventory_surveyed_m2": 631,
+   "inventory_estimated_m2": {
+    "no answers": 228,
+    "answers": 798,
+    "farm use declared": 798,
+    "declared left out": 798
+   }
+  },
+  {
+   "standorte": [
+    261
+   ],
+   "parcels": 3,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 47373,
+   "inventory_surveyed_m2": 6687,
+   "inventory_estimated_m2": {
+    "no answers": 15292,
+    "answers": 7084,
+    "farm use declared": 7334,
+    "declared left out": 7335
+   }
+  },
+  {
+   "standorte": [
+    2
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 8603,
+   "inventory_surveyed_m2": 5600,
+   "inventory_estimated_m2": {
+    "no answers": 4038,
+    "answers": 4924,
+    "farm use declared": 4925,
+    "declared left out": 4925
+   }
+  },
+  {
+   "standorte": [
+    37
+   ],
+   "parcels": 1,
+   "year": 2024,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 5673,
+   "inventory_surveyed_m2": 3681,
+   "inventory_estimated_m2": {
+    "no answers": 3091,
+    "answers": 3233,
+    "farm use declared": 3233,
+    "declared left out": 3233
+   }
+  },
+  {
+   "standorte": [
+    10
+   ],
+   "parcels": 1,
+   "year": 2015,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1773,
+   "inventory_surveyed_m2": 1390,
+   "inventory_estimated_m2": {
+    "no answers": 603,
+    "answers": 1167,
+    "farm use declared": 1167,
+    "declared left out": 1167
+   }
+  },
+  {
+   "standorte": [
+    30
+   ],
+   "parcels": 1,
+   "year": 2020,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1551,
+   "inventory_surveyed_m2": 583,
+   "inventory_estimated_m2": {
+    "no answers": 996,
+    "answers": 919,
+    "farm use declared": 919,
+    "declared left out": 919
+   }
+  },
+  {
+   "standorte": [
+    34
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 374,
+   "inventory_surveyed_m2": 93,
+   "inventory_estimated_m2": {
+    "no answers": 72,
+    "answers": 112,
+    "farm use declared": 112,
+    "declared left out": 112
+   }
+  },
+  {
+   "standorte": [
+    29
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 322,
+   "inventory_surveyed_m2": 107,
+   "inventory_estimated_m2": {
+    "no answers": 129,
+    "answers": 91,
+    "farm use declared": 91,
+    "declared left out": 91
+   }
+  },
+  {
+   "standorte": [
+    27
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1221,
+   "inventory_surveyed_m2": 309,
+   "inventory_estimated_m2": {
+    "no answers": 393,
+    "answers": 424,
+    "farm use declared": 424,
+    "declared left out": 424
+   }
+  },
+  {
+   "standorte": [
+    24
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 3614,
+   "inventory_surveyed_m2": 541,
+   "inventory_estimated_m2": {
+    "no answers": 802,
+    "answers": 595,
+    "farm use declared": 595,
+    "declared left out": 595
+   }
+  },
+  {
+   "standorte": [
+    36
+   ],
+   "parcels": 2,
+   "year": 2024,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": false,
+    "farmland": true
+   },
+   "parcel_area_m2": 25663,
+   "inventory_surveyed_m2": 23728,
+   "inventory_estimated_m2": {
+    "no answers": 16747,
+    "answers": 19871,
+    "farm use declared": 21214,
+    "declared left out": 21590
+   }
+  },
+  {
+   "standorte": [
+    255
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": false,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 17469,
+   "inventory_surveyed_m2": 12871,
+   "inventory_estimated_m2": {
+    "no answers": 9533,
+    "answers": 11649,
+    "farm use declared": 12557,
+    "declared left out": 12558
+   }
+  },
+  {
+   "standorte": [
+    25
+   ],
+   "parcels": 1,
+   "year": 2015,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 827,
+   "inventory_surveyed_m2": 62,
+   "inventory_estimated_m2": {
+    "no answers": 165,
+    "answers": 0,
+    "farm use declared": 0,
+    "declared left out": 0
+   }
+  },
+  {
+   "standorte": [
+    56
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 2171,
+   "inventory_surveyed_m2": 792,
+   "inventory_estimated_m2": {
+    "no answers": 1227,
+    "answers": 1070,
+    "farm use declared": 1070,
+    "declared left out": 1070
+   }
+  },
+  {
+   "standorte": [
+    19
+   ],
+   "parcels": 2,
+   "year": 2024,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 4599,
+   "inventory_surveyed_m2": 2587,
+   "inventory_estimated_m2": {
+    "no answers": 2397,
+    "answers": 1760,
+    "farm use declared": 2118,
+    "declared left out": 2118
+   }
+  },
+  {
+   "standorte": [
+    262
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": true,
+    "roofs": true,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 32741,
+   "inventory_surveyed_m2": 26271,
+   "inventory_estimated_m2": {
+    "no answers": 16669,
+    "answers": 25068,
+    "farm use declared": 25070,
+    "declared left out": 25070
+   }
+  },
+  {
+   "standorte": [
+    16
+   ],
+   "parcels": 1,
+   "year": 2025,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": true,
+    "forest": true,
+    "farmland": false
+   },
+   "parcel_area_m2": 30671,
+   "inventory_surveyed_m2": 19037,
+   "inventory_estimated_m2": {
+    "no answers": 12710,
+    "answers": 21980,
+    "farm use declared": 21966,
+    "declared left out": 21966
+   }
+  },
+  {
+   "standorte": [
+    70
+   ],
+   "parcels": 1,
+   "year": 2018,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 4720,
+   "inventory_surveyed_m2": 1241,
+   "inventory_estimated_m2": {
+    "no answers": 2632,
+    "answers": 2153,
+    "farm use declared": 2155,
+    "declared left out": 2155
+   }
+  },
+  {
+   "standorte": [
+    52
+   ],
+   "parcels": 1,
+   "year": 2013,
+   "in_agglomeration": true,
+   "answers": {
+    "paved": false,
+    "roofs": false,
+    "forest": false,
+    "farmland": false
+   },
+   "parcel_area_m2": 1172,
+   "inventory_surveyed_m2": 132,
+   "inventory_estimated_m2": {
+    "no answers": 378,
+    "answers": 230,
+    "farm use declared": 230,
+    "declared left out": 230
+   }
+  }
+ ]
+}
