@@ -15,6 +15,8 @@ from table import (
     answers_from,
     kind_rows,
     largest_maintained,
+    profile_shares,
+    profile_table,
     maintained,
     public_class,
     shares_where_maintained,
@@ -129,3 +131,22 @@ def test_the_most_ground_of_a_kind_any_parcel_has_maintained_is_the_limit_of_wha
     assert seen['green'] == 250  # green ground counts on every parcel
     assert seen['paved'] == 300  # the larger yard is not maintained, so it sets no limit
     assert seen['forest'] == 0  # a kind no parcel has maintained: any of it is beyond the table
+
+
+def test_a_category_divides_into_its_profiles_and_a_class_without_examples_leans_on_its_group():
+    # Three profiles: two of one category (0), one of another (1).  Garden under open sky records them 30 : 10, and 5 m².
+    tab = np.zeros((len(PUBLIC_CLASSES), 3))
+    garden, under_trees = public_class('garden') - 1, public_class('garden', 'tree') - 1
+    sealed = public_class('sealed') - 1
+    tab[garden] = [30, 10, 5]
+    tab[under_trees] = [0, 0, 20]  # nothing of category 0 here
+    shares = profile_shares(tab, [0, 0, 1], prior_m2=1e-9)
+    assert shares[garden] == pytest.approx([0.75, 0.25, 1.0])  # within a category the shares sum to 1
+    assert shares[under_trees, :2] == pytest.approx([0.75, 0.25])  # from its ground group
+    assert shares[sealed, :2] == pytest.approx([0.75, 0.25])  # from all ground
+
+
+def test_the_profile_tables_of_parcels_add_up_from_their_sparse_form():
+    recs = [{'profiles': [[0, 1, 10.0], [3, 2, 5.0]]}, {'profiles': [[0, 1, 2.5]]}, {'profiles': None}]
+    tab = profile_table(recs, 3)
+    assert tab.shape == (len(PUBLIC_CLASSES), 3) and tab[0, 1] == 12.5 and tab[3, 2] == 5.0 and tab.sum() == 17.5

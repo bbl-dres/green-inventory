@@ -27,7 +27,7 @@ import io
 import json
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -70,6 +70,7 @@ from table import (
     class_areas,
     kind_rows,
     maintained,
+    profile_table,
     public_class,
     sum_tables,
 )
@@ -157,6 +158,8 @@ class Estimate:
     in_scope: np.ndarray  # per public class (36), whether it counts as maintained in this estimate
     farm: list  # the parts of the parcel a farm declares (geometries)
     rights: list  # the parts of the parcel under a building right (geometries)
+    profiles: list = field(default_factory=list)  # the care profiles for areas: (name, category)
+    within: np.ndarray | None = None  # per public class (36) and profile: its share within its category
 
 
 def thousands(v: float) -> str:
@@ -203,13 +206,13 @@ def _figure(value: float, scores: dict | None = None, digits: int = 1) -> dict:
     }
 
 
-def without_its_standort(egrid: str, learned: dict) -> dict:
+def without_its_standort(egrid: str, learned: dict, profiles: list | None = None) -> dict:
     """The table as it would be had the Standort of this surveyed parcel not been
     surveyed: learned without its parcels, and without those of every Standort that
     shares a parcel with it — the same rule as in evaluate.py."""
     unit = next(u for u in leave_out_units(list(learned.values())) if any(r['egrid'] == egrid for r in u))
     left_out = {r['egrid'] for r in unit}
-    return build_model([r for r in learned.values() if r['egrid'] not in left_out])
+    return build_model([r for r in learned.values() if r['egrid'] not in left_out], profiles)
 
 
 def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
@@ -221,7 +224,7 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
     model, tree_scores, measured, learned = load_model()
     answers, source = None, 'not stated'
     if egrid in learned:  # a surveyed parcel is estimated as if nobody had surveyed it
-        model = without_its_standort(egrid, learned)
+        model = without_its_standort(egrid, learned, model.get('profiles'))
         own = sum_tables([learned[egrid]])  # what its own survey says, as a person would
         answers = answers_from(own - sum_tables([learned[egrid]], 'farmed') if LEAVE_OUT_DECLARED_FARM_LAND else own)
         source = f'read from the survey of this parcel (yes from {100 * ANSWER_THRESHOLD:.0f} % recorded)'
@@ -245,9 +248,19 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
     areas = class_areas(grid.cls)  # m² per public class, all ground
     workable = class_areas(np.where(farmed, 0, grid.cls))  # the same without what a farm declares
     est = (workable * in_scope) @ shares  # m² per column of COLUMNS
+    # Per care profile: every category estimated on a public class, divided there into its profiles.
+    profiles = model.get('profiles') or []
+    category_of = [CATEGORIES.index(c) for _, c in profiles]
+    counted = (workable * in_scope)[:, None] * shares[:, 1:]  # classes × categories, m²
+    by_profile = (counted[:, category_of] * np.array(model['profile_shares'])).sum(axis=0) if profiles else []
     by_group = areas.reshape(len(GROUND_GROUPS), len(WOODY_STATES))  # ground group × (open, shrub, tree)
     trees = public_trees(woody, geom)
     targets = measured['targets']
+
+    def scored_profile(name: str) -> dict | None:
+        """The same for a care profile."""
+        row = measured.get('profiles', {}).get(name)
+        return row if known and row else None
 
     def scored(name: str) -> dict | None:
         """The scores measured for a target — which hold only where the answers are known."""
@@ -293,6 +306,9 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
             'area_m2': m2(grid.mask),
         },
         'public_layers': {  # what the public layers say about the parcel
+            'vocabulary': 'The input of the estimate, in the words of the Habitat Map of Switzerland: «Garten», '
+            '«Versiegelt / Verkehr» … are groups of its habitat types, not classes of the BBL standard. The BBL '
+            'classes are under estimate.',
             'ground_m2': {
                 GROUP_LABEL[g]: round(float(by_group[i].sum()), 1)
                 for i, g in enumerate(GROUND_GROUPS)
@@ -315,6 +331,15 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
             'inventory_total_m2': _figure(est[1:].sum(), scored('Inventar gesamt')),
             'not_recorded_m2': round(float(est[0]), 1),
             'categories_m2': {c: _figure(est[1 + i], scored(c)) for i, c in enumerate(CATEGORIES)},
+            # the same one level down: the care profiles of the BBL standard, by category
+            'profiles_m2': {
+                c: {
+                    name: _figure(v, scored_profile(name))
+                    for (name, cat), v in zip(profiles, by_profile)
+                    if cat == c and v >= 0.5
+                }
+                for c in CATEGORIES
+            },
             'trees': _figure(
                 len(trees) * (model['trees']['ratio'] or 0.0),
                 {
@@ -337,9 +362,15 @@ def estimate(egrid: str, stated: list[str] | None = None) -> Estimate:
             'so the two can be compared.',
             'inventory_total_m2': round(float(tab[1:].sum()), 1),
             'categories_m2': {c: round(float(tab[1 + i]), 1) for i, c in enumerate(CATEGORIES)},
+            'profiles_m2': {
+                name: round(float(v), 1)
+                for (name, _), v in zip(profiles, profile_table([learned[egrid]], len(profiles)).sum(axis=0))
+                if v >= 0.05
+            },
             'trees': learned[egrid]['surveyed_trees'],
         }
-    return Estimate(summary, parcel, ground, woody, shares, in_scope, farm, rights)
+    within = np.array(model['profile_shares']) if profiles else None
+    return Estimate(summary, parcel, ground, woody, shares, in_scope, farm, rights, profiles, within)
 
 
 # ── draft.geojson ───────────────────────────────────────────────────────────
@@ -355,6 +386,15 @@ def _geojson_geometry(geom) -> dict:
 
     g = mapping(shp_transform(_to_wgs84, geom))
     return {'type': g['type'], 'coordinates': rounded(g['coordinates'])}
+
+
+def _profile_shares_of(e: Estimate, c: int) -> dict:
+    """For public class number `c`: the share of its area a survey records as each care
+    profile, where the ground is maintained — the profiles of at least 5 %."""
+    if e.within is None:
+        return {}
+    shares = {name: e.shares[c, 1 + CATEGORIES.index(cat)] * e.within[c, p] for p, (name, cat) in enumerate(e.profiles)}
+    return {name: round(float(v), 2) for name, v in sorted(shares.items(), key=lambda kv: -kv[1]) if v >= 0.05}
 
 
 def draft_geojson(e: Estimate) -> dict:
@@ -396,8 +436,9 @@ def draft_geojson(e: Estimate) -> dict:
                     'kind': 'ground',
                     'egrid': parcel['egrid'],
                     'source_id': f['id'],
+                    # In the words of the habitat map — the input, not classes of the BBL standard:
                     'habitat_type': f['props'].get('typoch_de'),
-                    'group': GROUP_LABEL[f['group']],
+                    'habitat_map_group': GROUP_LABEL[f['group']],
                     'area_m2': round(f['inside'].area, 1),
                     # False: the service delivered this feature without geometry; the shape is
                     # the part of the parcel no other polygon covers.
@@ -405,11 +446,13 @@ def draft_geojson(e: Estimate) -> dict:
                     # Who is responsible: the kind of ground, and whether this estimate counts it as maintained.
                     'responsibility': KIND_OF_GROUP[f['group']],
                     'counted_as_maintained': bool(e.in_scope[c]),
-                    # What the survey records on such ground where it is maintained; one category
-                    # only where that is at least half of it.
+                    # In the classes of the BBL standard: what the survey records on such ground
+                    # where it is maintained.  One category only where that is at least half of it;
+                    # `bbl_categories` and `bbl_profiles` give the shares of its area.
                     'likely': COLUMNS[top] if row[top] >= 0.5 else 'gemischt',
                     'likely_share': round(float(row[top]), 2),
-                    'shares': {COLUMNS[i]: round(float(v), 2) for i, v in enumerate(row) if v >= 0.05},
+                    'bbl_categories': {COLUMNS[i]: round(float(v), 2) for i, v in enumerate(row) if v >= 0.05},
+                    'bbl_profiles': _profile_shares_of(e, c),
                 },
             }
         )
@@ -444,7 +487,13 @@ def draft_geojson(e: Estimate) -> dict:
         )
     return {
         'type': 'FeatureCollection',
-        'metadata': {'status': 'draft from public layers, not surveyed', 'sources': SOURCES},
+        'metadata': {
+            'status': 'draft from public layers, not surveyed',
+            'vocabulary': 'Each ground polygon is an outline of the Habitat Map of Switzerland. habitat_type and '
+            'habitat_map_group name it in the words of that map (the input). bbl_categories and bbl_profiles say '
+            'which classes of the BBL standard a survey records on such ground, as shares of its area.',
+            'sources': SOURCES,
+        },
         'features': feats,
     }
 
@@ -560,28 +609,49 @@ def preview(e: Estimate) -> Image.Image:
         f'{e.parcel["egrid"]} · {e.parcel["municipality"]} {e.parcel["number"]} · {thousands(geom.area)} m² · '
         'Luftbild © swisstopo · Lebensraumkarte WSL / BAFU'
     )
-    return _with_legend(img, items, caption)
+    # The colours show the input, in the words of the habitat map: say so above them.
+    title = 'Eingangsdaten: Klassen der Lebensraumkarte · keine Klassen des BBL-Standards'
+    return _with_legend(img, items, caption, title)
 
 
-def _with_legend(img: Image.Image, items: list, caption: str) -> Image.Image:
-    """The image with a strip below it: one line of swatches (wrapping where the
-    image is narrow) and a caption.  Below the map, so it never hides the parcel.
-    `items` are (kind, colour, label) with kind 'fill', 'tree' or 'line'."""
+def _wrapped(text: str, font, width: float, measure) -> list[str]:
+    """`text` in lines no wider than `width` pixels, broken at its « · » separators."""
+    lines, line = [], ''
+    for part in text.split(' · '):
+        longer = f'{line} · {part}' if line else part
+        if line and measure.textlength(longer, font=font) > width:
+            lines.append(line)
+            line = part
+        else:
+            line = longer
+    return lines + [line]
+
+
+def _with_legend(img: Image.Image, items: list, caption: str, title: str = '') -> Image.Image:
+    """The image with a strip below it: a title, the swatches (wrapping where the image
+    is narrow) and a caption (wrapping too).  Below the map, so it never hides the
+    parcel.  `items` are (kind, colour, label) with kind 'fill', 'tree' or 'line'."""
     font, plain = _font(13)
     small, _ = _font(11)
-    pad, row, sw, gap = 10, 20, 14, 16
+    pad, row, sw, gap, small_row = 10, 20, 14, 16, 14
     measure = ImageDraw.Draw(img)
-    pos, x, y = [], pad, 7
+    titles = _wrapped(plain(title), small, img.width - 2 * pad, measure) if title else []
+    top = 6 + small_row * len(titles)
+    pos, x, y = [], pad, top + 3
     for _, _, label in items:
         width = sw + 6 + measure.textlength(plain(label), font=font) + gap
         if x + width > img.width - pad and x > pad:
             x, y = pad, y + row
         pos.append((x, y))
         x += width
-    strip = y + row + 18
+    captions = _wrapped(plain(caption), small, img.width - 2 * pad, measure)
+    below = y + row + 2  # where the caption starts
+    strip = below + small_row * len(captions) + 5
     out = Image.new('RGB', (img.width, img.height + strip), (255, 255, 255))
     out.paste(img, (0, 0))
     d = ImageDraw.Draw(out)
+    for n, line in enumerate(titles):
+        d.text((pad, img.height + 5 + small_row * n), line, font=small, fill=(40, 40, 40))
     for (kind, colour, label), (x, y) in zip(items, pos):
         y += img.height
         if kind == 'fill':
@@ -591,7 +661,8 @@ def _with_legend(img: Image.Image, items: list, caption: str) -> Image.Image:
         else:
             d.line([x, y + sw // 2, x + sw, y + sw // 2], fill=colour, width=3)
         d.text((x + sw + 6, y - 3), plain(label), font=font, fill=(40, 40, 40))
-    d.text((pad, img.height + strip - 17), plain(caption), font=small, fill=(110, 110, 110))
+    for n, line in enumerate(captions):
+        d.text((pad, img.height + below + small_row * n), line, font=small, fill=(110, 110, 110))
     return out
 
 
@@ -632,7 +703,7 @@ def report(summary: dict) -> None:
         print(s)
 
     print(f'\n{summary["egrid"]}  ·  {p["municipality"]} {p["number"]}  ·  {m2(p["area_m2"])} m²')
-    print('\nPublic layers')
+    print('\nPublic layers — the input, in the words of the habitat map (not classes of the BBL standard)')
     for k, v in sorted(pl['ground_m2'].items(), key=lambda kv: -kv[1]):
         if v >= 0.5:
             print(f'  {k:24s}{m2(v):>10s} m²')
@@ -665,6 +736,10 @@ def report(summary: dict) -> None:
     print(f'\nEstimate.  Maintained beside the green ground — {resp["source"]}: {asked}')
     for c, fig in est['categories_m2'].items():
         line(c, fig, 'm²', surveyed and surveyed['categories_m2'][c])
+        for name, pfig in sorted(est['profiles_m2'].get(c, {}).items(), key=lambda kv: -kv[1]['value']):
+            err = '' if pfig['typical_error'] is None else f'  typical error {100 * pfig["typical_error"]:3.0f} %'
+            was = f'  | surveyed {m2(surveyed["profiles_m2"].get(name, 0.0))}' if surveyed else ''
+            print(f'      {name[:46]:46s}{m2(pfig["value"]):>9s} m²{err}{was}')
     line('Inventar gesamt', est['inventory_total_m2'], 'm²', surveyed and surveyed['inventory_total_m2'])
     line('Bäume', est['trees'], '', surveyed and surveyed['trees'])
     if resp['source'] == 'not stated':

@@ -7,6 +7,7 @@
   "area_m2": 196857.3
  },
  "public_layers": {
+  "vocabulary": "The input of the estimate, in the words of the Habitat Map of Switzerland: «Garten», «Versiegelt / Verkehr» … are groups of its habitat types, not classes of the BBL standard. The BBL classes are under estimate.",
   "ground_m2": {
    "Gebäude": 13401.5,
    "Gründach": 464.6,
@@ -110,6 +111,257 @@
     "range": null,
     "range_80": null,
     "reliable": false
+   }
+  },
+  "profiles_m2": {
+   "Rasen": {
+    "Gebrauchsrasen kleinflächig": {
+     "value": 30.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Gebrauchsrasen grossflächig": {
+     "value": 6.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Blumenrasen": {
+     "value": 16.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Wiesen": {
+    "Blumenwiese kleinflächig": {
+     "value": 93.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Blumenwiese grossflächig": {
+     "value": 222.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Saumvegetation / Säume von Hecken": {
+     "value": 1.2,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Magerrasen": {
+     "value": 2.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Rabatten": {
+    "Wechselflor": {
+     "value": 1.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Moorbeet": {
+     "value": 2.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Staudenmischpflanzung, extensiv": {
+     "value": 88.5,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Staudenmischpflanzung, intensiv": {
+     "value": 54.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Ruderalfläche": {
+     "value": 4.7,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Hecken": {
+    "Formhecke, Höhe unter 1.5 m": {
+     "value": 11.6,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Formhecke, Höhe über 1.5 m": {
+     "value": 7.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Wildhecke": {
+     "value": 61.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Gehölzflächen": {
+    "Gehölzrabatte": {
+     "value": 7.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Bodendecker": {
+     "value": 2.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Gehölzrabatte mit Bodendecker": {
+     "value": 18.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Parkwald": {
+     "value": 4.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Wald": {
+     "value": 22.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Beläge": {
+    "Asphaltbelag": {
+     "value": 31.7,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Betonplatten, Verbund-, Natursteine": {
+     "value": 39.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Chaussierung": {
+     "value": 31.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Rasengittersteine": {
+     "value": 7.3,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Geröllstreifen und Bollensteine": {
+     "value": 8.1,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Naturstein-Pflästerung": {
+     "value": 13.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Spezielle Bepflanzungsformen": {
+    "Dachbegrünung, extensive Staudenmischsaat": {
+     "value": 21.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Flachdach ohne Bewuchs": {
+     "value": 3.2,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Steildach": {
+     "value": 9.8,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Dachterrasse": {
+     "value": 0.9,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Wasserflächen": {
+    "Gewässer, ruhend, naturnah": {
+     "value": 430.0,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    },
+    "Brunnen": {
+     "value": 66.2,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
+   },
+   "Anderes": {
+    "Anderes": {
+     "value": 11.4,
+     "typical_error": null,
+     "range": null,
+     "range_80": null,
+     "reliable": false
+    }
    }
   },
   "trees": {

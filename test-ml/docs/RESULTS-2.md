@@ -11,7 +11,9 @@ forest, the farmland: a yes or no each — the estimate of the inventory area is
 fifth instead of by half, and the vegetated ground by under a third. Both are within the
 limits. Paved ground and roofs miss theirs, at 45 to 50 %: even where a yard or a roof is
 maintained, how much of it varies. The green ground alone — garden, lawn — can be
-estimated to 14 % without asking anyone. Two public layers bear on who maintains what:
+estimated to 14 % without asking anyone. All this is at the level of the nine categories:
+the care profile of the BBL standard, one level down, cannot be had per parcel from the
+public layers ([below](#per-care-profile)). Two public layers bear on who maintains what:
 ground a farm declares and ground under a building right are almost never in the survey.
 
 **Two cautions.** The answers were read from the survey itself, which is the best case,
@@ -103,6 +105,49 @@ the estimate; what the tool states as «if maintained».
   the survey records the forecourt but not the car park, one roof but not the next.
 - **Forest and farmland look exact here and are not** — seven and six parcels, on which
   the kind happens to be recorded in full. The hold-out below shows the other case.
+
+## Per care profile
+
+The BBL standard's own level: the 44 care profiles, one step below the nine categories.
+The tool divides every category it estimates on a public class into its profiles, by the
+shares the survey shows on such ground. Measured per parcel, with the answers, on the
+profiles of at least half a hectare:
+
+| Profile | Category | Parcels | Surveyed | Typical error | Sum |
+|---|---|---:|---:|---:|---:|
+| Blumenwiese grossflächig | Wiesen | 12 | 5.06 ha | 120 % | − 14 % |
+| Blumenwiese kleinflächig | Wiesen | 36 | 4.82 ha | 77 % | + 2 % |
+| Betonplatten, Verbund-, Natursteine | Beläge | 46 | 2.16 ha | 89 % | − 10 % |
+| Gebrauchsrasen kleinflächig | Rasen | 16 | 1.94 ha | 137 % | 0 % |
+| Asphaltbelag | Beläge | 12 | 1.76 ha | 117 % | − 18 % |
+| Wald | Gehölzflächen | 5 | 1.65 ha | 42 % | − 20 % |
+| Chaussierung | Beläge | 34 | 1.60 ha | 121 % | − 1 % |
+| Dachbegrünung, extensive Staudenmischsaat | Roofs | 25 | 1.56 ha | 95 % | − 2 % |
+| Gehölzrabatte mit Bodendecker | Gehölzflächen | 34 | 1.35 ha | 128 % | − 5 % |
+| Blumenrasen | Rasen | 26 | 1.06 ha | 119 % | − 9 % |
+| Wildhecke | Hecken | 18 | 0.89 ha | 117 % | − 3 % |
+| Staudenmischpflanzung, intensiv | Rabatten | 29 | 0.82 ha | 125 % | − 14 % |
+| Staudenmischpflanzung, extensiv | Rabatten | 47 | 0.70 ha | 112 % | − 24 % |
+| Gehölzrabatte | Gehölzflächen | 44 | 0.53 ha | 113 % | − 4 % |
+
+All 39 profiles in use: `by_parcel.profiles` in `model/evaluation_responsibility.json`.
+
+- **For a single parcel the profile cannot be had from the public layers.** An estimate of
+  nothing scores 100 %; 35 of the 39 profiles are above that. The tool gives every parcel
+  the average mix of profiles, and the mix of a parcel is its own: one has a large
+  meadow, the next a lawn. Only Wald, which the habitat map shows as forest, is found
+  (42 %).
+- **Summed over many parcels the profiles come out roughly right:** the twelve largest are
+  between − 20 % and + 2 %. As quantities for a whole portfolio they can serve; as the
+  inventory of one parcel they cannot.
+- **Nothing in the two layers tells the profiles of a category apart.** Small against
+  large lawn is a size, Formhecke under or over 1.5 m a height, intensive against
+  extensive planting a decision of the gardener
+  ([BBL-TARGET-TAXONOMY.md](BBL-TARGET-TAXONOMY.md)). The profile needs the aerial image
+  for what can be seen, rules for size and height, and a person for the rest.
+
+The tool states the profiles all the same, each with this error, because the profile is
+the level the inventory is kept in.
 
 ## Standorte the table has never seen
 
@@ -236,8 +281,9 @@ where the table expects about half: the remaining error of limit 3. At Guisanpla
 4. **Paved ground and roofs need a finer answer than yes or no** — «all», «the paths and
    forecourts only» — or the 50 % is accepted. A model on the aerial images does not help
    here: the image shows the yard, not who sweeps it.
-5. **Stage 2 has a narrower and clearer job:** the mix inside the green ground. Rasen,
-   Wiesen, Rabatten and Hecken are at 66 to 92 % with or without answers. Its labels: the
+5. **Stage 2 has a narrower and clearer job:** the mix inside the green ground, down to
+   the care profile. Rasen, Wiesen, Rabatten and Hecken are at 66 to 92 % with or without
+   answers, their profiles above 100 %. Its labels: the
    federal survey, and the registers of Zürich and Luzern
    ([DATA-SOURCES.md](research/DATA-SOURCES.md#city-registers-zürich-and-luzern)).
 6. **Leave ground under a building right out** — as a hypothesis of its own, since the

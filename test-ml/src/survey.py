@@ -29,7 +29,8 @@ def _read(name: str):
 
 def load_survey() -> dict:
     """The survey as
-        polys       surveyed areas: geom, cat (a category), site, parcel
+        polys       surveyed areas: geom, cat (a category), profile (its number in `profiles`), site, parcel
+        profiles    the care profiles for areas, in the order of the categories: (name, category)
         points      every point element: x, y, tree (bool), count (pieces it stands for), site, parcel
         parcels     attributes of the parcels of the data set
         sites       attributes of the Standorte, by their id
@@ -38,6 +39,13 @@ def load_survey() -> dict:
     it lies on; either can be None.
     """
     profiles = {p['fid']: p for p in _read('care_profiles.json')}
+    # The profiles for areas (code list idPPy), by category and then by their code: the columns of a profile table.
+    for_areas = sorted(
+        (p for p in profiles.values() if p['code_list'] == 'idPPy' and p['category'] in CATEGORIES),
+        key=lambda p: (CATEGORIES.index(p['category']), p['code']),
+    )
+    number = {p['fid']: i for i, p in enumerate(for_areas)}
+    catch_all = next(i for i, p in enumerate(for_areas) if p['label'] == 'Anderes')  # for a polygon without a profile
     polys = []
     for f in _read('maintenance_polygons.geojson')['features']:
         p = f['properties']
@@ -49,6 +57,7 @@ def load_survey() -> dict:
             {
                 'geom': shp_transform(_to_lv95, g),
                 'cat': cat if cat in CATEGORIES else 'Anderes',
+                'profile': number.get(p.get('care_profile_fid'), catch_all),
                 'site': p.get('site_fid'),
                 'parcel': p.get('parcel_fid'),
             }
@@ -80,6 +89,7 @@ def load_survey() -> dict:
         'points': points,
         'parcels': [f['properties'] for f in _read('land_parcels.geojson')['features']],
         'sites': {f['properties']['fid']: f['properties'] for f in _read('sites.geojson')['features']},
+        'profiles': [(p['label'], p['category']) for p in for_areas],
         'poly_index': STRtree([q['geom'] for q in polys]),
     }
 
@@ -91,3 +101,10 @@ def surveyed_columns(survey: dict, parcel_geom, transform, grid_shape) -> np.nda
     overlap, the smaller one lies on top (a bed in a lawn)."""
     near = sorted((survey['polys'][i] for i in survey['poly_index'].query(parcel_geom)), key=lambda q: -q['geom'].area)
     return burn([(q['geom'], 1 + CATEGORIES.index(q['cat'])) for q in near], transform, grid_shape)
+
+
+def surveyed_profiles(survey: dict, parcel_geom, transform, grid_shape) -> np.ndarray:
+    """The same per care profile: 0 not in the inventory, otherwise 1 + the number of the
+    profile in survey['profiles']."""
+    near = sorted((survey['polys'][i] for i in survey['poly_index'].query(parcel_geom)), key=lambda q: -q['geom'].area)
+    return burn([(q['geom'], 1 + q['profile']) for q in near], transform, grid_shape)

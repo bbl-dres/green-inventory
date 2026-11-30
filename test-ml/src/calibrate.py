@@ -20,7 +20,7 @@ from shapely.geometry import Point
 from config import CELL, GROUND_LAYER, LEAVE_OUT_DECLARED_FARM_LAND, MODEL, PRIOR_M2, WOODY_LAYER, utf8_output
 from geoadmin import ParcelError, parcel_by_egrid
 from layers import building_rights, declared_farm_land, on_grid, public_class_grid, public_layers, public_trees
-from survey import load_survey, surveyed_columns
+from survey import load_survey, surveyed_columns, surveyed_profiles
 from table import (
     ASKED,
     COLUMNS,
@@ -31,7 +31,10 @@ from table import (
     crosstab,
     kind_rows,
     shares_from,
+    CATEGORIES,
     largest_maintained,
+    profile_shares,
+    profile_table,
     shares_where_maintained,
     sum_tables,
 )
@@ -91,7 +94,19 @@ def count_parcel(egrid: str, sites: Counter, survey: dict, trees: tuple) -> dict
         # the same table for two parts of the parcel that bear on who maintains it (hypothesis 2)
         'farmed': table(on_grid(declared_farm_land(geom), grid)),  # declared by a farm
         'building_right': table(on_grid(building_rights(geom), grid)),  # under a Baurecht
+        # the same per care profile, only the cells that hold ground: [public class, profile, m²]
+        'profiles': profile_triples(
+            grid, surveyed_profiles(survey, geom, grid.transform, grid.shape), len(survey['profiles'])
+        ),
     }
+
+
+def profile_triples(grid, surveyed: np.ndarray, n_profiles: int) -> list:
+    """The table of a parcel per care profile, without its empty cells and without the
+    ground that is not in the inventory: [number of the public class, number of the
+    profile, m²], both numbers from 0."""
+    tab = crosstab(grid.cls, surveyed, grid.mask, columns=1 + n_profiles)[:, 1:]
+    return [[int(c), int(p), round(float(tab[c, p]), 2)] for c, p in zip(*np.nonzero(tab))]
 
 
 def describe_parcel(egrid: str) -> dict:
@@ -112,7 +127,7 @@ def describe_parcel(egrid: str) -> dict:
     }
 
 
-def build_model(records: list[dict]) -> dict:
+def build_model(records: list[dict], profiles: list | None = None) -> dict:
     """The translation table learned on the given parcels (records of count_parcel) —
     what model/translation.json holds.  `area_m2` is the sum of their crosstabs,
     `shares` the same as shares per public class, every kind of ground at its average
@@ -120,6 +135,10 @@ def build_model(records: list[dict]) -> dict:
     (hypothesis 2; what estimate.py multiplies by), `trees.ratio` the surveyed trees
     per tree crown of the public layer."""
     total = np.sum([r['crosstab'] for r in records], axis=0)
+    # `profiles` lists the care profiles for areas as (name, category); with it the table
+    # also says how a category divides into its profiles on every public class.
+    profiles = [list(p) for p in profiles or []]
+    category_of = [CATEGORIES.index(c) for _, c in profiles]
     # Whether a kind of ground is maintained is read per parcel: the parcel is the unit of the tool.
     tabs = [sum_tables([r]) for r in records]
     if LEAVE_OUT_DECLARED_FARM_LAND:  # what a farm declares is nobody's to maintain: not counted at all
@@ -147,6 +166,11 @@ def build_model(records: list[dict]) -> dict:
         'largest_parcel_m2': round(max(float(t.sum()) for t in tabs), 1),
         'parcels_where_maintained': {k: sum(answers_from(t)[k] for t in tabs) for k in ASKED},
         'trees': {'surveyed': surveyed, 'public': public, 'ratio': round(surveyed / public, 4) if public else None},
+        'profiles': profiles,
+        # per public class (36) and profile: its share within its category
+        'profile_shares': np.round(profile_shares(profile_table(records, len(profiles)), category_of), 4).tolist()
+        if profiles
+        else [],
     }
 
 
@@ -193,6 +217,7 @@ def main() -> None:
                 'public_classes': PUBLIC_CLASSES,
                 'columns': COLUMNS,
                 'cell_m': CELL,
+                'profiles': survey['profiles'],  # the care profiles for areas: (name, category)
                 'parcels': records,
                 'parcels_without_elements': unsurveyed,
             }
@@ -200,7 +225,7 @@ def main() -> None:
         encoding='utf-8',
         newline='\n',
     )
-    model = build_model(records)
+    model = build_model(records, survey['profiles'])
     (MODEL / 'translation.json').write_text(
         json.dumps(model, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n'
     )

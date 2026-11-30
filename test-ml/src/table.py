@@ -132,10 +132,11 @@ def class_areas(cls: np.ndarray) -> np.ndarray:
     return np.bincount(cls.ravel(), minlength=len(PUBLIC_CLASSES) + 1)[1:] * CELL * CELL
 
 
-def crosstab(cls: np.ndarray, surveyed: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """m² of every public class (rows) recorded as every column of COLUMNS, counted on
-    two grids of the same shape: public class numbers and surveyed column numbers."""
-    nk = len(COLUMNS)
+def crosstab(cls: np.ndarray, surveyed: np.ndarray, mask: np.ndarray, columns: int = len(COLUMNS)) -> np.ndarray:
+    """m² of every public class (rows) recorded as every column, counted on two grids of
+    the same shape: public class numbers and surveyed column numbers.  The columns are
+    those of COLUMNS, or — with `columns` — «not in the inventory» and so many profiles."""
+    nk = columns
     flat = cls[mask].astype(np.int64) * nk + surveyed[mask]  # one number per pair (class, column)
     tab = np.bincount(flat, minlength=(len(PUBLIC_CLASSES) + 1) * nk).reshape(-1, nk)
     return tab[1:] * CELL * CELL  # without row 0, outside the parcel
@@ -237,6 +238,41 @@ def largest_maintained(tabs: list, threshold: float = ANSWER_THRESHOLD) -> dict:
         ]
         out[kind] = round(max(areas, default=0.0), 1)
     return out
+
+
+def profile_shares(tab: np.ndarray, category_of: list[int], prior_m2: float = PRIOR_M2) -> np.ndarray:
+    """The share of every care profile within its category, per public class.
+
+    `tab` holds the m² of every public class (rows) recorded as every profile (columns),
+    `category_of` the number of the category of each profile.  Within a category the
+    shares of a row sum to 1.  As in shares_from, a class leans on its ground group and
+    the group on all ground, as if `prior_m2` of that average had been added.
+    """
+    tab = np.asarray(tab, float)
+    cats = np.asarray(category_of)
+    same = cats[:, None] == cats[None, :]  # profiles × profiles: in the same category
+
+    def within(t, parent=None):
+        """Shares within the category for every row of `t`, leaning on `parent`."""
+        whole = t @ same  # per row and profile: m² of its whole category
+        if parent is None:
+            return np.divide(t, whole, out=np.zeros_like(t), where=whole > 0)
+        return (t + prior_m2 * parent) / (whole + prior_m2)
+
+    overall = within(tab.sum(axis=0, keepdims=True))  # one row: all ground together
+    sizes = same.sum(axis=1)
+    overall = np.where((tab.sum(axis=0) @ same) > 0, overall, 1.0 / sizes)  # a category nobody recorded: even shares
+    groups = within(collapse_woody(tab), overall)
+    return within(tab, np.repeat(groups, len(WOODY_STATES), axis=0))
+
+
+def profile_table(records: list[dict], n_profiles: int) -> np.ndarray:
+    """The profile tables of several parcels added up: public classes × profiles, m²."""
+    tab = np.zeros((len(PUBLIC_CLASSES), n_profiles))
+    for r in records:
+        for c, p, m2 in r.get('profiles') or []:
+            tab[c, p] += m2
+    return tab
 
 
 class VocabularyError(RuntimeError):

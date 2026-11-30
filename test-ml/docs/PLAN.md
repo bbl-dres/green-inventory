@@ -294,5 +294,8 @@ garden paths), which is for understanding and must not enter the rates.
 - **Which part of a parcel is maintained**, where it is only a part. A yes or no per kind
   of ground does not say. The parcel of the cadastre stays the only geometry; the tool
   flags an estimate that counts more of a kind than any surveyed parcel had maintained.
-- **Profiles and Pflegeklasse** (the maintenance class of a Standort). Categories only.
+- **The care profile of a parcel.** The tool states the profiles, by the average mix the
+  survey shows on such ground; per parcel that is worse than no estimate
+  ([RESULTS-2.md](RESULTS-2.md#per-care-profile)). The Pflegeklasse, the maintenance class
+  of a Standort, is not estimated at all.
 - **Currency.** The habitat map is a state of 2025; the survey dates run from 2013 to 2025.

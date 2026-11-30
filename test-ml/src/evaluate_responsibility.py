@@ -47,6 +47,8 @@ from table import (
     kind_rows,
     maintained,
     shares_from,
+    profile_shares,
+    profile_table,
     shares_where_maintained,
     sum_tables,
 )
@@ -121,7 +123,7 @@ def leave_out(units: list[dict], variant: str, threshold: float = ANSWER_THRESHO
     return np.array(est), {k: (np.array(t), np.array(e)) for k, (t, e) in kinds.items()}
 
 
-def leave_out_parcels(recs: list[dict]) -> dict:
+def leave_out_parcels(recs: list[dict], profiles: list | None = None) -> dict:
     """The test per parcel, as the tool works: every parcel estimated from its own
     answers, with shares learned on the parcels of the other units (a parcel is never
     estimated with a table that saw its Standort).  The content of `by_parcel`."""
@@ -131,16 +133,25 @@ def leave_out_parcels(recs: list[dict]) -> dict:
     ground = [t - sum_tables([r], 'farmed') for t, r in zip(full, recs)] if LEAVE_OUT_DECLARED_FARM_LAND else full
     est = {'no answers': [None] * len(recs), 'answers': [None] * len(recs)}
     kinds = {k: ([], []) for k in KINDS[:-1]}
+    # Per care profile: the table of every parcel (classes × profiles), and its estimate.
+    profiles = profiles or []
+    category_of = [CATEGORIES.index(c) for _, c in profiles]
+    by_profile = [profile_table([r], len(profiles)) for r in recs]
+    est_profiles = np.zeros((len(recs), len(profiles)))
     for i in range(len(units)):
         others = [j for j, r in enumerate(recs) if unit_of[id(r)] != i]
         plain = shares_from(np.sum([full[j] for j in others], axis=0))
         shares = shares_where_maintained([ground[j] for j in others])
+        within = profile_shares(np.sum([by_profile[j] for j in others], axis=0), category_of) if profiles else None
         for j, r in enumerate(recs):
             if unit_of[id(r)] != i:
                 continue
             answers, classes = answers_from(ground[j]), ground[j].sum(axis=1)
             est['no answers'][j] = full[j].sum(axis=1) @ plain
             est['answers'][j] = (classes * maintained(answers)) @ shares
+            if profiles:  # every category estimated on a class, divided into its profiles there
+                counted = (classes * maintained(answers))[:, None] * shares[:, 1:]
+                est_profiles[j] = (counted[:, category_of] * within).sum(axis=0)
             for kind, (true_k, est_k) in kinds.items():
                 rows = kind_rows(kind)
                 if (kind == 'green' or answers[kind]) and classes[rows].sum() > 0:
@@ -162,6 +173,18 @@ def leave_out_parcels(recs: list[dict]) -> dict:
         row['range'] = ratios(t, est['answers'][:, cols].sum(axis=1))
         row['passes'] = passes(row['answers'], row['no answers'])
         out['targets'][name] = row
+    true_profiles = np.array([t.sum(axis=0) for t in by_profile])
+    out['profiles'] = {
+        name: {
+            'category': cat,
+            'parcels': int((true_profiles[:, p] > 0).sum()),
+            'surveyed_m2': round(float(true_profiles[:, p].sum())),
+            **scores(true_profiles[:, p], est_profiles[:, p]),
+            'range': ratios(true_profiles[:, p], est_profiles[:, p]),
+        }
+        for p, (name, cat) in enumerate(profiles)
+        if true_profiles[:, p].sum() > 0
+    }
     # By size of the parcel: the error of the total does not grow with it.
     area, inventory = np.array([t.sum() for t in full]), slice(1, None)
     sizes = {'under 0.5 ha': area < 5e3, '0.5 to 2 ha': (area >= 5e3) & (area < 2e4), '2 ha and more': area >= 2e4}
@@ -191,7 +214,7 @@ def scores(true: np.ndarray, est: np.ndarray) -> dict:
     return {**errors(true, est), 'median_unit': round(float(np.median(rel)), 4) if has.any() else None}
 
 
-def evaluate(recs: list[dict]) -> dict:
+def evaluate(recs: list[dict], profiles: list | None = None) -> dict:
     """The content of model/evaluation_responsibility.json."""
     units = unit_tables(recs)
     true = np.array([u['tab'].sum(axis=0) for u in units])  # units × columns, surveyed
@@ -299,7 +322,7 @@ def evaluate(recs: list[dict]) -> dict:
         }
     }
 
-    result['by_parcel'] = leave_out_parcels(recs)
+    result['by_parcel'] = leave_out_parcels(recs, profiles)
 
     result['per_unit'] = [
         {
@@ -435,7 +458,7 @@ def main() -> None:
     utf8_output()
     stored = json.loads((MODEL / 'crosstabs.json').read_text(encoding='utf-8'))
     check_vocabulary(stored, 'model/crosstabs.json')
-    result = evaluate(stored['parcels'])
+    result = evaluate(stored['parcels'], stored.get('profiles'))
     result['building_rights']['parcels_without_elements'] = describe_unsurveyed(
         stored.get('parcels_without_elements', [])
     )

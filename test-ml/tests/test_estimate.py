@@ -92,7 +92,7 @@ def test_the_draft_is_in_wgs84_and_names_a_category_only_from_a_share_of_one_hal
     assert (sealed['responsibility'], sealed['counted_as_maintained']) == ('paved', False)
     assert (garden['responsibility'], garden['counted_as_maintained']) == ('green', True)
     assert (sealed['likely'], sealed['likely_share']) == ('Beläge', 0.6)
-    assert garden['likely'] == 'gemischt' and garden['shares'] == {
+    assert garden['likely'] == 'gemischt' and garden['bbl_categories'] == {
         'nicht im Inventar': 0.2,
         'Rasen': 0.4,
         'Wiesen': 0.4,

@@ -1314,6 +1314,593 @@
     "range": null
    }
   },
+  "profiles": {
+   "Gebrauchsrasen kleinflächig": {
+    "category": "Rasen",
+    "parcels": 16,
+    "surveyed_m2": 19374,
+    "typical_error": 1.3739,
+    "sum_error": -0.0045,
+    "median_unit": 0.7725,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.763
+    }
+   },
+   "Gebrauchsrasen grossflächig": {
+    "category": "Rasen",
+    "parcels": 2,
+    "surveyed_m2": 4033,
+    "typical_error": 1.9338,
+    "sum_error": 0.0241,
+    "median_unit": 0.9478,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Blumenrasen": {
+    "category": "Rasen",
+    "parcels": 26,
+    "surveyed_m2": 10643,
+    "typical_error": 1.186,
+    "sum_error": -0.0921,
+    "median_unit": 0.7946,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.005,
+     "p90": 3.778
+    }
+   },
+   "Blumenwiese kleinflächig": {
+    "category": "Wiesen",
+    "parcels": 36,
+    "surveyed_m2": 48226,
+    "typical_error": 0.7731,
+    "sum_error": 0.0172,
+    "median_unit": 0.5413,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.987,
+     "p90": 1.933
+    }
+   },
+   "Blumenwiese grossflächig": {
+    "category": "Wiesen",
+    "parcels": 12,
+    "surveyed_m2": 50592,
+    "typical_error": 1.2015,
+    "sum_error": -0.1368,
+    "median_unit": 0.7815,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.693
+    }
+   },
+   "Feuchtwiese": {
+    "category": "Wiesen",
+    "parcels": 2,
+    "surveyed_m2": 42,
+    "typical_error": 1.5939,
+    "sum_error": -0.4059,
+    "median_unit": 0.9999,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Saumvegetation / Säume von Hecken": {
+    "category": "Wiesen",
+    "parcels": 4,
+    "surveyed_m2": 619,
+    "typical_error": 1.4007,
+    "sum_error": 0.1084,
+    "median_unit": 0.9357,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Magerrasen": {
+    "category": "Wiesen",
+    "parcels": 1,
+    "surveyed_m2": 1123,
+    "typical_error": 1.6371,
+    "sum_error": -0.3629,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Wechselflor": {
+    "category": "Rabatten",
+    "parcels": 3,
+    "surveyed_m2": 294,
+    "typical_error": 1.9472,
+    "sum_error": 0.0221,
+    "median_unit": 0.5572,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Beetrosen": {
+    "category": "Rabatten",
+    "parcels": 4,
+    "surveyed_m2": 79,
+    "typical_error": 1.89,
+    "sum_error": 0.0029,
+    "median_unit": 0.9394,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Moorbeet": {
+    "category": "Rabatten",
+    "parcels": 2,
+    "surveyed_m2": 472,
+    "typical_error": 1.6773,
+    "sum_error": -0.1748,
+    "median_unit": 0.8342,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Staudenmischpflanzung, extensiv": {
+    "category": "Rabatten",
+    "parcels": 47,
+    "surveyed_m2": 7046,
+    "typical_error": 1.121,
+    "sum_error": -0.244,
+    "median_unit": 0.8488,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.195,
+     "p75": 3.28,
+     "p90": 7.923
+    }
+   },
+   "Staudenmischpflanzung, intensiv": {
+    "category": "Rabatten",
+    "parcels": 29,
+    "surveyed_m2": 8176,
+    "typical_error": 1.2462,
+    "sum_error": -0.1353,
+    "median_unit": 0.8945,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.247,
+     "p90": 20.181
+    }
+   },
+   "Ruderalfläche": {
+    "category": "Rabatten",
+    "parcels": 3,
+    "surveyed_m2": 600,
+    "typical_error": 1.3082,
+    "sum_error": -0.5566,
+    "median_unit": 0.9928,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Formhecke, Höhe unter 1.5 m": {
+    "category": "Hecken",
+    "parcels": 32,
+    "surveyed_m2": 2593,
+    "typical_error": 1.2144,
+    "sum_error": -0.0866,
+    "median_unit": 0.777,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.027,
+     "p90": 5.743
+    }
+   },
+   "Formhecke, Höhe über 1.5 m": {
+    "category": "Hecken",
+    "parcels": 19,
+    "surveyed_m2": 1622,
+    "typical_error": 1.006,
+    "sum_error": -0.0821,
+    "median_unit": 0.7379,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.022,
+     "p90": 2.726
+    }
+   },
+   "Wildhecke": {
+    "category": "Hecken",
+    "parcels": 18,
+    "surveyed_m2": 8910,
+    "typical_error": 1.167,
+    "sum_error": -0.0341,
+    "median_unit": 0.777,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 3.014
+    }
+   },
+   "Gehölzrabatte": {
+    "category": "Gehölzflächen",
+    "parcels": 44,
+    "surveyed_m2": 5332,
+    "typical_error": 1.1312,
+    "sum_error": -0.0388,
+    "median_unit": 0.8158,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.128,
+     "p75": 1.628,
+     "p90": 3.969
+    }
+   },
+   "Bodendecker": {
+    "category": "Gehölzflächen",
+    "parcels": 19,
+    "surveyed_m2": 2100,
+    "typical_error": 1.1942,
+    "sum_error": -0.1035,
+    "median_unit": 0.8271,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.01,
+     "p90": 2.701
+    }
+   },
+   "Gehölzrabatte mit Bodendecker": {
+    "category": "Gehölzflächen",
+    "parcels": 34,
+    "surveyed_m2": 13536,
+    "typical_error": 1.2838,
+    "sum_error": -0.0541,
+    "median_unit": 0.8088,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.554,
+     "p90": 5.52
+    }
+   },
+   "Parkwald": {
+    "category": "Gehölzflächen",
+    "parcels": 2,
+    "surveyed_m2": 3313,
+    "typical_error": 1.6494,
+    "sum_error": -0.1863,
+    "median_unit": 0.9186,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Wald": {
+    "category": "Gehölzflächen",
+    "parcels": 5,
+    "surveyed_m2": 16481,
+    "typical_error": 0.4192,
+    "sum_error": -0.1989,
+    "median_unit": 0.2598,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Asphaltbelag": {
+    "category": "Beläge",
+    "parcels": 12,
+    "surveyed_m2": 17580,
+    "typical_error": 1.1663,
+    "sum_error": -0.179,
+    "median_unit": 0.6761,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.07
+    }
+   },
+   "Betonplatten, Verbund-, Natursteine": {
+    "category": "Beläge",
+    "parcels": 46,
+    "surveyed_m2": 21553,
+    "typical_error": 0.8901,
+    "sum_error": -0.1,
+    "median_unit": 0.7371,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.355,
+     "p75": 2.225,
+     "p90": 5.359
+    }
+   },
+   "Chaussierung": {
+    "category": "Beläge",
+    "parcels": 34,
+    "surveyed_m2": 15974,
+    "typical_error": 1.2132,
+    "sum_error": -0.0067,
+    "median_unit": 0.7193,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.323,
+     "p90": 5.734
+    }
+   },
+   "Sand": {
+    "category": "Beläge",
+    "parcels": 2,
+    "surveyed_m2": 31,
+    "typical_error": 1.6365,
+    "sum_error": -0.3341,
+    "median_unit": 0.9842,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Rasengittersteine": {
+    "category": "Beläge",
+    "parcels": 12,
+    "surveyed_m2": 4056,
+    "typical_error": 1.4492,
+    "sum_error": -0.0411,
+    "median_unit": 0.8827,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 1.031
+    }
+   },
+   "Holzhäckselbelag": {
+    "category": "Beläge",
+    "parcels": 1,
+    "surveyed_m2": 116,
+    "typical_error": 2.0158,
+    "sum_error": 0.0158,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Fallschutzplatten / -beläge": {
+    "category": "Beläge",
+    "parcels": 1,
+    "surveyed_m2": 196,
+    "typical_error": 1.8903,
+    "sum_error": -0.1097,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Geröllstreifen und Bollensteine": {
+    "category": "Beläge",
+    "parcels": 33,
+    "surveyed_m2": 4491,
+    "typical_error": 1.258,
+    "sum_error": -0.0847,
+    "median_unit": 0.6695,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 1.596,
+     "p90": 5.215
+    }
+   },
+   "Naturstein-Pflästerung": {
+    "category": "Beläge",
+    "parcels": 2,
+    "surveyed_m2": 2212,
+    "typical_error": 1.7539,
+    "sum_error": -0.2461,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Dachbegrünung, extensive Staudenmischsaat": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 25,
+    "surveyed_m2": 15564,
+    "typical_error": 0.9536,
+    "sum_error": -0.0151,
+    "median_unit": 0.9157,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.405,
+     "p90": 3.32
+    }
+   },
+   "Dach, intensiv begrünt": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 2,
+    "surveyed_m2": 293,
+    "typical_error": 1.6225,
+    "sum_error": -0.3775,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Flachdach ohne Bewuchs": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 2292,
+    "typical_error": 1.8108,
+    "sum_error": -0.1892,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Steildach": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 6955,
+    "typical_error": 1.8009,
+    "sum_error": -0.1991,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Dachterrasse": {
+    "category": "Spezielle Bepflanzungsformen",
+    "parcels": 3,
+    "surveyed_m2": 649,
+    "typical_error": 1.7996,
+    "sum_error": -0.2004,
+    "median_unit": 1.0,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Gewässer, ruhend, naturnah": {
+    "category": "Wasserflächen",
+    "parcels": 3,
+    "surveyed_m2": 970,
+    "typical_error": 1.3055,
+    "sum_error": -0.2399,
+    "median_unit": 0.7893,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Brunnen": {
+    "category": "Wasserflächen",
+    "parcels": 5,
+    "surveyed_m2": 176,
+    "typical_error": 2.1656,
+    "sum_error": 0.3234,
+    "median_unit": 0.9657,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0
+    }
+   },
+   "Anderes": {
+    "category": "Anderes",
+    "parcels": 10,
+    "surveyed_m2": 7777,
+    "typical_error": 2.4218,
+    "sum_error": 0.4452,
+    "median_unit": 0.9563,
+    "range": {
+     "p10": 0.0,
+     "p25": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 3.031
+    }
+   }
+  },
   "by_size": {
    "under 0.5 ha": {
     "parcels": 43,

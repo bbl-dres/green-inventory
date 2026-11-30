@@ -23,7 +23,12 @@ def test_the_survey_is_read_in_lv95_with_its_categories_and_trees(tmp_path, monk
     here = {'type': 'Point', 'coordinates': [7.4386, 46.9511]}  # WGS 84: longitude, latitude
     write(
         'care_profiles.json',
-        [{'fid': 1, 'category': 'Rasen'}, {'fid': 2, 'category': 'Bäume'}, {'fid': 3, 'category': 'Kleinstrukturen'}],
+        [  # two profiles for areas (code list idPPy) and two for points
+            {'fid': 1, 'code_list': 'idPPy', 'code': 5, 'label': 'Blumenrasen', 'category': 'Rasen'},
+            {'fid': 4, 'code_list': 'idPPy', 'code': 36, 'label': 'Anderes', 'category': 'Anderes'},
+            {'fid': 2, 'code_list': 'idPP', 'code': 1, 'label': 'Laubbaum', 'category': 'Bäume'},
+            {'fid': 3, 'code_list': 'idPP', 'code': 12, 'label': 'Abfalleimer', 'category': 'Kleinstrukturen'},
+        ],
     )
     write(
         'maintenance_polygons.geojson',
@@ -62,6 +67,9 @@ def test_the_survey_is_read_in_lv95_with_its_categories_and_trees(tmp_path, monk
 
 def _survey(polys):
     return {'polys': polys, 'poly_index': STRtree([q['geom'] for q in polys])}
+    # every surveyed area keeps its care profile; one without a profile falls to the catch-all
+    assert s['profiles'] == [('Blumenrasen', 'Rasen'), ('Anderes', 'Anderes')]
+    assert [q['profile'] for q in s['polys']] == [0, 1]
 
 
 def test_where_surveyed_polygons_overlap_the_smaller_one_lies_on_top():

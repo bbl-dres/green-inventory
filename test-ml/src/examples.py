@@ -79,6 +79,13 @@ seen»: there often only a part is maintained, and the figure counts all of it. 
 measured errors:
 [RESULTS-2.md](../docs/RESULTS-2.md).
 
+**Two vocabularies.** The preview image and the polygons of the draft show the *input*:
+outlines and classes of the Habitat Map of Switzerland — «Garten», «Versiegelt /
+Verkehr», «Wald». They are not classes of the BBL standard. The *output* is in the BBL's
+own classes: `estimate.json` gives m² per category and per care profile, and every
+polygon of the draft carries the shares of the BBL categories and profiles a survey
+records on such ground. Per parcel the profile figures are not reliable; the file says so.
+
 Each folder holds `estimate.json`, `draft.geojson` and `{PREVIEW}`; the
 [README](../README.md#use) says what is in them.
 """
